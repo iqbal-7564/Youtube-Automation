@@ -1,10 +1,5 @@
 [
   {
-    "video_id": "wejuSUo7fGk",
-    "check_after": "2026-11-16T05:23:55.860623",
-    "done": true
-  },
-  {
     "video_id": "tK5WolNqWo4",
     "check_after": "2026-11-16T13:45:21.635820",
     "done": true
@@ -242,11 +237,16 @@
   {
     "video_id": "XorMLMcq7Ks",
     "check_after": "2026-11-28T21:58:07.406000",
-    "done": false
+    "done": true
   },
   {
     "video_id": "VUNz94PO9p4",
     "check_after": "2026-11-29T02:51:55.429567",
+    "done": false
+  },
+  {
+    "video_id": "yFYGL_htN1c",
+    "check_after": "2026-11-29T06:17:05.732108",
     "done": false
   }
 ]
