@@ -1,30 +1,5 @@
 [
   {
-    "video_id": "MAAnB7kKS38",
-    "intent": "CULTURE",
-    "title": "The Incredible Truth About Ancient Egyptians Used Honey As Medicine And It Still Works",
-    "hook_text": "This fact will completely change how you see the world.",
-    "script_key_sents": [
-      "This fact will completely change how you see the world",
-      "The Incredible Truth About Ancient Egyptians Used Honey As Medicine And",
-      "Now you understand the real truth behind one of the world's most overlooked facts"
-    ],
-    "total_duration_seconds": 31.25,
-    "scene_count": 6,
-    "avg_clip_score": 1.0,
-    "quality_gate_passed": true,
-    "quality_score": 100,
-    "uploaded_at": "2026-10-06T00:37:09.552769",
-    "profile": "shorts",
-    "tts_engines": [
-      "edge-tts"
-    ],
-    "early_views": 79,
-    "early_likes": 0,
-    "early_comments": 2,
-    "early_fetched_at": "2026-10-06T07:13:09.710793"
-  },
-  {
     "video_id": "Ezl--m_10q0",
     "intent": "CULTURE",
     "title": "The Incredible Truth About Traditional Wayfinding Could Navigate The Pacific Without Instruments",
@@ -4968,7 +4943,11 @@
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
-    ]
+    ],
+    "early_views": 0,
+    "early_likes": 0,
+    "early_comments": 2,
+    "early_fetched_at": "2026-11-30T00:58:26.374642"
   },
   {
     "video_id": "tyC9o6fBqIg",
@@ -4986,6 +4965,27 @@
     "quality_gate_passed": true,
     "quality_score": 100,
     "uploaded_at": "2026-11-29T21:17:57.871478",
+    "profile": "shorts",
+    "tts_engines": [
+      "edge-tts"
+    ]
+  },
+  {
+    "video_id": "-r1A5FTSkBw",
+    "intent": "HISTORY",
+    "title": "The Incredible Truth About Ancient Greeks Discovered The Earth Was Round In 240 Bc",
+    "hook_text": "This fact will completely change how you see the world.",
+    "script_key_sents": [
+      "This fact will completely change how you see the world",
+      "The Incredible Truth About Ancient Greeks Discovered The Earth Was Round",
+      "Now you understand the real truth behind one of the world's most overlooked facts"
+    ],
+    "total_duration_seconds": 31.28,
+    "scene_count": 6,
+    "avg_clip_score": 1.0,
+    "quality_gate_passed": true,
+    "quality_score": 100,
+    "uploaded_at": "2026-11-30T01:05:06.097291",
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
