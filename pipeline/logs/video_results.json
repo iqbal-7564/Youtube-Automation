@@ -1,30 +1,5 @@
 [
   {
-    "video_id": "ixUwm3eZvZA",
-    "intent": "ANIMALS",
-    "title": "The Incredible Truth About Bioluminescent Creatures Light Up The Deep Ocean",
-    "hook_text": "This fact will completely change how you see the world.",
-    "script_key_sents": [
-      "This fact will completely change how you see the world",
-      "The Incredible Truth About Bioluminescent Creatures Light Up The Deep",
-      "Now you understand the real truth behind one of the world's most overlooked facts"
-    ],
-    "total_duration_seconds": 30.43,
-    "scene_count": 6,
-    "avg_clip_score": 1.0,
-    "quality_gate_passed": true,
-    "quality_score": 100,
-    "uploaded_at": "2026-10-07T19:21:46.868274",
-    "profile": "shorts",
-    "tts_engines": [
-      "edge-tts"
-    ],
-    "early_views": 14,
-    "early_likes": 0,
-    "early_comments": 2,
-    "early_fetched_at": "2026-10-08T03:14:08.465898"
-  },
-  {
     "video_id": "iiW0EH6Z7KE",
     "intent": "CULTURE",
     "title": "The Incredible Truth About The Most Spoken Language In 3000 Bc Was Sumerian",
@@ -4990,6 +4965,31 @@
     "quality_gate_passed": true,
     "quality_score": 100,
     "uploaded_at": "2026-12-02T03:52:11.096546",
+    "profile": "shorts",
+    "tts_engines": [
+      "edge-tts"
+    ],
+    "early_views": 10,
+    "early_likes": 0,
+    "early_comments": 2,
+    "early_fetched_at": "2026-12-02T11:37:21.814726"
+  },
+  {
+    "video_id": "unCsf7mNmYc",
+    "intent": "CULTURE",
+    "title": "The Incredible Truth About Half The World'S Languages Will Be Extinct In 100 Years",
+    "hook_text": "This fact will completely change how you see the world.",
+    "script_key_sents": [
+      "This fact will completely change how you see the world",
+      "The Incredible Truth About Half The World'S Languages Will Be Extinct",
+      "Now you understand the real truth behind one of the world's most overlooked facts"
+    ],
+    "total_duration_seconds": 31.16,
+    "scene_count": 6,
+    "avg_clip_score": 1.0,
+    "quality_gate_passed": true,
+    "quality_score": 100,
+    "uploaded_at": "2026-12-02T11:43:43.168433",
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
