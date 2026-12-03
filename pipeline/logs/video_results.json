@@ -1,30 +1,5 @@
 [
   {
-    "video_id": "g9L0-IX0Lro",
-    "intent": "TECHNOLOGY",
-    "title": "The Incredible Truth About Ai Is Now Better Than Doctors At Detecting Cancer",
-    "hook_text": "This fact will completely change how you see the world.",
-    "script_key_sents": [
-      "This fact will completely change how you see the world",
-      "The Incredible Truth About Ai Is Now Better Than Doctors At",
-      "Now you understand the real truth behind one of the world's most overlooked facts"
-    ],
-    "total_duration_seconds": 31.18,
-    "scene_count": 6,
-    "avg_clip_score": 1.0,
-    "quality_gate_passed": true,
-    "quality_score": 100,
-    "uploaded_at": "2026-10-09T07:15:15.673284",
-    "profile": "shorts",
-    "tts_engines": [
-      "edge-tts"
-    ],
-    "early_views": 0,
-    "early_likes": 0,
-    "early_comments": 2,
-    "early_fetched_at": "2026-10-09T13:57:55.273316"
-  },
-  {
     "video_id": "8U3P8CfxqtU",
     "intent": "TECHNOLOGY",
     "title": "The Incredible Truth About Fiber Optic Cables Carry Data At The Speed Of Light",
@@ -4990,6 +4965,31 @@
     "quality_gate_passed": true,
     "quality_score": 100,
     "uploaded_at": "2026-12-03T08:30:26.233007",
+    "profile": "shorts",
+    "tts_engines": [
+      "edge-tts"
+    ],
+    "early_views": 9,
+    "early_likes": 0,
+    "early_comments": 2,
+    "early_fetched_at": "2026-12-03T15:41:19.308744"
+  },
+  {
+    "video_id": "gYWjWr83g5Y",
+    "intent": "CULTURE",
+    "title": "The Incredible Truth About Ancient Romans Used Crushed Mouse Brains As Toothpaste",
+    "hook_text": "This fact will completely change how you see the world.",
+    "script_key_sents": [
+      "This fact will completely change how you see the world",
+      "The Incredible Truth About Ancient Romans Used Crushed Mouse Brains",
+      "Now you understand the real truth behind one of the world's most overlooked facts"
+    ],
+    "total_duration_seconds": 30.68,
+    "scene_count": 6,
+    "avg_clip_score": 1.0,
+    "quality_gate_passed": true,
+    "quality_score": 100,
+    "uploaded_at": "2026-12-03T15:48:28.270802",
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
