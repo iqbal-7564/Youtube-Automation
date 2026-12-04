@@ -1,30 +1,5 @@
 [
   {
-    "video_id": "Xykkw_Hpr40",
-    "intent": "CULTURE",
-    "title": "The Incredible Truth About The Colosseum Could Flood For Mock Sea Battles",
-    "hook_text": "This fact will completely change how you see the world.",
-    "script_key_sents": [
-      "This fact will completely change how you see the world",
-      "The Incredible Truth About The Colosseum Could Flood For Mock",
-      "Now you understand the real truth behind one of the world's most overlooked facts"
-    ],
-    "total_duration_seconds": 30.89,
-    "scene_count": 6,
-    "avg_clip_score": 1.0,
-    "quality_gate_passed": true,
-    "quality_score": 100,
-    "uploaded_at": "2026-10-10T13:14:24.833310",
-    "profile": "shorts",
-    "tts_engines": [
-      "edge-tts"
-    ],
-    "early_views": 0,
-    "early_likes": 0,
-    "early_comments": 2,
-    "early_fetched_at": "2026-10-10T22:06:42.185169"
-  },
-  {
     "video_id": "xZlX8QqOGOo",
     "intent": "CULTURE",
     "title": "The Incredible Truth About Ancient Romans Used Crushed Mouse Brains As Toothpaste",
@@ -4990,6 +4965,27 @@
     "quality_gate_passed": true,
     "quality_score": 100,
     "uploaded_at": "2026-12-04T15:35:02.326369",
+    "profile": "shorts",
+    "tts_engines": [
+      "edge-tts"
+    ]
+  },
+  {
+    "video_id": "sa4lHnfGsEI",
+    "intent": "OCEAN",
+    "title": "The Incredible Truth About Sea Ice In Antarctica Is Thicker Than The Eiffel Tower Is Tall",
+    "hook_text": "This fact will completely change how you see the world.",
+    "script_key_sents": [
+      "This fact will completely change how you see the world",
+      "The Incredible Truth About Sea Ice In Antarctica Is",
+      "Now you understand the real truth behind one of the world's most overlooked facts"
+    ],
+    "total_duration_seconds": 32.45,
+    "scene_count": 7,
+    "avg_clip_score": 1.0,
+    "quality_gate_passed": true,
+    "quality_score": 100,
+    "uploaded_at": "2026-12-04T21:29:19.202350",
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
