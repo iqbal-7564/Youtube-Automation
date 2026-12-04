@@ -242,11 +242,11 @@
   {
     "video_id": "yXAPwy8Svc4",
     "check_after": "2026-12-04T02:07:28.454590",
-    "done": false
+    "done": true
   },
   {
     "video_id": "0V2PPl5ipF0",
     "check_after": "2026-12-04T07:50:38.697119",
-    "done": false
+    "done": true
   }
 ]
