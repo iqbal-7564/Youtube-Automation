@@ -1,30 +1,5 @@
 [
   {
-    "video_id": "EeITDPIHp2M",
-    "intent": "CULTURE",
-    "title": "The Incredible Truth About The Ancient Trade Route Connected China To Rome",
-    "hook_text": "This fact will completely change how you see the world.",
-    "script_key_sents": [
-      "This fact will completely change how you see the world",
-      "The Incredible Truth About The Ancient Trade Route Connected China",
-      "Now you understand the real truth behind one of the world's most overlooked facts"
-    ],
-    "total_duration_seconds": 30.26,
-    "scene_count": 6,
-    "avg_clip_score": 1.0,
-    "quality_gate_passed": true,
-    "quality_score": 100,
-    "uploaded_at": "2026-10-11T22:41:39.607462",
-    "profile": "shorts",
-    "tts_engines": [
-      "edge-tts"
-    ],
-    "early_views": 4,
-    "early_likes": 0,
-    "early_comments": 2,
-    "early_fetched_at": "2026-10-12T06:59:47.786257"
-  },
-  {
     "video_id": "13NK5nvBrXU",
     "intent": "TECHNOLOGY",
     "title": "The Incredible Truth About Brain-Computer Interfaces Let Paralyzed People Type With Thoughts",
@@ -4968,7 +4943,11 @@
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
-    ]
+    ],
+    "early_views": 34,
+    "early_likes": 0,
+    "early_comments": 2,
+    "early_fetched_at": "2026-12-06T00:40:51.063376"
   },
   {
     "video_id": "nOlvZB-fOtA",
@@ -4986,6 +4965,27 @@
     "quality_gate_passed": true,
     "quality_score": 100,
     "uploaded_at": "2026-12-05T21:14:33.563425",
+    "profile": "shorts",
+    "tts_engines": [
+      "edge-tts"
+    ]
+  },
+  {
+    "video_id": "OWsd2myfgMI",
+    "intent": "OCEAN",
+    "title": "The Incredible Truth About Sea Ice In Antarctica Is Thicker Than The Eiffel Tower Is Tall",
+    "hook_text": "This fact will completely change how you see the world.",
+    "script_key_sents": [
+      "This fact will completely change how you see the world",
+      "The Incredible Truth About Sea Ice In Antarctica Is",
+      "Now you understand the real truth behind one of the world's most overlooked facts"
+    ],
+    "total_duration_seconds": 32.45,
+    "scene_count": 7,
+    "avg_clip_score": 1.0,
+    "quality_gate_passed": true,
+    "quality_score": 100,
+    "uploaded_at": "2026-12-06T00:45:25.662897",
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
