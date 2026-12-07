@@ -1,30 +1,5 @@
 [
   {
-    "video_id": "QEvxXacfUeo",
-    "intent": "TECHNOLOGY",
-    "title": "The Incredible Truth About Lithium Batteries Were Accidentally Discovered",
-    "hook_text": "This fact will completely change how you see the world.",
-    "script_key_sents": [
-      "This fact will completely change how you see the world",
-      "The Incredible Truth About Lithium Batteries Were Accidentally Discovered",
-      "Now you understand the real truth behind one of the world's most overlooked facts"
-    ],
-    "total_duration_seconds": 33.69,
-    "scene_count": 6,
-    "avg_clip_score": 1.0,
-    "quality_gate_passed": true,
-    "quality_score": 100,
-    "uploaded_at": "2026-10-12T21:41:46.377763",
-    "profile": "shorts",
-    "tts_engines": [
-      "gtts"
-    ],
-    "early_views": 1,
-    "early_likes": 0,
-    "early_comments": 2,
-    "early_fetched_at": "2026-10-13T04:09:47.752014"
-  },
-  {
     "video_id": "zkn_1Fx8TsU",
     "intent": "SPACE",
     "title": "The Incredible Truth About Habitable Exoplanets",
@@ -4990,6 +4965,31 @@
     "quality_gate_passed": true,
     "quality_score": 100,
     "uploaded_at": "2026-12-06T16:06:16.861315",
+    "profile": "shorts",
+    "tts_engines": [
+      "edge-tts"
+    ],
+    "early_views": 4,
+    "early_likes": 0,
+    "early_comments": 2,
+    "early_fetched_at": "2026-12-07T00:49:05.014824"
+  },
+  {
+    "video_id": "wUz-WFKJVHo",
+    "intent": "OCEAN",
+    "title": "The Incredible Truth About Bioluminescent Bays Glow Bright Blue At Night",
+    "hook_text": "This fact will completely change how you see the world.",
+    "script_key_sents": [
+      "This fact will completely change how you see the world",
+      "The Incredible Truth About Bioluminescent Bays Glow Bright Blue At",
+      "Now you understand the real truth behind one of the world's most overlooked facts"
+    ],
+    "total_duration_seconds": 30.33,
+    "scene_count": 6,
+    "avg_clip_score": 1.0,
+    "quality_gate_passed": true,
+    "quality_score": 100,
+    "uploaded_at": "2026-12-07T00:54:01.159398",
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
