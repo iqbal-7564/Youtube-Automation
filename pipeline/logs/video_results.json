@@ -1,30 +1,5 @@
 [
   {
-    "video_id": "97SajH96UUk",
-    "intent": "CULTURE",
-    "title": "The Incredible Truth About Traditional Wayfinding Could Navigate The Pacific Without Instruments",
-    "hook_text": "This fact will completely change how you see the world.",
-    "script_key_sents": [
-      "This fact will completely change how you see the world",
-      "The Incredible Truth About Traditional Wayfinding Could Navigate The Pacific",
-      "Now you understand the real truth behind one of the world's most overlooked facts"
-    ],
-    "total_duration_seconds": 35.4,
-    "scene_count": 6,
-    "avg_clip_score": 1.0,
-    "quality_gate_passed": true,
-    "quality_score": 100,
-    "uploaded_at": "2026-10-13T14:47:19.249088",
-    "profile": "shorts",
-    "tts_engines": [
-      "gtts"
-    ],
-    "early_views": 4,
-    "early_likes": 0,
-    "early_comments": 2,
-    "early_fetched_at": "2026-10-13T23:10:16.126969"
-  },
-  {
     "video_id": "Hwz3RuMNzWE",
     "intent": "CULTURE",
     "title": "The Incredible Truth About The Most Spoken Language In 3000 Bc Was Sumerian",
@@ -4990,6 +4965,31 @@
     "quality_gate_passed": true,
     "quality_score": 100,
     "uploaded_at": "2026-12-07T20:26:56.315047",
+    "profile": "shorts",
+    "tts_engines": [
+      "edge-tts"
+    ],
+    "early_views": 8,
+    "early_likes": 0,
+    "early_comments": 2,
+    "early_fetched_at": "2026-12-08T02:49:46.052236"
+  },
+  {
+    "video_id": "FNnckXq5mAs",
+    "intent": "OCEAN",
+    "title": "The Incredible Truth About Ocean Currents Act As A Global Heating System",
+    "hook_text": "This fact will completely change how you see the world.",
+    "script_key_sents": [
+      "This fact will completely change how you see the world",
+      "The Incredible Truth About Ocean Currents Act As A Global",
+      "Now you understand the real truth behind one of the world's most overlooked facts"
+    ],
+    "total_duration_seconds": 30.61,
+    "scene_count": 6,
+    "avg_clip_score": 1.0,
+    "quality_gate_passed": true,
+    "quality_score": 100,
+    "uploaded_at": "2026-12-08T02:54:52.473752",
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
