@@ -1,30 +1,5 @@
 [
   {
-    "video_id": "h-qeDq5AKe8",
-    "intent": "HISTORY",
-    "title": "The Incredible Truth About Vikings Discovered America 500 Years Before Columbus",
-    "hook_text": "This fact will completely change how you see the world.",
-    "script_key_sents": [
-      "This fact will completely change how you see the world",
-      "The Incredible Truth About Vikings Discovered America 500 Years Before",
-      "Now you understand the real truth behind one of the world's most overlooked facts"
-    ],
-    "total_duration_seconds": 31.69,
-    "scene_count": 6,
-    "avg_clip_score": 1.0,
-    "quality_gate_passed": true,
-    "quality_score": 100,
-    "uploaded_at": "2026-10-13T23:18:07.258272",
-    "profile": "shorts",
-    "tts_engines": [
-      "edge-tts"
-    ],
-    "early_views": 0,
-    "early_likes": 0,
-    "early_comments": 2,
-    "early_fetched_at": "2026-10-14T05:51:36.562915"
-  },
-  {
     "video_id": "9KGco3rfj78",
     "intent": "HISTORY",
     "title": "The Incredible Truth About Ancient Greeks Discovered The Earth Was Round In 240 Bc",
@@ -4968,7 +4943,11 @@
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
-    ]
+    ],
+    "early_views": 10,
+    "early_likes": 1,
+    "early_comments": 2,
+    "early_fetched_at": "2026-12-08T11:40:07.376304"
   },
   {
     "video_id": "hy6lK9hvnmE",
@@ -4986,6 +4965,27 @@
     "quality_gate_passed": true,
     "quality_score": 100,
     "uploaded_at": "2026-12-08T06:24:14.970032",
+    "profile": "shorts",
+    "tts_engines": [
+      "edge-tts"
+    ]
+  },
+  {
+    "video_id": "ziNpDbwgteU",
+    "intent": "OCEAN",
+    "title": "The Incredible Truth About Ocean Currents Act As A Global Heating System",
+    "hook_text": "This fact will completely change how you see the world.",
+    "script_key_sents": [
+      "This fact will completely change how you see the world",
+      "The Incredible Truth About Ocean Currents Act As A Global",
+      "Now you understand the real truth behind one of the world's most overlooked facts"
+    ],
+    "total_duration_seconds": 30.61,
+    "scene_count": 6,
+    "avg_clip_score": 1.0,
+    "quality_gate_passed": true,
+    "quality_score": 100,
+    "uploaded_at": "2026-12-08T11:46:01.753781",
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
