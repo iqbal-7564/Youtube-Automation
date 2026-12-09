@@ -1,30 +1,5 @@
 [
   {
-    "video_id": "8jvMF1_7ils",
-    "intent": "HISTORY",
-    "title": "The Incredible Truth About The Library Of Alexandria Held Half A Million Scrolls",
-    "hook_text": "This fact will completely change how you see the world.",
-    "script_key_sents": [
-      "This fact will completely change how you see the world",
-      "The Incredible Truth About The Library Of Alexandria Held Half A",
-      "Now you understand the real truth behind one of the world's most overlooked facts"
-    ],
-    "total_duration_seconds": 31.2,
-    "scene_count": 6,
-    "avg_clip_score": 1.0,
-    "quality_gate_passed": true,
-    "quality_score": 100,
-    "uploaded_at": "2026-10-14T17:57:13.054434",
-    "profile": "shorts",
-    "tts_engines": [
-      "edge-tts"
-    ],
-    "early_views": 33,
-    "early_likes": 0,
-    "early_comments": 2,
-    "early_fetched_at": "2026-10-15T02:04:48.908156"
-  },
-  {
     "video_id": "kXasFD-nitk",
     "intent": "HISTORY",
     "title": "The Incredible Truth About The Black Death Changed Europe Forever",
@@ -4968,7 +4943,11 @@
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
-    ]
+    ],
+    "early_views": 5,
+    "early_likes": 0,
+    "early_comments": 2,
+    "early_fetched_at": "2026-12-09T03:58:53.684428"
   },
   {
     "video_id": "oydYu6HrwWI",
@@ -4986,6 +4965,27 @@
     "quality_gate_passed": true,
     "quality_score": 100,
     "uploaded_at": "2026-12-09T00:02:49.196597",
+    "profile": "shorts",
+    "tts_engines": [
+      "edge-tts"
+    ]
+  },
+  {
+    "video_id": "L26nt3KlL2A",
+    "intent": "OCEAN",
+    "title": "The Incredible Truth About Sea Ice In Antarctica Is Thicker Than The Eiffel Tower Is Tall",
+    "hook_text": "This fact will completely change how you see the world.",
+    "script_key_sents": [
+      "This fact will completely change how you see the world",
+      "The Incredible Truth About Sea Ice In Antarctica Is",
+      "Now you understand the real truth behind one of the world's most overlooked facts"
+    ],
+    "total_duration_seconds": 32.45,
+    "scene_count": 7,
+    "avg_clip_score": 1.0,
+    "quality_gate_passed": true,
+    "quality_score": 100,
+    "uploaded_at": "2026-12-09T04:04:22.746333",
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
