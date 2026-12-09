@@ -1,30 +1,5 @@
 [
   {
-    "video_id": "ElSNWaw-a1c",
-    "intent": "HISTORY",
-    "title": "The Incredible Truth About The Silk Road Spread Religion And Plague Simultaneously",
-    "hook_text": "This fact will completely change how you see the world.",
-    "script_key_sents": [
-      "This fact will completely change how you see the world",
-      "The Incredible Truth About The Silk Road Spread Religion And",
-      "Now you understand the real truth behind one of the world's most overlooked facts"
-    ],
-    "total_duration_seconds": 31.32,
-    "scene_count": 6,
-    "avg_clip_score": 1.0,
-    "quality_gate_passed": true,
-    "quality_score": 100,
-    "uploaded_at": "2026-10-14T12:39:52.856092",
-    "profile": "shorts",
-    "tts_engines": [
-      "edge-tts"
-    ],
-    "early_views": 2,
-    "early_likes": 0,
-    "early_comments": 2,
-    "early_fetched_at": "2026-10-15T02:04:48.592169"
-  },
-  {
     "video_id": "8jvMF1_7ils",
     "intent": "HISTORY",
     "title": "The Incredible Truth About The Library Of Alexandria Held Half A Million Scrolls",
@@ -4990,6 +4965,27 @@
     "quality_gate_passed": true,
     "quality_score": 100,
     "uploaded_at": "2026-12-08T19:17:06.751448",
+    "profile": "shorts",
+    "tts_engines": [
+      "edge-tts"
+    ]
+  },
+  {
+    "video_id": "oydYu6HrwWI",
+    "intent": "OCEAN",
+    "title": "The Incredible Truth About The Ocean Floor Has Mountains Taller Than Everest",
+    "hook_text": "This fact will completely change how you see the world.",
+    "script_key_sents": [
+      "This fact will completely change how you see the world",
+      "The Incredible Truth About The Ocean Floor Has Mountains Taller",
+      "Now you understand the real truth behind one of the world's most overlooked facts"
+    ],
+    "total_duration_seconds": 30.68,
+    "scene_count": 6,
+    "avg_clip_score": 1.0,
+    "quality_gate_passed": true,
+    "quality_score": 100,
+    "uploaded_at": "2026-12-09T00:02:49.196597",
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
