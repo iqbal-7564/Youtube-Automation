@@ -1,30 +1,5 @@
 [
   {
-    "video_id": "Te1OdmqNSRw",
-    "intent": "HISTORY",
-    "title": "The Incredible Truth About The Library Of Alexandria Held Half A Million Scrolls",
-    "hook_text": "This fact will completely change how you see the world.",
-    "script_key_sents": [
-      "This fact will completely change how you see the world",
-      "The Incredible Truth About The Library Of Alexandria Held Half A",
-      "Now you understand the real truth behind one of the world's most overlooked facts"
-    ],
-    "total_duration_seconds": 31.2,
-    "scene_count": 6,
-    "avg_clip_score": 1.0,
-    "quality_gate_passed": true,
-    "quality_score": 100,
-    "uploaded_at": "2026-10-17T11:21:31.351043",
-    "profile": "shorts",
-    "tts_engines": [
-      "edge-tts"
-    ],
-    "early_views": 33,
-    "early_likes": 0,
-    "early_comments": 2,
-    "early_fetched_at": "2026-10-18T01:46:53.650989"
-  },
-  {
     "video_id": "kmONyurH-PI",
     "intent": "HISTORY",
     "title": "The Incredible Truth About Ancient Egypt Pyramid Construction Methods",
@@ -4968,7 +4943,11 @@
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
-    ]
+    ],
+    "early_views": 29,
+    "early_likes": 0,
+    "early_comments": 2,
+    "early_fetched_at": "2026-12-11T16:05:48.508639"
   },
   {
     "video_id": "FF-tYSPYgz4",
@@ -4986,6 +4965,31 @@
     "quality_gate_passed": true,
     "quality_score": 100,
     "uploaded_at": "2026-12-11T09:36:11.553406",
+    "profile": "shorts",
+    "tts_engines": [
+      "edge-tts"
+    ],
+    "early_views": 40,
+    "early_likes": 2,
+    "early_comments": 2,
+    "early_fetched_at": "2026-12-11T16:05:48.692634"
+  },
+  {
+    "video_id": "5gNm28ew8l8",
+    "intent": "OCEAN",
+    "title": "The Incredible Truth About The Ocean Floor Has Mountains Taller Than Everest",
+    "hook_text": "This fact will completely change how you see the world.",
+    "script_key_sents": [
+      "This fact will completely change how you see the world",
+      "The Incredible Truth About The Ocean Floor Has Mountains Taller",
+      "Now you understand the real truth behind one of the world's most overlooked facts"
+    ],
+    "total_duration_seconds": 30.68,
+    "scene_count": 6,
+    "avg_clip_score": 1.0,
+    "quality_gate_passed": true,
+    "quality_score": 100,
+    "uploaded_at": "2026-12-11T16:11:13.288030",
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
