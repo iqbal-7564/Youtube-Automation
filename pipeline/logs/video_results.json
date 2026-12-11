@@ -1,30 +1,5 @@
 [
   {
-    "video_id": "nhF63TsNwGM",
-    "intent": "HISTORY",
-    "title": "The Incredible Truth About Ancient Greeks Discovered The Earth Was Round In 240 Bc",
-    "hook_text": "This fact will completely change how you see the world.",
-    "script_key_sents": [
-      "This fact will completely change how you see the world",
-      "The Incredible Truth About Ancient Greeks Discovered The Earth Was Round",
-      "Now you understand the real truth behind one of the world's most overlooked facts"
-    ],
-    "total_duration_seconds": 31.51,
-    "scene_count": 6,
-    "avg_clip_score": 1.0,
-    "quality_gate_passed": true,
-    "quality_score": 100,
-    "uploaded_at": "2026-10-16T21:57:01.558783",
-    "profile": "shorts",
-    "tts_engines": [
-      "edge-tts"
-    ],
-    "early_views": 12,
-    "early_likes": 0,
-    "early_comments": 2,
-    "early_fetched_at": "2026-10-17T05:20:41.403638"
-  },
-  {
     "video_id": "HzFimC3U80E",
     "intent": "HISTORY",
     "title": "The Incredible Truth About The Black Death Changed Europe Forever",
@@ -4990,6 +4965,31 @@
     "quality_gate_passed": true,
     "quality_score": 100,
     "uploaded_at": "2026-12-10T23:45:14.165745",
+    "profile": "shorts",
+    "tts_engines": [
+      "edge-tts"
+    ],
+    "early_views": 27,
+    "early_likes": 2,
+    "early_comments": 2,
+    "early_fetched_at": "2026-12-11T06:26:05.635628"
+  },
+  {
+    "video_id": "K-uf9-8KT78",
+    "intent": "CULTURE",
+    "title": "The Incredible Truth About Jericho Is The Oldest Continuously Inhabited City",
+    "hook_text": "This fact will completely change how you see the world.",
+    "script_key_sents": [
+      "This fact will completely change how you see the world",
+      "The Incredible Truth About Jericho Is The Oldest Continuously Inhabited",
+      "Now you understand the real truth behind one of the world's most overlooked facts"
+    ],
+    "total_duration_seconds": 30.47,
+    "scene_count": 6,
+    "avg_clip_score": 1.0,
+    "quality_gate_passed": true,
+    "quality_score": 100,
+    "uploaded_at": "2026-12-11T06:31:00.075975",
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
