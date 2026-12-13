@@ -1,30 +1,5 @@
 [
   {
-    "video_id": "zTKNuGIfVfw",
-    "intent": "HISTORY",
-    "title": "The Incredible Truth About Writing Was Invented To Track Beer Supplies",
-    "hook_text": "This fact will completely change how you see the world.",
-    "script_key_sents": [
-      "This fact will completely change how you see the world",
-      "The Incredible Truth About Writing Was Invented To Track Beer",
-      "Now you understand the real truth behind one of the world's most overlooked facts"
-    ],
-    "total_duration_seconds": 30.72,
-    "scene_count": 6,
-    "avg_clip_score": 1.0,
-    "quality_gate_passed": true,
-    "quality_score": 100,
-    "uploaded_at": "2026-10-19T22:48:00.965357",
-    "profile": "shorts",
-    "tts_engines": [
-      "edge-tts"
-    ],
-    "early_views": 0,
-    "early_likes": 0,
-    "early_comments": 2,
-    "early_fetched_at": "2026-10-20T05:41:26.803182"
-  },
-  {
     "video_id": "xDzq2QwsEY0",
     "intent": "HISTORY",
     "title": "The Incredible Truth About The Silk Road Spread Religion And Plague Simultaneously",
@@ -4968,7 +4943,11 @@
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
-    ]
+    ],
+    "early_views": 5,
+    "early_likes": 0,
+    "early_comments": 2,
+    "early_fetched_at": "2026-12-13T14:10:14.655062"
   },
   {
     "video_id": "_NevYMAJoaQ",
@@ -4986,6 +4965,31 @@
     "quality_gate_passed": true,
     "quality_score": 100,
     "uploaded_at": "2026-12-13T07:54:32.594067",
+    "profile": "shorts",
+    "tts_engines": [
+      "edge-tts"
+    ],
+    "early_views": 12,
+    "early_likes": 0,
+    "early_comments": 2,
+    "early_fetched_at": "2026-12-13T14:10:14.897134"
+  },
+  {
+    "video_id": "kW9FgmS3_VU",
+    "intent": "ANIMALS",
+    "title": "The Incredible Truth About Tardigrades Can Survive In Outer Space",
+    "hook_text": "This fact will completely change how you see the world.",
+    "script_key_sents": [
+      "This fact will completely change how you see the world",
+      "The Incredible Truth About Tardigrades Can Survive In Outer Space",
+      "Now you understand the real truth behind one of the world's most overlooked facts"
+    ],
+    "total_duration_seconds": 28.65,
+    "scene_count": 6,
+    "avg_clip_score": 1.0,
+    "quality_gate_passed": true,
+    "quality_score": 100,
+    "uploaded_at": "2026-12-13T14:14:43.461412",
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
