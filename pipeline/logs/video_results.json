@@ -1,30 +1,5 @@
 [
   {
-    "video_id": "r_7tMHxL9rc",
-    "intent": "HISTORY",
-    "title": "The Incredible Truth About Vikings Discovered America 500 Years Before Columbus",
-    "hook_text": "This fact will completely change how you see the world.",
-    "script_key_sents": [
-      "This fact will completely change how you see the world",
-      "The Incredible Truth About Vikings Discovered America 500 Years Before",
-      "Now you understand the real truth behind one of the world's most overlooked facts"
-    ],
-    "total_duration_seconds": 31.69,
-    "scene_count": 6,
-    "avg_clip_score": 1.0,
-    "quality_gate_passed": true,
-    "quality_score": 100,
-    "uploaded_at": "2026-10-20T12:30:03.802225",
-    "profile": "shorts",
-    "tts_engines": [
-      "edge-tts"
-    ],
-    "early_views": 0,
-    "early_likes": 0,
-    "early_comments": 2,
-    "early_fetched_at": "2026-10-20T22:00:09.890501"
-  },
-  {
     "video_id": "Txd_G6Cp7T8",
     "intent": "HISTORY",
     "title": "The Incredible Truth About The Industrial Revolution Happened In 50 Years",
@@ -4990,6 +4965,27 @@
     "quality_gate_passed": true,
     "quality_score": 100,
     "uploaded_at": "2026-12-13T22:28:58.100109",
+    "profile": "shorts",
+    "tts_engines": [
+      "edge-tts"
+    ]
+  },
+  {
+    "video_id": "znmCDiFg8qk",
+    "intent": "OCEAN",
+    "title": "The Incredible Truth About Waves In The Southern Ocean Circle The Globe Non-Stop",
+    "hook_text": "This fact will completely change how you see the world.",
+    "script_key_sents": [
+      "This fact will completely change how you see the world",
+      "The Incredible Truth About Waves In The Southern Ocean Circle The",
+      "Now you understand the real truth behind one of the world's most overlooked facts"
+    ],
+    "total_duration_seconds": 30.9,
+    "scene_count": 6,
+    "avg_clip_score": 1.0,
+    "quality_gate_passed": true,
+    "quality_score": 100,
+    "uploaded_at": "2026-12-14T04:17:06.880934",
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
