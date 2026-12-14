@@ -1,30 +1,5 @@
 [
   {
-    "video_id": "Txd_G6Cp7T8",
-    "intent": "HISTORY",
-    "title": "The Incredible Truth About The Industrial Revolution Happened In 50 Years",
-    "hook_text": "This fact will completely change how you see the world.",
-    "script_key_sents": [
-      "This fact will completely change how you see the world",
-      "The Incredible Truth About The Industrial Revolution Happened In 50",
-      "Now you understand the real truth behind one of the world's most overlooked facts"
-    ],
-    "total_duration_seconds": 30.51,
-    "scene_count": 6,
-    "avg_clip_score": 1.0,
-    "quality_gate_passed": true,
-    "quality_score": 100,
-    "uploaded_at": "2026-10-20T17:55:23.534402",
-    "profile": "shorts",
-    "tts_engines": [
-      "edge-tts"
-    ],
-    "early_views": 2,
-    "early_likes": 0,
-    "early_comments": 2,
-    "early_fetched_at": "2026-10-21T02:14:19.321281"
-  },
-  {
     "video_id": "zgfI0-_dzcg",
     "intent": "HISTORY",
     "title": "The Incredible Truth About The Black Death Changed Europe Forever",
@@ -4968,7 +4943,11 @@
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
-    ]
+    ],
+    "early_views": 109,
+    "early_likes": 0,
+    "early_comments": 2,
+    "early_fetched_at": "2026-12-14T08:24:48.391847"
   },
   {
     "video_id": "znmCDiFg8qk",
@@ -4986,6 +4965,27 @@
     "quality_gate_passed": true,
     "quality_score": 100,
     "uploaded_at": "2026-12-14T04:17:06.880934",
+    "profile": "shorts",
+    "tts_engines": [
+      "edge-tts"
+    ]
+  },
+  {
+    "video_id": "AjGX7L5_rso",
+    "intent": "OCEAN",
+    "title": "The Incredible Truth About There Are Underwater Waterfalls Larger Than Niagara",
+    "hook_text": "This fact will completely change how you see the world.",
+    "script_key_sents": [
+      "This fact will completely change how you see the world",
+      "The Incredible Truth About There Are Underwater Waterfalls Larger Than",
+      "Now you understand the real truth behind one of the world's most overlooked facts"
+    ],
+    "total_duration_seconds": 30.33,
+    "scene_count": 6,
+    "avg_clip_score": 1.0,
+    "quality_gate_passed": true,
+    "quality_score": 100,
+    "uploaded_at": "2026-12-14T08:29:51.016899",
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
