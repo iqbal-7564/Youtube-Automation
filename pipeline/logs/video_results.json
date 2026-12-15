@@ -1,30 +1,5 @@
 [
   {
-    "video_id": "BDPrUb05Z_M",
-    "intent": "HISTORY",
-    "title": "The Incredible Truth About Ancient Greeks Discovered The Earth Was Round In 240 Bc",
-    "hook_text": "This fact will completely change how you see the world.",
-    "script_key_sents": [
-      "This fact will completely change how you see the world",
-      "The Incredible Truth About Ancient Greeks Discovered The Earth Was Round",
-      "Now you understand the real truth behind one of the world's most overlooked facts"
-    ],
-    "total_duration_seconds": 31.51,
-    "scene_count": 6,
-    "avg_clip_score": 1.0,
-    "quality_gate_passed": true,
-    "quality_score": 100,
-    "uploaded_at": "2026-10-21T12:37:06.483389",
-    "profile": "shorts",
-    "tts_engines": [
-      "edge-tts"
-    ],
-    "early_views": 25,
-    "early_likes": 0,
-    "early_comments": 2,
-    "early_fetched_at": "2026-10-21T22:02:45.689210"
-  },
-  {
     "video_id": "9Sk2SEWSIn4",
     "intent": "HISTORY",
     "title": "The Incredible Truth About The Silk Road Spread Religion And Plague Simultaneously",
@@ -4990,6 +4965,31 @@
     "quality_gate_passed": true,
     "quality_score": 100,
     "uploaded_at": "2026-12-15T03:03:42.417404",
+    "profile": "shorts",
+    "tts_engines": [
+      "edge-tts"
+    ],
+    "early_views": 4,
+    "early_likes": 0,
+    "early_comments": 2,
+    "early_fetched_at": "2026-12-15T10:36:43.731510"
+  },
+  {
+    "video_id": "_Thlgf9AwSg",
+    "intent": "CULTURE",
+    "title": "The Incredible Truth About The Ancient Trade Route Connected China To Rome",
+    "hook_text": "This fact will completely change how you see the world.",
+    "script_key_sents": [
+      "This fact will completely change how you see the world",
+      "The Incredible Truth About The Ancient Trade Route Connected China",
+      "Now you understand the real truth behind one of the world's most overlooked facts"
+    ],
+    "total_duration_seconds": 30.09,
+    "scene_count": 6,
+    "avg_clip_score": 1.0,
+    "quality_gate_passed": true,
+    "quality_score": 100,
+    "uploaded_at": "2026-12-15T10:42:29.955104",
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
