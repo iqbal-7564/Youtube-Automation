@@ -1,30 +1,5 @@
 [
   {
-    "video_id": "gVyPzgzhChM",
-    "intent": "CULTURE",
-    "title": "The Incredible Truth About Ancient Persians Debated Sober Then Drunk To Double-Check Decisions",
-    "hook_text": "This fact will completely change how you see the world.",
-    "script_key_sents": [
-      "This fact will completely change how you see the world",
-      "The Incredible Truth About Ancient Persians Debated Sober Then Drunk To",
-      "Now you understand the real truth behind one of the world's most overlooked facts"
-    ],
-    "total_duration_seconds": 31.32,
-    "scene_count": 6,
-    "avg_clip_score": 1.0,
-    "quality_gate_passed": true,
-    "quality_score": 100,
-    "uploaded_at": "2026-10-22T05:52:01.141818",
-    "profile": "shorts",
-    "tts_engines": [
-      "edge-tts"
-    ],
-    "early_views": 14,
-    "early_likes": 0,
-    "early_comments": 2,
-    "early_fetched_at": "2026-10-22T12:36:54.885820"
-  },
-  {
     "video_id": "kjVoViv9NLw",
     "intent": "CULTURE",
     "title": "The Incredible Truth About Ancient Egyptians Used Honey As Medicine And It Still Works",
@@ -4968,7 +4943,11 @@
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
-    ]
+    ],
+    "early_views": 241,
+    "early_likes": 0,
+    "early_comments": 2,
+    "early_fetched_at": "2026-12-16T02:42:21.385967"
   },
   {
     "video_id": "832njlvQ5_M",
@@ -4986,6 +4965,31 @@
     "quality_gate_passed": true,
     "quality_score": 100,
     "uploaded_at": "2026-12-15T20:06:20.868167",
+    "profile": "shorts",
+    "tts_engines": [
+      "edge-tts"
+    ],
+    "early_views": 11,
+    "early_likes": 0,
+    "early_comments": 2,
+    "early_fetched_at": "2026-12-16T02:42:21.723631"
+  },
+  {
+    "video_id": "0BhrShvkjYk",
+    "intent": "CULTURE",
+    "title": "The Incredible Truth About The Ancient Trade Route Connected China To Rome",
+    "hook_text": "This fact will completely change how you see the world.",
+    "script_key_sents": [
+      "This fact will completely change how you see the world",
+      "The Incredible Truth About The Ancient Trade Route Connected China",
+      "Now you understand the real truth behind one of the world's most overlooked facts"
+    ],
+    "total_duration_seconds": 30.09,
+    "scene_count": 6,
+    "avg_clip_score": 1.0,
+    "quality_gate_passed": true,
+    "quality_score": 100,
+    "uploaded_at": "2026-12-16T02:47:41.820455",
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
