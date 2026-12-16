@@ -1,30 +1,5 @@
 [
   {
-    "video_id": "S_Q_4HLlbIU",
-    "intent": "ANIMALS",
-    "title": "The Incredible Truth About Whales Communicate Across Entire Ocean Basins",
-    "hook_text": "This fact will completely change how you see the world.",
-    "script_key_sents": [
-      "This fact will completely change how you see the world",
-      "The Incredible Truth About Whales Communicate Across Entire Ocean Basins",
-      "Now you understand the real truth behind one of the world's most overlooked facts"
-    ],
-    "total_duration_seconds": 29.38,
-    "scene_count": 6,
-    "avg_clip_score": 1.0,
-    "quality_gate_passed": true,
-    "quality_score": 100,
-    "uploaded_at": "2026-10-22T22:07:41.424901",
-    "profile": "shorts",
-    "tts_engines": [
-      "edge-tts"
-    ],
-    "early_views": 39,
-    "early_likes": 0,
-    "early_comments": 2,
-    "early_fetched_at": "2026-10-23T06:07:04.255855"
-  },
-  {
     "video_id": "z3PIMHh-S3s",
     "intent": "ANIMALS",
     "title": "The Incredible Truth About Whales Communicate Across Entire Ocean Basins",
@@ -4986,6 +4961,27 @@
     "quality_gate_passed": true,
     "quality_score": 100,
     "uploaded_at": "2026-12-16T08:57:15.860792",
+    "profile": "shorts",
+    "tts_engines": [
+      "edge-tts"
+    ]
+  },
+  {
+    "video_id": "8DxQYh0d3kY",
+    "intent": "CULTURE",
+    "title": "The Incredible Truth About Traditional Wayfinding Could Navigate The Pacific Without Instruments",
+    "hook_text": "This fact will completely change how you see the world.",
+    "script_key_sents": [
+      "This fact will completely change how you see the world",
+      "The Incredible Truth About Traditional Wayfinding Could Navigate The Pacific",
+      "Now you understand the real truth behind one of the world's most overlooked facts"
+    ],
+    "total_duration_seconds": 31.42,
+    "scene_count": 6,
+    "avg_clip_score": 1.0,
+    "quality_gate_passed": true,
+    "quality_score": 100,
+    "uploaded_at": "2026-12-16T12:10:50.733655",
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
