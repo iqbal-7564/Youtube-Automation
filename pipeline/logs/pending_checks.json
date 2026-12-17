@@ -1,10 +1,5 @@
 [
   {
-    "video_id": "kQ3eiaZy6Dc",
-    "check_after": "2026-12-04T21:35:02.329978",
-    "done": true
-  },
-  {
     "video_id": "sa4lHnfGsEI",
     "check_after": "2026-12-05T03:29:19.205397",
     "done": true
@@ -247,6 +242,11 @@
   {
     "video_id": "V4EEpuSBsuY",
     "check_after": "2026-12-17T12:58:28.761516",
+    "done": true
+  },
+  {
+    "video_id": "Wy6_OQ50b10",
+    "check_after": "2026-12-17T19:58:39.599675",
     "done": false
   }
 ]

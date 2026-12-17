@@ -1,30 +1,5 @@
 [
   {
-    "video_id": "N_lBnOZ6pDE",
-    "intent": "ANIMALS",
-    "title": "The Incredible Truth About Octopuses Have Three Hearts And Blue Blood",
-    "hook_text": "This fact will completely change how you see the world.",
-    "script_key_sents": [
-      "This fact will completely change how you see the world",
-      "The Incredible Truth About Octopuses Have Three Hearts And Blue",
-      "Now you understand the real truth behind one of the world's most overlooked facts"
-    ],
-    "total_duration_seconds": 30.46,
-    "scene_count": 6,
-    "avg_clip_score": 1.0,
-    "quality_gate_passed": true,
-    "quality_score": 100,
-    "uploaded_at": "2026-10-24T11:47:33.164389",
-    "profile": "shorts",
-    "tts_engines": [
-      "edge-tts"
-    ],
-    "early_views": 41,
-    "early_likes": 1,
-    "early_comments": 2,
-    "early_fetched_at": "2026-10-24T21:20:19.621129"
-  },
-  {
     "video_id": "gbvldacijR0",
     "intent": "ANIMALS",
     "title": "The Incredible Truth About Animal Migration Covering Thousands Of Miles",
@@ -4990,6 +4965,31 @@
     "quality_gate_passed": true,
     "quality_score": 100,
     "uploaded_at": "2026-12-17T06:58:28.757993",
+    "profile": "shorts",
+    "tts_engines": [
+      "edge-tts"
+    ],
+    "early_views": 3,
+    "early_likes": 0,
+    "early_comments": 2,
+    "early_fetched_at": "2026-12-17T13:53:21.348648"
+  },
+  {
+    "video_id": "Wy6_OQ50b10",
+    "intent": "CULTURE",
+    "title": "The Incredible Truth About Ancient Romans Used Crushed Mouse Brains As Toothpaste",
+    "hook_text": "This fact will completely change how you see the world.",
+    "script_key_sents": [
+      "This fact will completely change how you see the world",
+      "The Incredible Truth About Ancient Romans Used Crushed Mouse Brains",
+      "Now you understand the real truth behind one of the world's most overlooked facts"
+    ],
+    "total_duration_seconds": 30.68,
+    "scene_count": 6,
+    "avg_clip_score": 1.0,
+    "quality_gate_passed": true,
+    "quality_score": 100,
+    "uploaded_at": "2026-12-17T13:58:39.596705",
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
