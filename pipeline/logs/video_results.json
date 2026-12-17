@@ -1,30 +1,5 @@
 [
   {
-    "video_id": "gbvldacijR0",
-    "intent": "ANIMALS",
-    "title": "The Incredible Truth About Animal Migration Covering Thousands Of Miles",
-    "hook_text": "This fact will completely change how you see the world.",
-    "script_key_sents": [
-      "This fact will completely change how you see the world",
-      "The Incredible Truth About Animal Migration Covering Thousands Of Miles",
-      "Now you understand the real truth behind one of the world's most overlooked facts"
-    ],
-    "total_duration_seconds": 29.16,
-    "scene_count": 6,
-    "avg_clip_score": 1.0,
-    "quality_gate_passed": true,
-    "quality_score": 100,
-    "uploaded_at": "2026-10-24T16:33:27.737336",
-    "profile": "shorts",
-    "tts_engines": [
-      "edge-tts"
-    ],
-    "early_views": 38,
-    "early_likes": 0,
-    "early_comments": 2,
-    "early_fetched_at": "2026-10-25T01:58:45.327028"
-  },
-  {
     "video_id": "0gSokN29vPE",
     "intent": "ANIMALS",
     "title": "The Incredible Truth About Octopuses Have Three Hearts And Blue Blood",
@@ -4990,6 +4965,27 @@
     "quality_gate_passed": true,
     "quality_score": 100,
     "uploaded_at": "2026-12-17T13:58:39.596705",
+    "profile": "shorts",
+    "tts_engines": [
+      "edge-tts"
+    ]
+  },
+  {
+    "video_id": "TXCxu85_Uo8",
+    "intent": "CULTURE",
+    "title": "The Incredible Truth About Ancient Persians Debated Sober Then Drunk To Double-Check Decisions",
+    "hook_text": "This fact will completely change how you see the world.",
+    "script_key_sents": [
+      "This fact will completely change how you see the world",
+      "The Incredible Truth About Ancient Persians Debated Sober Then Drunk To",
+      "Now you understand the real truth behind one of the world's most overlooked facts"
+    ],
+    "total_duration_seconds": 31.09,
+    "scene_count": 6,
+    "avg_clip_score": 1.0,
+    "quality_gate_passed": true,
+    "quality_score": 100,
+    "uploaded_at": "2026-12-17T18:36:36.843623",
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
