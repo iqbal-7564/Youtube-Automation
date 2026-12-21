@@ -1,5 +1,5 @@
 """
-STEP 5 — Scene Planning (MindBlownFacts Edition)
+STEP 5 — Scene Planning (Visionary Minds Edition)
 
 Assigns visual_keywords (list of 3, ranked by specificity) to every scene.
 
@@ -14,6 +14,7 @@ TWO-LAYER keyword selection:
 Also sets focus_region and motion_emotion per scene to guide Ken Burns
 motion presets in video_assembler.
 """
+from groq_quota import post as quota_post
 
 import json
 import logging
@@ -503,7 +504,7 @@ def _groq_batch_keywords(scenes: list[dict], intent: str,
 
     for key in keys:
         try:
-            r = requests.post(
+            r = quota_post(
                 _GROQ_URL,
                 headers={"Authorization": f"Bearer {key}",
                          "Content-Type": "application/json"},

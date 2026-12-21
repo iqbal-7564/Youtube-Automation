@@ -1,5 +1,5 @@
 """
-STEP 1 — Topic Selection (MindBlownFacts Edition)
+STEP 1 — Topic Selection (Visionary Minds Edition)
 
 Uses Groq to generate a specific, surprising world-fact topic from a curated seed bank.
 Categories are rotated evenly across all 15 types using a frequency-inverse score so no
@@ -18,6 +18,7 @@ Algorithm 4 — Saturation Filter (YouTube Data API v3):
 
 Fallback: random seed title if Groq is unavailable.
 """
+from groq_quota import post as quota_post
 
 import json
 import logging
@@ -630,7 +631,7 @@ def _fetch_ai_tech_news_items() -> list[tuple[str, str, str]]:
             r = requests.get(
                 feed_url,
                 timeout=10,
-                headers={"User-Agent": "Mozilla/5.0 (compatible; MindBlownFacts/1.0)"},
+                headers={"User-Agent": "Mozilla/5.0 (compatible; Visionary Minds/1.0)"},
             )
             if not r.ok:
                 continue
@@ -690,7 +691,7 @@ def _is_real_ai_news(title: str, description: str, key: str) -> bool:
         return True
 
     try:
-        r = requests.post(
+        r = quota_post(
             _GROQ_URL,
             headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
             json={
@@ -727,13 +728,13 @@ def _is_real_ai_news(title: str, description: str, key: str) -> bool:
 
 def _ai_news_to_video_topic(news_title: str, news_desc: str, key: str) -> "dict | None":
     """
-    Convert a real AI/tech news item into a MindBlownFacts YouTube video topic.
+    Convert a real AI/tech news item into a Visionary Minds YouTube video topic.
     Focuses on what this means for regular people (not just reporting the headline).
     """
     if not key:
         return None
     try:
-        r = requests.post(
+        r = quota_post(
             _GROQ_URL,
             headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
             json={
@@ -743,7 +744,7 @@ def _ai_news_to_video_topic(news_title: str, news_desc: str, key: str) -> "dict 
                         "role": "system",
                         "content": (
                             "You convert real AI & technology news into educational YouTube "
-                            "video topics for MindBlownFacts. The video explains what the "
+                            "video topics for Visionary Minds. The video explains what the "
                             "development MEANS for regular people — not just the headline. "
                             "Focus on: what is it, how does it actually work, why does it "
                             "matter to everyday life, what does it change.\n"
@@ -761,7 +762,7 @@ def _ai_news_to_video_topic(news_title: str, news_desc: str, key: str) -> "dict 
                         "content": (
                             f"News headline: {news_title}\n"
                             f"News summary: {news_desc}\n\n"
-                            "Create a MindBlownFacts YouTube video topic. Use the actual "
+                            "Create a Visionary Minds YouTube video topic. Use the actual "
                             "technology/product name in the title. Explain the real impact."
                         ),
                     },
@@ -861,95 +862,148 @@ def select_bonus_topic(logs_dir: Path) -> dict | None:
 
 
 def select_topic(logs_dir: Path) -> dict | None:
-    produced_today  = _load_produced_today(logs_dir)
-    full_history    = _load_full_history(logs_dir)
-    used_categories = {v.get("intent", "") for v in produced_today}
-    perf_weights    = _load_performance_weights(logs_dir)
+    """Rank candidates locally before spending AI quota."""
 
-    # Priority 0: INTENT_OVERRIDE env var — forces a specific category
+    full_history = _load_full_history(logs_dir)
+
+    allowed = ("OCEAN", "SPACE", "SCIENCE", "NATURE", "ANIMALS")
+
     override = os.getenv("INTENT_OVERRIDE", "").strip().upper()
+
     if override and override not in CATEGORIES:
-        log.error("INTENT_OVERRIDE=%s is not a valid category — ignoring. Valid: %s",
-                  override, CATEGORIES)
+        log.warning("Invalid category override: %s", override)
         override = ""
-    if override and override in CATEGORIES:
-        log.info("INTENT_OVERRIDE=%s — forcing category", override)
-        seeds = _SEEDS.get(override, [])
-        random.shuffle(seeds)
-        for seed in seeds[:6]:
-            topic = _build_topic(override, seed, full_history, "")
-            if topic:
-                topic["source"] = "IntentOverride"
-                return topic
-        return None
 
-    # Priority 1: YouTube Autocomplete — real-time search demand.
-    # Each category contributes its top 3 highest-demand phrases, then ALL phrases
-    # compete purely on search score — highest score wins regardless of category.
-    # This prevents any single category from flooding the pool and blocking others.
-    autocomplete_seeds = _fetch_autocomplete_seeds()
+    if override:
+        allowed = (override,)
 
-    # Take top 3 phrases per category so all 15 categories enter the competition
-    all_ac: list[tuple[str, str, float]] = []
-    for cat, items in autocomplete_seeds.items():
-        for phrase, score in items[:3]:
-            all_ac.append((cat, phrase, score))
-    # Sort purely by search demand score — no category weighting
-    all_ac.sort(key=lambda x: x[2], reverse=True)
-    log.info("Autocomplete pool: %d phrases across all categories", len(all_ac))
+    candidates = []
+    seen = set()
 
-    for cat, phrase, score in all_ac:
-        if cat not in {"OCEAN", "SPACE", "SCIENCE", "NATURE", "ANIMALS"}:
+    def add(category, seed, score, source):
+        if category not in allowed or not seed:
+            return
+
+        seed = str(seed).strip()
+        normalized = " ".join(seed.lower().split())
+
+        if normalized in seen:
+            return
+
+        if _is_duplicate(seed, full_history):
+            return
+
+        for item in full_history:
+            old_seed = " ".join(
+                str(item.get("seed", "")).lower().split()
+            )
+
+            if old_seed and old_seed == normalized:
+                return
+
+        seen.add(normalized)
+
+        candidates.append(
+            (float(score), category, seed, source)
+        )
+
+    if not override:
+        autocomplete = _fetch_autocomplete_seeds()
+
+        for category, items in autocomplete.items():
+            for phrase, score in items[:3]:
+                add(
+                    category,
+                    phrase,
+                    200 + float(score),
+                    "YouTubeSearch"
+                )
+
+        trending = _fetch_youtube_trending()
+
+        for category, items in trending.items():
+            if category not in allowed:
+                continue
+
+            trend_score = max(
+                (float(score) for _, score in items),
+                default=0
+            )
+
+            for seed in _SEEDS.get(category, []):
+                add(
+                    category,
+                    seed,
+                    100 + trend_score,
+                    "YouTubeTrending+BroadSeed"
+                )
+
+    for category in allowed:
+        for seed in _SEEDS.get(category, []):
+            add(
+                category,
+                seed,
+                50,
+                "IntentOverride" if override else "CuratedSeed"
+            )
+
+    candidates.sort(key=lambda item: item[0], reverse=True)
+
+    log.info(
+        "LOCAL TOPIC RANKING: %d unique candidates",
+        len(candidates)
+    )
+
+    attempts = 0
+
+    for score, category, seed, source in candidates[:30]:
+
+        if attempts >= 3:
+            break
+
+        evidence = _wikipedia_verify(seed)
+
+        if not evidence:
             continue
-        # is_search_phrase=True → _build_topic uses _groq_title_from_search
-        # which KEEPS the autocomplete keywords in the title so the video
-        # ranks for the exact search that generated this phrase.
-        topic = _build_topic(cat, phrase, full_history, "", is_search_phrase=True)
-        if topic:
-            topic["source"]       = "YouTubeSearch"
-            topic["search_query"] = phrase
-            log.info("Search demand [%s] score=%.0f phrase='%s' → '%s'",
-                     cat, score, phrase[:50], topic["title"][:60])
-            return topic
 
-    # Priority 2: YouTube trending tells us WHICH CATEGORY is hot right now,
-    # but we pick the actual topic from curated broad _SEEDS (not the trending
-    # video title itself — those are niche/competitive and already covered by
-    # big channels). Broad evergreen seeds get wide reach; trending category
-    # gives us the timing signal.
-    yt_trending = _fetch_youtube_trending()
-    all_yt: list[tuple[str, str, float]] = []   # (cat, seed, score)
-    for cat, items in yt_trending.items():
-        for seed, score in items:
-            all_yt.append((cat, seed, score))
-    all_yt.sort(key=lambda x: x[2], reverse=True)  # rank 1 first
+        attempts += 1
 
-    # Dedupe to top category order (highest total trending score per category)
-    seen_cats: list[str] = []
-    for cat, _, _ in all_yt:
-        if cat not in seen_cats:
-            seen_cats.append(cat)
+        log.info(
+            "TOPIC AI ATTEMPT %d/3: [%s] %s",
+            attempts,
+            category,
+            seed[:80]
+        )
 
-    for cat in seen_cats[:8]:
-        if cat not in {"OCEAN", "SPACE", "SCIENCE", "NATURE", "ANIMALS"}:
+        topic = _build_topic(
+            category,
+            seed,
+            full_history,
+            "",
+            is_search_phrase=True
+        )
+
+        if not topic:
             continue
-        # Use broad curated seeds — not the trending niche title
-        broad_seeds = list(_SEEDS.get(cat, []))
-        random.shuffle(broad_seeds)
-        for seed in broad_seeds[:10]:
-            topic = _build_topic(cat, seed, full_history, "")
-            if topic:
-                topic["source"] = "YouTubeTrending+BroadSeed"
-                log.info("Broad topic [%s]: %s", cat, topic["title"][:80])
-                return topic
 
-    for cat in ("OCEAN", "SPACE", "SCIENCE", "NATURE", "ANIMALS"):
-        seeds = list(_SEEDS.get(cat, []))
-        random.shuffle(seeds)
-        for seed in seeds[:6]:
-            topic = _build_topic(cat, seed, full_history, "")
-            if topic:
-                return topic
+        topic["source"] = source
+
+        if source == "YouTubeSearch":
+            topic["search_query"] = seed
+
+        log.info(
+            "TOPIC SELECTED after %d AI attempts: %s",
+            attempts,
+            topic["title"]
+        )
+
+        return topic
+
+    log.warning(
+        "No qualified topic within safe AI budget (%d/3)",
+        attempts
+    )
+
     return None
 
 
@@ -1250,7 +1304,7 @@ def _fetch_trending_hints() -> dict[str, str]:
             continue
         try:
             cats_str = ", ".join(CATEGORIES)
-            r = requests.post(
+            r = quota_post(
                 _GROQ_URL,
                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
                 json={
@@ -1513,12 +1567,12 @@ def _groq_title_from_search(phrase: str, category: str, wiki_summary: str = "") 
     This is different from _groq_expand which invents a fresh angle — here we
     honour the search intent and reformat only for CTR.
     """
-    keys = [os.getenv("GROQ_API_KEY_1", "").strip(), os.getenv("GROQ_API_KEY_2", "").strip(), os.getenv("GROQ_API_KEY_3", "").strip(), os.getenv("GROQ_API_KEY_4", "").strip()]
+    keys = [os.getenv("GROQ_API_KEY_1", "").strip()]
     for key in keys:
         if not key:
             continue
         try:
-            r = requests.post(
+            r = quota_post(
                 _GROQ_URL,
                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
                 json={
@@ -1560,7 +1614,7 @@ def _groq_title_from_search(phrase: str, category: str, wiki_summary: str = "") 
                         },
                     ],
                     "temperature": 0.60,
-                    "max_tokens":  160,
+                    "max_tokens":  512,
                 },
                 timeout=20,
             )
@@ -1594,12 +1648,9 @@ def _build_topic(category: str, seed: str, produced: list[dict],
     # keep its keywords in the title so the video ranks for that exact search.
     # _groq_title_from_search preserves the search phrase keywords.
     # _groq_expand invents a fresh angle — good for seeds, bad for search phrases.
-    if is_search_phrase or len(seed.split()) >= 4:
-        title, description = _groq_title_from_search(seed, category, wiki_summary)
-        if not title:
-            title, description = _groq_expand(category, seed, trend_hint)
-    else:
-        title, description = _groq_expand(category, seed, trend_hint)
+    title, description = _groq_title_from_search(
+        seed, category, wiki_summary
+    )
 
     if not title:
         log.warning("TOPIC REJECT: Groq returned no title for %s", seed[:100])
@@ -1616,6 +1667,10 @@ def _build_topic(category: str, seed: str, produced: list[dict],
 
     # SEO upgrade — find lowest competition title variant
     title, competition_count = _find_best_seo_title(title, seed, category)
+
+    if _is_duplicate(title, produced):
+        log.info("SEO title duplicate rejected: %s", title[:60])
+        return None
 
     # Curiosity gap validation — reject generic titles
     curiosity = _curiosity_gap_score(title)
@@ -1650,7 +1705,7 @@ def _build_topic(category: str, seed: str, produced: list[dict],
         "title":            title[:200],
         "description":      description[:500],
         "intent":           category,
-        "source":           "MindBlownFacts",
+        "source":           "Visionary Minds",
         "published_at":     datetime.utcnow().isoformat(),
         "article_url":      "",
         "seed":             seed,
@@ -1813,7 +1868,7 @@ def _groq_expand(category: str, seed: str, trend_hint: str = "") -> tuple[str, s
         if not key:
             continue
         try:
-            r = requests.post(
+            r = quota_post(
                 _GROQ_URL,
                 headers={"Authorization": f"Bearer {key}",
                          "Content-Type": "application/json"},

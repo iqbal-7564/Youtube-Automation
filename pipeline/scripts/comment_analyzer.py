@@ -7,6 +7,7 @@ saves auto_fixes.json that each pipeline script reads before running.
 Threshold: 3+ viewers reporting same fault → fix applied automatically.
 Recalculates from scratch every run so fixes stay proportional to complaints.
 """
+from groq_quota import post as quota_post
 
 import json
 import logging
@@ -32,7 +33,7 @@ _MAX_VIDEOS      = 30  # max videos to analyze per run
 
 def _token() -> str | None:
     try:
-        r = requests.post(
+        r = quota_post(
             "https://oauth2.googleapis.com/token",
             data={
                 "client_id":     os.getenv("YOUTUBE_CLIENT_ID"),
@@ -99,7 +100,7 @@ def _classify_comments(comments: list[str]) -> list[dict]:
 
     for key in [k for k in keys if k]:
         try:
-            r = requests.post(
+            r = quota_post(
                 _GROQ_URL,
                 headers={"Authorization": f"Bearer {key}",
                          "Content-Type": "application/json"},

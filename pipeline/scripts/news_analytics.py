@@ -13,6 +13,7 @@ Feedback signals used:
   avg_view_pct > 70%  → lock current script structure
   retention_drop < 8s → TENSION segment not working
 """
+from groq_quota import post as quota_post
 
 import json
 import logging
@@ -652,7 +653,7 @@ def _build_topic_cluster(category: str, source_title: str, logs_dir: Path) -> No
         if not key:
             continue
         try:
-            r = requests.post(
+            r = quota_post(
                 "https://api.groq.com/openai/v1/chat/completions",
                 headers={"Authorization": f"Bearer {key}",
                          "Content-Type": "application/json"},
@@ -711,7 +712,7 @@ def _generate_related_seeds(category: str, source_title: str) -> list[str]:
         if not key:
             continue
         try:
-            r = requests.post(
+            r = quota_post(
                 "https://api.groq.com/openai/v1/chat/completions",
                 headers={"Authorization": f"Bearer {key}",
                          "Content-Type": "application/json"},
@@ -853,7 +854,7 @@ def run_pending_early_checks(logs_dir: Path) -> None:
 
 def _token() -> str | None:
     try:
-        r = requests.post(
+        r = quota_post(
             "https://oauth2.googleapis.com/token",
             data={
                 "client_id":     os.environ.get("YOUTUBE_CLIENT_ID"),
@@ -924,7 +925,7 @@ def _generate_improved_title(old_title: str, intent: str) -> str:
         if not key:
             continue
         try:
-            r = requests.post(
+            r = quota_post(
                 "https://api.groq.com/openai/v1/chat/completions",
                 headers={"Authorization": f"Bearer {key}",
                          "Content-Type": "application/json"},

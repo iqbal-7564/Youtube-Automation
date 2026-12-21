@@ -12,6 +12,7 @@ Rules:
 - Wikipedia verified before triggering
 - Min score 70/100 before triggering
 """
+from groq_quota import post as quota_post
 
 import json
 import logging
@@ -122,7 +123,7 @@ def _groq_facts_angle(news_title: str, category: str) -> tuple[str, str]:
     ]
     for key in [k for k in keys if k]:
         try:
-            r = requests.post(
+            r = quota_post(
                 _GROQ_URL,
                 headers={"Authorization": f"Bearer {key}",
                          "Content-Type": "application/json"},

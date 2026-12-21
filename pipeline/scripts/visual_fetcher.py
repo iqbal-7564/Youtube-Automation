@@ -16,6 +16,7 @@ Image deduplication — two levels:
                    (prevents the same photo appearing twice, even if fetched
                    via a different query)
 """
+from groq_quota import post as quota_post
 
 import hashlib
 import json
@@ -106,7 +107,7 @@ def _warmup_huggingface() -> None:
     if not keys:
         return
     try:
-        r = requests.post(
+        r = quota_post(
             _HF_MODEL_URL,
             headers={"Authorization": f"Bearer {keys[0]}"},
             json={"inputs": "warm up", "parameters": {"num_inference_steps": 1,
@@ -479,7 +480,7 @@ def _groq_to_shock_video_query(script_text: str) -> str:
 
     for attempt in range(1, MAX_RETRIES + 1):
         try:
-            r = requests.post(
+            r = quota_post(
                 GROQ_API_BASE,
                 headers={"Authorization": f"Bearer {api_key}",
                          "Content-Type":  "application/json"},
@@ -636,7 +637,7 @@ def _groq_thumbnail_bg_query(hook_keywords: list[str], intent: str) -> str:
 
     for attempt in range(2):
         try:
-            r = requests.post(
+            r = quota_post(
                 GROQ_API_BASE,
                 headers={"Authorization": f"Bearer {api_keys[0]}",
                          "Content-Type":  "application/json"},
@@ -706,7 +707,7 @@ def _groq_to_search_query(
 
     for attempt in range(1, MAX_RETRIES + 1):
         try:
-            r = requests.post(
+            r = quota_post(
                 GROQ_API_BASE,
                 headers={
                     "Authorization": f"Bearer {api_key}",
@@ -763,7 +764,7 @@ def _huggingface_fetch(query: str, out_path: Path,
     for key in keys:
         for attempt in range(2):
             try:
-                r = requests.post(
+                r = quota_post(
                     _HF_MODEL_URL,
                     headers={"Authorization": f"Bearer {key}"},
                     json={"inputs": prompt, "parameters": {"num_inference_steps": min(50, max(1, _auto_hf_steps())),

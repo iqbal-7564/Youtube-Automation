@@ -34,7 +34,7 @@ from pathlib import Path
 
 log = logging.getLogger(__name__)
 
-_CHANNEL   = "MindBlownFacts"
+_CHANNEL   = "Visionary Minds"
 _TAGLINE   = "Discover Your World"
 _LOGO_PATH = Path(__file__).parent.parent / "assets" / "logo.png"
 

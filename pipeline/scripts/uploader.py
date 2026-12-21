@@ -31,26 +31,26 @@ import requests
 log = logging.getLogger(__name__)
 
 _PLAYLISTS = {
-    "SPACE":       "MindBlownFacts — Space",
-    "SCIENCE":     "MindBlownFacts — Science",
-    "HISTORY":     "MindBlownFacts — History",
-    "ANIMALS":     "MindBlownFacts — Animals",
-    "NATURE":      "MindBlownFacts — Nature",
-    "GEOGRAPHY":   "MindBlownFacts — Geography",
-    "OCEAN":       "MindBlownFacts — Ocean",
-    "CULTURE":     "MindBlownFacts — Culture",
-    "TECHNOLOGY":  "MindBlownFacts — Technology",
-    "PSYCHOLOGY":  "MindBlownFacts — Psychology",
-    "MYTHOLOGY":   "MindBlownFacts — Mythology",
-    "MEDICINE":    "MindBlownFacts — Medicine",
-    "MATHEMATICS": "MindBlownFacts — Mathematics",
-    "ECONOMICS":   "MindBlownFacts — Economics",
-    "PHYSICS":     "MindBlownFacts — Physics",
+    "SPACE":       "Visionary Minds — Space",
+    "SCIENCE":     "Visionary Minds — Science",
+    "HISTORY":     "Visionary Minds — History",
+    "ANIMALS":     "Visionary Minds — Animals",
+    "NATURE":      "Visionary Minds — Nature",
+    "GEOGRAPHY":   "Visionary Minds — Geography",
+    "OCEAN":       "Visionary Minds — Ocean",
+    "CULTURE":     "Visionary Minds — Culture",
+    "TECHNOLOGY":  "Visionary Minds — Technology",
+    "PSYCHOLOGY":  "Visionary Minds — Psychology",
+    "MYTHOLOGY":   "Visionary Minds — Mythology",
+    "MEDICINE":    "Visionary Minds — Medicine",
+    "MATHEMATICS": "Visionary Minds — Mathematics",
+    "ECONOMICS":   "Visionary Minds — Economics",
+    "PHYSICS":     "Visionary Minds — Physics",
 }
 
 # Master playlists by format — keeps Shorts and full videos separate for autoplay
-_MASTER_PLAYLIST_SHORTS   = "MindBlownFacts — Best Shorts"
-_MASTER_PLAYLIST_STANDARD = "MindBlownFacts — Full Episodes"
+_MASTER_PLAYLIST_SHORTS   = "Visionary Minds — Best Shorts"
+_MASTER_PLAYLIST_STANDARD = "Visionary Minds — Full Episodes"
 
 _LOGS_DIR            = Path(__file__).parent.parent / "logs"
 _PLAYLIST_CACHE_FILE = _LOGS_DIR / "playlist_ids.json"
@@ -157,8 +157,8 @@ def upload_video(
     except Exception as exc:
         log.warning("Token re-fetch before playlist failed: %s", exc)
 
-    # Category playlist (e.g. MindBlownFacts — Space)
-    pl_name = _PLAYLISTS.get(topic.get("intent", "").upper(), "MindBlownFacts — World")
+    # Category playlist (e.g. Visionary Minds — Space)
+    pl_name = _PLAYLISTS.get(topic.get("intent", "").upper(), "Visionary Minds — World")
     pl_id   = _playlist(token, pl_name)
     if pl_id:
         _add_to_playlist(token, video_id, pl_id)
@@ -272,14 +272,14 @@ def _build_meta(script: dict, topic: dict, timeline: dict, profile: str) -> dict
         first_line = f"#Shorts {first_line}" if "#Shorts" not in first_line else first_line
 
     # Fix 5: channel link in every description — converts viewers to subscribers
-    channel_link = "🔔 Subscribe for daily science and history facts: https://www.youtube.com/@MindBlownFacts-z8o"
+    channel_link = "🔔 Subscribe for daily science and history facts: https://www.youtube.com/@Visionary Minds-z8o"
 
     parts: list[str] = [
         first_line,
         "",
         rest_lines if rest_lines else (
             f"Discover the real science behind {cat.lower()} — facts most people "
-            f"never learn in school. Subscribe to MindBlownFacts for new facts every day."
+            f"never learn in school. Subscribe to Visionary Minds for new facts every day."
         ),
         "",
         channel_link,
@@ -314,7 +314,7 @@ def _build_meta(script: dict, topic: dict, timeline: dict, profile: str) -> dict
     tags = list(dict.fromkeys(
         meta.get("tags", [])
         + [
-            "facts", "did you know", "educational", "MindBlownFacts",
+            "facts", "did you know", "educational", "Visionary Minds",
             "facts 2025", "quick facts", "science facts", "real facts",
             "hidden facts", "unknown facts", "facts explained",
             f"{cat_lower} facts", f"{cat_lower} explained", f"{cat_lower} science",
@@ -445,7 +445,7 @@ def _chapter_label(segment_label: str) -> str:
 
 
 def _build_hashtags(cat: str, script_tags: list, profile: str) -> str:
-    base       = ["#MindBlownFacts", "#Facts", "#DidYouKnow", "#WorldFacts",
+    base       = ["#Visionary Minds", "#Facts", "#DidYouKnow", "#WorldFacts",
                   "#Educational", "#InterestingFacts", "#MindBlowing"]
     pool       = _CAT_HASHTAGS.get(cat.upper(), ["#WorldFacts"])
     chosen_cat = random.sample(pool, min(5, len(pool)))
@@ -890,7 +890,7 @@ def _playlist(token: str, name: str) -> str | None:
             json={
                 "snippet": {
                     "title":       name[:100],
-                    "description": "MindBlownFacts Channel",
+                    "description": "Visionary Minds Channel",
                 },
                 "status": {"privacyStatus": "public"},
             },
