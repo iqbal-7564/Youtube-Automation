@@ -36,7 +36,7 @@ _GROQ_KEYS = [
     os.getenv("GROQ_API_KEY_3", "").strip(),
     os.getenv("GROQ_API_KEY_4", "").strip(),
 ]
-_MODEL         = "llama-3.3-70b-versatile"   # single-topic scripts
+_MODEL         = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")   # single-topic scripts
 _MODEL_CLUSTER = "llama-3.1-8b-instant"       # cluster: 30,000 TPM vs 6,000 TPM on free tier
 
 # ── Narrative templates ───────────────────────────────────────────────────────
@@ -111,8 +111,8 @@ _NARRATIVE_VARIANTS: dict[str, dict] = {
 
 _FORMAT_PROFILES: dict[str, dict] = {
     "shorts": {
-        "word_target":   "95-115 words total",
-        "duration_hint": "~40 seconds",
+        "word_target":   "35-65 words total",
+        "duration_hint": "15-30 seconds",
         "core_depth":    "3 short punchy sentences MAX. One fact per sentence. Cut every word that doesn't shock.",
         "max_tokens":    1200,
     },
@@ -153,18 +153,18 @@ _FORMAT_PROFILES: dict[str, dict] = {
 
 _FORMAT_TIMING: dict[str, dict] = {
     "shorts": {
-        "video_label":   "YouTube Shorts (MUST be under 50 seconds total)",
+        "video_label":   "YouTube Shorts (MUST be 15-30 seconds total)",
         "hook_time":     "0-2s",
-        "tension_time":  "3-12s",
-        "core_time":     "12-34s",
-        "payoff_time":   "34-44s",
+        "tension_time":  "2-6s",
+        "core_time":     "6-19s",
+        "payoff_time":   "19-25s",
         "close_time":    "N/A",
-        "hook_dur":      3,
-        "tension_dur":   9,
-        "core_dur":      24,
-        "payoff_dur":    12,
+        "hook_dur":      2,
+        "tension_dur":   4,
+        "core_dur":      13,
+        "payoff_dur":    6,
         "close_dur":     0,
-        "total_est":     48,
+        "total_est":     25,
     },
     "standard": {
         "video_label":   "YouTube educational video (target 8-10 minutes)",
@@ -465,9 +465,9 @@ CRITICAL CONTENT RULES — SWIPE PREVENTION (most important rules in this entire
    BANNED hooks: anything generic like "Your brain is lying", "Wait for this", "You won't believe",
    "This will shock you", "Nobody knows this" — these are off-topic and cause immediate swipes.
    REQUIRED: Hook names the topic directly. Examples:
-     Title "Black Holes Eat Time" → Hook: "Black holes literally stop time."
+     Title "Black Holes Eat Time" → Hook: "Black holes bend time."
      Title "Ocean Glows At Night" → Hook: "The ocean glows. Here's why."
-     Title "Sharks Never Sleep" → Hook: "Sharks cannot sleep. Ever."
+     Title "Sharks Never Sleep" → Hook: "Some sharks rest while swimming."
    Viewer clicked for THIS topic — confirm it in word 1-3 or they swipe.
 2. TENSION must stay on the same topic — deepen it, do NOT switch subjects.
 3. CORE must answer exactly what the title and hook promised — no detours.
@@ -646,8 +646,8 @@ def _generate_cluster_script(topic: dict, video_format: str) -> dict:
                 raw    = r.json()["choices"][0]["message"]["content"].strip()
                 script = _try_script(raw)
                 if script:
-                    check = _fact_check(script["full_script"], key)
-                    if check.get("has_issues"):
+                    check = _fact_check("Evidence: " + topic.get("wiki_summary", "")[:1000] + "\nNarration: " + " ".join(x.get("text", "") for x in script["segments"]), key)
+                    if check.get("has_issues") is not False:
                         log.warning("Fact-check flagged cluster (attempt %d): %s",
                                     attempt + 1, check.get("reason"))
                         if attempt < 2:
@@ -660,7 +660,7 @@ def _generate_cluster_script(topic: dict, video_format: str) -> dict:
                 log.warning("Groq cluster attempt %d: %s", attempt + 1, exc)
 
     log.warning("Cluster LLM unavailable — falling back to single-topic script")
-    return _fallback(topic)
+    raise RuntimeError("No valid cluster script")
 
 
 def _fact_check(text: str, key: str) -> dict:
@@ -686,7 +686,7 @@ def _fact_check(text: str, key: str) -> dict:
         return json.loads(raw)
     except Exception as exc:
         log.debug("Fact-check skipped: %s", exc)
-        return {"has_issues": False, "reason": None}
+        return {"has_issues": True, "reason": "Fact check unavailable"}
 
 
 def _load_banned_phrases(logs_dir: Path | None, n: int = 18) -> list[str]:
@@ -871,8 +871,7 @@ def generate_script(topic: dict, logs_dir: Path | None = None) -> dict:
                     if banned and _is_script_repeat(script, banned):
                         log.warning("Script repeat detected (attempt %d) — retrying with higher temperature",
                                     attempt + 1)
-                        if attempt < 2:
-                            continue
+                        continue
 
                     words = len(script["full_script"].split())
 
@@ -889,13 +888,11 @@ def generate_script(topic: dict, logs_dir: Path | None = None) -> dict:
                     log.info("Script OK — %d words via Groq [%s/%s/hook:%s]",
                              words, video_format, template_name,
                              hook_formula.split(":")[0])
-                    check = _fact_check(script["full_script"], key)
-                    if check.get("has_issues"):
+                    check = _fact_check("Evidence: " + topic.get("wiki_summary", "")[:1000] + "\nNarration: " + " ".join(x.get("text", "") for x in script["segments"]), key)
+                    if check.get("has_issues") is not False:
                         log.warning("Fact-check flagged (attempt %d): %s",
                                     attempt + 1, check.get("reason"))
-                        if attempt < 2:
-                            continue  # regenerate script
-                        log.warning("Fact-check still flagged after retry — using best available")
+                        continue
                     else:
                         log.info("Fact-check passed")
                     script["video_format"] = video_format
@@ -903,15 +900,14 @@ def generate_script(topic: dict, logs_dir: Path | None = None) -> dict:
                         script["segments"] = [
                             s for s in script["segments"] if s.get("label") != "CLOSE"
                         ]
+                    if video_format == "shorts":
+                        from v3_guard import validate_script
+                        validate_script(script, topic)
                     return script
             except Exception as exc:
                 log.warning("Groq attempt %d: %s", attempt + 1, exc)
 
-    log.warning("LLM unavailable — using fallback script")
-    fb = _fallback(topic)
-    if video_format == "shorts":
-        fb["segments"] = [s for s in fb["segments"] if s.get("label") != "CLOSE"]
-    return fb
+    raise RuntimeError("No valid AI script; publication cancelled")
 
 
 def _parse(raw: str) -> dict | None:

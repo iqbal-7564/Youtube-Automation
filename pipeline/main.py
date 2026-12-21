@@ -42,6 +42,11 @@ from pathlib import Path
 
 import requests
 
+# Disable optional metered providers before importing pipeline modules.
+for _key in list(os.environ):
+    if _key.startswith(("ELEVENLABS_API_KEY", "HUGGINGFACE_API_KEY", "GEMINI_API_KEY")):
+        os.environ.pop(_key, None)
+
 _PIPELINE_DIR = Path(__file__).parent
 sys.path.insert(0, str(_PIPELINE_DIR / "scripts"))
 
@@ -65,6 +70,7 @@ logging.basicConfig(
 )
 log = logging.getLogger("pipeline.main")
 
+from v3_guard import validate_script, validate_topic, validate_timeline, validate_render, publishing_enabled, reserve_upload, complete_upload
 from topic_selector      import select_topic, select_bonus_topic
 from script_generator    import generate_script
 from timeline_builder    import build_timeline
@@ -349,13 +355,22 @@ def run_pipeline() -> bool:
     # Guard 1: circuit breaker — abort immediately if N consecutive failures
     check_circuit_breaker()
 
+    if os.getenv("VM_FREE_TIER_CONFIRMED") != "1":
+        log.error("Confirm free-tier accounts before network production")
+        return False
+
     # Fetch real-time stats for any Shorts past their 3h first-push window
-    run_pending_early_checks(LOGS_DIR)
+    if publishing_enabled():
+        run_pending_early_checks(LOGS_DIR)
+        from news_analytics import fetch_analytics_feedback, apply_adaptive_learning
+        hints = fetch_analytics_feedback(LOGS_DIR)
+        if hints:
+            apply_adaptive_learning(hints, LOGS_DIR)
 
     _preflight()
 
     # Guard 2: validate YouTube token + quota before burning any API calls or CI minutes
-    if not _check_youtube_token():
+    if publishing_enabled() and not _check_youtube_token():
         _record_full_failure()
         return False
 
@@ -372,6 +387,7 @@ def run_pipeline() -> bool:
         if not topic:
             log.warning("No suitable topic found — aborting.")
             return False
+        validate_topic(topic, LOGS_DIR)
         log.info("  [%s] %s", topic["intent"], topic["title"][:80])
         if topic.get("topics"):
             log.info("  Cluster: %d related topics — central angle: %s",
@@ -383,6 +399,7 @@ def run_pipeline() -> bool:
         # ── 2: Script Generation ─────────────────────────────────────────────
         log.info("[2/14] Script Generation")
         script = generate_script(topic, LOGS_DIR)
+        validate_script(script, topic, LOGS_DIR)
         log.info("  Segments: %d  Est. %ds",
                  len(script["segments"]), script["total_estimated_seconds"])
 
@@ -400,6 +417,7 @@ def run_pipeline() -> bool:
         timeline = generate_voices(timeline, TEMP_DIR / "voice")
         _save(timeline)
         locked_duration_s = timeline["total_duration_seconds"]
+        validate_timeline(timeline)
         log.info("  Actual duration: %.3fs  ← LOCKED", locked_duration_s)
 
         if _tts_degraded(timeline):
@@ -423,11 +441,12 @@ def run_pipeline() -> bool:
 
         # ── 5.5: Warm up HuggingFace model before visual fetch ───────────────
         log.info("[5.5] Warming up HuggingFace image model")
-        _warmup_huggingface()
+        # Optional metered image generation disabled.
 
         # ── 6: Visual Fetch ──────────────────────────────────────────────────
         log.info("[6/14] Visual Fetch")
         timeline = fetch_visuals(timeline, TEMP_DIR / "visuals")
+        validate_timeline(timeline, visuals=True)
         _save(timeline)
         log.info("  Visuals ready for %d scenes", len(timeline["scenes"]))
 
@@ -489,17 +508,6 @@ def run_pipeline() -> bool:
             _log_quality_failure(gate, topic, attempt)
 
             if attempt == 3:
-                # All 3 real-video attempts failed.
-                # Upload the best real video (score >= 70) rather than a title card.
-                if best_score >= 70 and best_output.exists():
-                    log.warning(
-                        "  Gate failed all 3 attempts — uploading best real video "
-                        "(score=%d/100) instead of discarding", best_score,
-                    )
-                    shutil.copy2(best_output, output_path)
-                    gate["passed"] = True
-                    gate["tier"]   = "UPLOAD_WARN"
-                    break
                 log.error("  All 3 gate attempts failed (best=%d/100) — skipping upload",
                           best_score)
                 _record_full_failure()
@@ -526,12 +534,13 @@ def run_pipeline() -> bool:
                 # Second retry: drop subtitle burn-in — eliminates ASS filter errors.
                 log.info("  Retry: re-encoding without subtitle burn-in …")
                 encode_video(assembled, norm_audio, output_path, profile,
-                             timeline["total_duration_seconds"], ass_path=None)
+                             timeline["total_duration_seconds"], ass_path=ass_file)
 
         assert gate is not None
         if not gate["passed"]:
             return False
-        log.info("  All 10 checks passed")
+        validate_render(output_path)
+        log.info("  Mandatory technical checks passed")
 
         # ── 12: Thumbnail ─────────────────────────────────────────────────────
         log.info("[12/14] Thumbnail Generation")
@@ -550,13 +559,17 @@ def run_pipeline() -> bool:
         log.info("  CTR score=%.2f synergy=%.2f  title='%s…'",
                  ctr["ctr_score"], ctr["synergy"], ctr["title"][:50])
         # Inject optimised title back into script metadata for uploader
-        script.setdefault("metadata", {})["title"] = ctr["title"]
+        # Preserve the original topic-specific script title.
 
         if profile != "shorts":
             generate_thumbnail(timeline, script, TEMP_DIR / "visuals", thumb_path)
 
         # ── 13: Upload ────────────────────────────────────────────────────────
         log.info("[13/14] Upload")
+        if not publishing_enabled():
+            log.info("DRY RUN: rendered %s; no upload", output_path)
+            return True
+        reservation = reserve_upload(topic, script, LOGS_DIR)
         video_id = upload_video(
             output_path, thumb_path, script, topic, timeline, profile,
             subtitles_dir=TEMP_DIR / "subtitles",
@@ -571,6 +584,7 @@ def run_pipeline() -> bool:
                 "The video was produced but YouTube upload returned no video_id.",
             )
             return False
+        complete_upload(reservation, video_id, LOGS_DIR)
         log.info("  https://youtu.be/%s", video_id)
 
         # ── 14: Analytics ─────────────────────────────────────────────────────

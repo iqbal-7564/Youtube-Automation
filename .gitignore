@@ -4,3 +4,6 @@ pipeline/output/
 __pycache__/
 *.pyc
 *.pyo
+
+client_secret*.json
+*token*.json

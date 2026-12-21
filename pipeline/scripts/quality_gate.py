@@ -76,12 +76,12 @@ def run_quality_gate(
         try:
             ok, msg = fn()
             checks[name] = "pass" if ok else f"fail: {msg}"
-            if not ok and name in _HARD_FAIL and fail is None:
+            if not ok and fail is None:
                 fail = f"[{name}] {msg}"
             # Scored checks: failure deducts points but does not set hard fail
         except Exception as exc:
             checks[name] = f"error: {exc}"
-            if name in _HARD_FAIL and fail is None:
+            if fail is None:
                 fail = f"[{name}] exception: {exc}"
 
     # Hard block — not in score (silence fallback = missing audio content)
@@ -117,9 +117,6 @@ def run_quality_gate(
         tier = "REJECT"
     elif score >= 90:
         tier = "UPLOAD"
-    elif score >= 75:
-        tier = "UPLOAD_WARN"
-        log.warning("  Quality score %d/100 — UPLOAD_WARN (degraded but acceptable)", score)
     else:
         tier = "REJECT"
         fail = f"quality score {score}/100 below threshold (75)"

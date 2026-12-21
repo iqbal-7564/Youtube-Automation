@@ -103,6 +103,10 @@ def upload_video(
         - If profile == "shorts", appends #Shorts to title
         - If subtitles_dir is None, caption upload is skipped
     """
+    from v3_guard import publishing_enabled
+    if not publishing_enabled():
+        raise RuntimeError("Publishing disabled")
+
     try:
         token = _token()
     except Exception as exc:
@@ -146,32 +150,6 @@ def upload_video(
         except Exception as exc:
             log.warning("Token re-fetch before captions failed: %s", exc)
         _upload_captions(video_id, subtitles_dir, timeline, token)
-
-    # ── Engagement comment ────────────────────────────────────────────────────
-    try:
-        token = _token()
-    except Exception as exc:
-        log.warning("Token re-fetch before comment failed: %s", exc)
-    question = script.get("metadata", {}).get("engagement_question", "")
-    if not question or "Which fact" in question:
-        _title = topic.get("title", "this topic")[:45]
-        question = random.choice([
-            f"Hot take: most people will never admit this changed how they see {_title}. Did it change yours?",
-            f"Be honest — did you already know this about {_title}, or did this just prove you wrong? 👇",
-            "This is one of those facts that makes you question what else you've been taught wrong. What other 'fact' turned out to be false?",
-            f"Controversial opinion: {_title} is something schools should teach but never do. Agree or disagree?",
-        ])
-    _post_comment(video_id, question, token)
-
-    # ── Promo comment on Shorts (funnels viewers to full episodes) ───────────
-    if profile == "shorts":
-        try:
-            token = _token()
-            promo = random.choice(_SHORTS_PROMO_COMMENTS)
-            _post_comment(video_id, promo, token)
-            log.info("  Promo comment posted on Short")
-        except Exception as exc:
-            log.debug("Promo comment failed: %s", exc)
 
     # ── Playlist ──────────────────────────────────────────────────────────────
     try:

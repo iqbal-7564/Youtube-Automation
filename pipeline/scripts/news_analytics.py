@@ -75,7 +75,7 @@ def log_result(
         "tts_engines":            engines,
     })
 
-    path.write_text(json.dumps(results[-200:], indent=2, ensure_ascii=False))
+    path.write_text(json.dumps(results, indent=2, ensure_ascii=False))
     log.info("  Logged result for video_id=%s", video_id)
 
 
@@ -107,7 +107,7 @@ def fetch_analytics_feedback(logs_dir: Path) -> dict:
     updated: list[dict] = []
     for entry in results[-30:]:
         vid = entry.get("video_id")
-        if not vid or entry.get("analytics_fetched"):
+        if not vid:
             continue
         stats = _fetch_stats(vid, token)
         if stats:
@@ -147,7 +147,7 @@ def fetch_analytics_feedback(logs_dir: Path) -> dict:
         existing = json.loads(data_path.read_text()) if data_path.exists() else []
         existing.extend(updated)
         data_path.write_text(json.dumps(existing[-500:], indent=2))
-        results_path.write_text(json.dumps(results[-200:], indent=2))
+        results_path.write_text(json.dumps(results, indent=2))
         log.info("Analytics updated for %d videos", len(updated))
 
     hints = _feedback_hints(results)
@@ -224,7 +224,7 @@ def _fetch_stats(video_id: str, token: str) -> dict:
                 "ids":        "channel==MINE",
                 "dimensions": "video",
                 "filters":    f"video=={video_id}",
-                "metrics":    "views,averageViewDuration,averageViewPercentage,likes,shares,impressions,impressionClickThroughRate",
+                "metrics":    "views,averageViewDuration,averageViewPercentage,likes,shares",
                 "startDate":  "2020-01-01",
                 "endDate":    today,
             },
@@ -236,15 +236,15 @@ def _fetch_stats(video_id: str, token: str) -> dict:
                 row = rows[0]
                 # columns: video, views, avgViewDuration, avgViewPct, likes, shares, impressions, ctr
                 return {
-                    "views_48h":    int(row[1])   if len(row) > 1 else 0,
+                    "lifetime_views":    int(row[1])   if len(row) > 1 else 0,
                     "avg_view_pct": float(row[3]) if len(row) > 3 else 0.0,
                     "likes":        int(row[4])   if len(row) > 4 else 0,
                     "shares":       int(row[5])   if len(row) > 5 else 0,
-                    "impressions":  int(row[6])   if len(row) > 6 else 0,
-                    "ctr":          float(row[7]) if len(row) > 7 else 0.0,
+                    "avg_view_duration": float(row[2]),
+                    "analytics_sampled_at": datetime.utcnow().isoformat(),
                 }
     except Exception as exc:
-        log.debug("Analytics fetch %s: %s", video_id, exc)
+        log.warning("Analytics fetch %s: %s", video_id, exc)
     return {}
 
 
@@ -579,7 +579,7 @@ def update_velocity_queue(logs_dir: Path) -> None:
         return
 
     results    = json.loads(results_path.read_text())
-    views_list = [r.get("views_48h", 0) for r in results if r.get("views_48h", 0) > 0]
+    views_list = [r.get("lifetime_views", 0) for r in results if r.get("lifetime_views", 0) > 0]
 
     if len(views_list) < 3:
         log.info("Velocity check: not enough analytics data yet (%d videos)", len(views_list))
@@ -594,7 +594,7 @@ def update_velocity_queue(logs_dir: Path) -> None:
     hot = [
         r for r in results
         if r.get("uploaded_at", "") >= cutoff
-        and r.get("views_48h", 0) >= threshold
+        and r.get("lifetime_views", 0) >= threshold
         and not r.get("velocity_queued")
     ]
 
@@ -615,9 +615,9 @@ def update_velocity_queue(logs_dir: Path) -> None:
     for video in hot:
         cat   = video.get("intent", "SCIENCE")
         title = video.get("title", "")
-        ratio = video["views_48h"] / avg_views
+        ratio = video["lifetime_views"] / avg_views
         log.info("Velocity HIT [%s] '%.50s' — %.0f views (%.1fx avg)",
-                 cat, title, video["views_48h"], ratio)
+                 cat, title, video["lifetime_views"], ratio)
 
         related = _generate_related_seeds(cat, title)
         for seed in related:
@@ -625,7 +625,7 @@ def update_velocity_queue(logs_dir: Path) -> None:
                 "category":     cat,
                 "seed":         seed,
                 "source_title": title[:80],
-                "source_views": int(video["views_48h"]),
+                "source_views": int(video["lifetime_views"]),
                 "queued_at":    now.isoformat(),
                 "ts":           now.timestamp(),
                 "priority":     "high",
@@ -636,7 +636,7 @@ def update_velocity_queue(logs_dir: Path) -> None:
         video["velocity_queued"] = True
 
     queue_path.write_text(json.dumps(queue[-50:], indent=2))
-    results_path.write_text(json.dumps(results[-200:], indent=2))
+    results_path.write_text(json.dumps(results, indent=2))
     log.info("Velocity queue: %d hot videos → %d seeds queued", len(hot), len(queue))
 
 
@@ -846,7 +846,7 @@ def run_pending_early_checks(logs_dir: Path) -> None:
         entry["done"] = True
 
     if changed:
-        results_path.write_text(json.dumps(results[-200:], indent=2))
+        results_path.write_text(json.dumps(results, indent=2))
     check_path.write_text(json.dumps(pending[-50:], indent=2))
     log.info("Early checks completed for %d videos", len(due))
 
@@ -886,7 +886,7 @@ def auto_improve_low_ctr(logs_dir: Path) -> None:
         return
 
     changed = False
-    for entry in results:
+    for entry in results[-10:]:
         if entry.get("ctr_improved"):
             continue
         impressions = entry.get("impressions", 0)
@@ -913,7 +913,7 @@ def auto_improve_low_ctr(logs_dir: Path) -> None:
             changed = True
 
     if changed:
-        results_path.write_text(json.dumps(results[-200:], indent=2, ensure_ascii=False))
+        results_path.write_text(json.dumps(results, indent=2, ensure_ascii=False))
 
 
 def _generate_improved_title(old_title: str, intent: str) -> str:

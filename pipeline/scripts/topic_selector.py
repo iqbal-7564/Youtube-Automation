@@ -881,21 +881,7 @@ def select_topic(logs_dir: Path) -> dict | None:
             if topic:
                 topic["source"] = "IntentOverride"
                 return topic
-        # Fallback: bypass filters for forced category
-        seed = random.choice(_SEEDS.get(override, ["facts"]))
-        title, description = _groq_expand(override, seed, "")
-        if not title:
-            title = f"The Incredible Truth About {seed.title()}"
-            description = f"Fascinating facts about {seed}."
-        return {
-            "title": title[:200], "description": description[:500],
-            "intent": override, "source": "IntentOverride-Fallback",
-            "published_at": datetime.utcnow().isoformat(),
-            "article_url": "", "seed": seed, "trend_hint": "",
-            "novelty_score": 50, "curiosity_score": 0,
-            "saturation": "pass", "viral_score": 0.0,
-            "performance_score": 50.0,
-        }
+        return None
 
     # Priority 1: YouTube Autocomplete — real-time search demand.
     # Each category contributes its top 3 highest-demand phrases, then ALL phrases
@@ -913,6 +899,8 @@ def select_topic(logs_dir: Path) -> dict | None:
     log.info("Autocomplete pool: %d phrases across all categories", len(all_ac))
 
     for cat, phrase, score in all_ac:
+        if cat not in {"OCEAN", "SPACE", "SCIENCE", "NATURE", "ANIMALS"}:
+            continue
         # is_search_phrase=True → _build_topic uses _groq_title_from_search
         # which KEEPS the autocomplete keywords in the title so the video
         # ranks for the exact search that generated this phrase.
@@ -943,6 +931,8 @@ def select_topic(logs_dir: Path) -> dict | None:
             seen_cats.append(cat)
 
     for cat in seen_cats[:8]:
+        if cat not in {"OCEAN", "SPACE", "SCIENCE", "NATURE", "ANIMALS"}:
+            continue
         # Use broad curated seeds — not the trending niche title
         broad_seeds = list(_SEEDS.get(cat, []))
         random.shuffle(broad_seeds)
@@ -953,34 +943,14 @@ def select_topic(logs_dir: Path) -> dict | None:
                 log.info("Broad topic [%s]: %s", cat, topic["title"][:80])
                 return topic
 
-    # All categories exhausted — last resort, bypass all filters
-    log.info("All categories exhausted — generating fresh angle (filters bypassed)")
-    cat = all_yt[0][0] if all_yt else random.choice(CATEGORIES)
-    seed = random.choice(_SEEDS[cat])
-
-    # Try Groq first
-    title, description = _groq_expand(cat, seed, "")
-    if not title:
-        title       = f"The Incredible Truth About {seed.title()}"
-        description = f"Fascinating and little-known facts about {seed}."
-
-    # Return directly — no duplicate check, no saturation, no curiosity filter
-    # This is the pipeline's safety net and must always produce a topic
-    return {
-        "title":             title[:200],
-        "description":       description[:500],
-        "intent":            cat,
-        "source":            "MindBlownFacts-Fallback",
-        "published_at":      datetime.utcnow().isoformat(),
-        "article_url":       "",
-        "seed":              seed,
-        "trend_hint":        "",
-        "novelty_score":     50,
-        "curiosity_score":   0,
-        "saturation":        "pass",
-        "viral_score":       0.0,
-        "performance_score": 50.0,
-    }
+    for cat in ("OCEAN", "SPACE", "SCIENCE", "NATURE", "ANIMALS"):
+        seeds = list(_SEEDS.get(cat, []))
+        random.shuffle(seeds)
+        for seed in seeds[:6]:
+            topic = _build_topic(cat, seed, full_history, "")
+            if topic:
+                return topic
+    return None
 
 
 # ── Algorithm 1 — Trending Topic Arbitrage ────────────────────────────────────
@@ -1630,8 +1600,7 @@ def _build_topic(category: str, seed: str, produced: list[dict],
         title, description = _groq_expand(category, seed, trend_hint)
 
     if not title:
-        title       = f"Incredible Facts About {seed.title()}"
-        description = f"Fascinating and little-known facts about {seed}."
+        return None
 
     if _is_duplicate(title, produced):
         log.debug("Duplicate — skipping: %s", title[:60])
@@ -1841,10 +1810,7 @@ def _load_full_history(logs_dir: Path) -> list[dict]:
         path = logs_dir / "video_results.json"
         if not path.exists():
             return []
-        from datetime import timedelta
-        cutoff = (datetime.utcnow() - timedelta(days=45)).isoformat()
-        return [r for r in json.loads(path.read_text())
-                if r.get("uploaded_at", "") >= cutoff]
+        return json.loads(path.read_text())
     except Exception:
         return []
 
