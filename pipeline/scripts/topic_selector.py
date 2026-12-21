@@ -904,8 +904,15 @@ def _select_evidence(seed, extract):
     )
 
     ranked = []
+    earth_volcano = bool(re.search(r"\bvolcan(?:o|oes|ic)\b", seed, re.I)) and not re.search(r"\b(mars|venus|io|jupiter|moon|solar system|planet)\b", seed, re.I)
+    if earth_volcano:
+        terms.update({"magma", "lava", "tectonic", "pressure", "eruption", "gas"})
 
     for index, sentence in enumerate(sentences):
+        if earth_volcano and re.search(r"\b(io|jupiter|mars|venus|moon|planetary|extraterrestrial|solar system|sulfur dioxide)\b", sentence, re.I):
+            continue
+        if earth_volcano and re.match(r"^(it|they|these|those|its|their|this|such)\b", sentence, re.I):
+            continue
         if not 45 <= len(sentence) <= 550:
             continue
 
@@ -1101,7 +1108,7 @@ def select_topic(logs_dir: Path) -> dict | None:
             seed,
             full_history,
             "",
-            is_search_phrase=True
+            is_search_phrase=True, evidence=evidence
         )
 
         if not topic:
@@ -1877,9 +1884,9 @@ def _safe_numeric_title(title, seed, evidence):
 
 
 def _build_topic(category: str, seed: str, produced: list[dict],
-                 trend_hint: str = "", is_search_phrase: bool = False) -> dict | None:
+                 trend_hint: str = "", is_search_phrase: bool = False, evidence=None) -> dict | None:
     # Wikipedia verification first — skip topic if no article found
-    wiki_summary = _wikipedia_verify(seed)
+    wiki_summary = evidence if evidence is not None else _wikipedia_verify(seed)
     if not wiki_summary:
         log.info("Wikipedia: no article for '%s' — skipping", seed[:40])
         return None
@@ -1889,13 +1896,16 @@ def _build_topic(category: str, seed: str, produced: list[dict],
     # keep its keywords in the title so the video ranks for that exact search.
     # _groq_title_from_search preserves the search phrase keywords.
     # _groq_expand invents a fresh angle — good for seeds, bad for search phrases.
-    title, description = _groq_title_from_search(
-        seed, category, wiki_summary
-    )
-
-    from seo_v31 import clean_title
+    from seo_v31 import clean_title, local_title
+    title = local_title(seed)
     if title:
-        title = clean_title(title, seed)
+        # Keep the original search phrase for history; use only evidence for description.
+        description = wiki_summary[:500]
+        if not clean_title(title, seed):
+            title = ''
+    if not title:
+        title, description = _groq_title_from_search(seed, category, wiki_summary)
+        title = clean_title(title, seed) if title else ''
 
     if not title:
         log.warning("TOPIC REJECT: Groq returned no title for %s", seed[:100])

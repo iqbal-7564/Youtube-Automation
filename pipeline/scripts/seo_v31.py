@@ -2,14 +2,15 @@ import re
 import json
 from pathlib import Path
 
-STOP=set("a an the of to in on and or is are do does did how why what when where who can could would will should for with from by it its this that your you be as at".split())
-BAD=re.compile(r"\b(shocking|unbelievable|mind[- ]blowing|nobody told you|secret|facts 2025|changes everything)\b",re.I)
+STOP=set("really actually explained a an the of to in on and or is are do does did how why what when where who can could would will should for with from by it its this that your you be as at".split())
+BAD=re.compile(r"\b(shocking|unbelievable|mind[- ]blowing|nobody told you|secrets?|facts 2025|changes everything)\b",re.I)
 
 def words(text):
     return {w[:-1] if len(w)>3 and w.endswith('s') and not w.endswith(('ss','us','is')) else w for w in re.findall(r'[a-z]+',text.lower()) if w not in STOP}
 
 def clean_title(title, seed):
     title=' '.join(title.strip().split())
+    if '?' in title.rstrip('?') or title.count('?') > 1: return ''
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ,’'?-]*",title): return ''
     if not 3 <= len(title.split()) <= 10 or not 15 <= len(title) <= 60 or BAD.search(title): return ''
     if re.search(r'\d',title): return ''
@@ -48,3 +49,11 @@ def build_metadata(script,topic):
     description=title+'\n\n'+core+'\n\n'+' '.join(hashtags)
     if len(description.encode('utf-8'))>4900: raise ValueError('SEO description too long')
     return {'title':title,'description':description,'tags':tags}
+
+def local_title(seed):
+    text = ' '.join(seed.strip().split()).rstrip('?')
+    text = re.sub(r'\b(?:really|actually|explained|science explained)\s*$', '', text, flags=re.I).strip()
+    text = re.sub(r'\b(?:really|actually|explained)\s*$', '', text, flags=re.I).strip()
+    if not re.match(r'^(why|how|what|where|when|can|could|do|does|is|are)\b', text, re.I):
+        return ''
+    return clean_title(text, text)
