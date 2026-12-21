@@ -2093,6 +2093,24 @@ def _wikipedia_verify(seed: str) -> str:
     }
 
     aliases = {
+
+        "cats purr": "Purr",
+        "pulsars": "Pulsar",
+        "octopuses have three hearts": "Octopus",
+        "octopus see": "Octopus",
+        "bottom of the ocean": "Deep sea",
+        "deepest sea creature": "Deep-sea fish",
+        "crows can recognise": "Crow",
+        "dolphins call each other": "Dolphin",
+        "animal migration": "Animal migration",
+        "crispr": "CRISPR gene editing",
+        "nuclear fusion": "Nuclear fusion",
+        "permafrost": "Permafrost",
+        "tidal forces": "Tidal acceleration",
+        "sahara was": "African humid period",
+        "sun loses": "Sun",
+        "mars has the tallest volcano": "Olympus Mons",
+        "coral reefs": "Coral reef",
         "trees disappeared": "Tree",
         "trees disappear": "Tree",
         "why do we dream": "Dream",
@@ -2133,6 +2151,72 @@ def _wikipedia_verify(seed: str) -> str:
 
     words = re.findall(r"[a-zA-Z][a-zA-Z-]+", seed.lower())
     keywords = [w for w in words if w not in stop]
+
+
+    # Retrieve known subject articles directly before broad search.
+    matched = [
+        (phrase, title)
+        for phrase, title in aliases.items()
+        if phrase in seed.lower()
+    ]
+
+    matched.sort(key=lambda item: -len(item[0]))
+
+    for phrase, title in matched[:2]:
+        try:
+            response = requests.get(
+                url,
+                headers=headers,
+                params={
+                    "action": "query",
+                    "titles": title,
+                    "prop": "extracts|pageprops",
+                    "explaintext": 1,
+                    "redirects": 1,
+                    "format": "json",
+                    "formatversion": 2
+                },
+                timeout=8
+            )
+
+            if response.status_code in (403, 429):
+                return ""
+
+            if not response.ok:
+                continue
+
+            for page in response.json().get("query", {}).get("pages", []):
+                if "missing" in page:
+                    continue
+
+                if "disambiguation" in page.get("pageprops", {}):
+                    continue
+
+                actual_title = page.get("title", "")
+                extract = page.get("extract", "")
+
+                if actual_title.casefold() != title.casefold():
+                    continue
+
+                if not _evidence_relevant(
+                    seed, actual_title, extract, aliases
+                ):
+                    continue
+
+                evidence = _select_evidence(seed, extract)
+
+                if evidence:
+                    log.info(
+                        "Direct evidence accepted: %s (%d chars)",
+                        actual_title, len(evidence)
+                    )
+                    return evidence
+
+        except Exception as exc:
+            log.warning(
+                "Direct evidence retrieval failed: %s",
+                type(exc).__name__
+            )
 
     queries = [
         title for phrase, title in aliases.items()
