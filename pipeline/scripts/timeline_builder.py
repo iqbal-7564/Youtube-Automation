@@ -276,7 +276,7 @@ def build_timeline(script: dict, intent: str = "") -> dict:
     W, H    = (1080, 1920) if profile == "shorts" else (1920, 1080)
 
     return {
-        "total_duration_seconds": round(total_s, 2),
+        "total_duration_seconds": round(total_s, 3),
         "total_duration_ms":      elapsed_ms,
         "fps":                    _FPS,
         "profile":                profile,

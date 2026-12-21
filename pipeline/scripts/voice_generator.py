@@ -133,7 +133,7 @@ def generate_voices(timeline: dict, voice_dir: Path) -> dict:
         t += sc["duration_ms"]
 
     timeline["total_duration_ms"]      = t
-    timeline["total_duration_seconds"] = round(t / 1000, 2)
+    timeline["total_duration_seconds"] = round(t / 1000, 3)
 
     # Respect explicit VIDEO_FORMAT; fall back to duration-based detection.
     # Without this, TTS padding (300-600ms per scene) can push a ~60s shorts
