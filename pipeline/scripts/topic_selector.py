@@ -954,9 +954,27 @@ def select_topic(logs_dir: Path) -> dict | None:
         len(candidates)
     )
 
-    attempts = 0
 
-    for score, category, seed, source in candidates[:30]:
+    attempts = 0
+    qualified = []
+
+    # Prefer different categories without increasing AI usage.
+    first_by_category = []
+    remaining = []
+    categories_seen = set()
+
+    for item in candidates:
+        category = item[1]
+
+        if category not in categories_seen:
+            first_by_category.append(item)
+            categories_seen.add(category)
+        else:
+            remaining.append(item)
+
+    ranked = first_by_category + remaining
+
+    for score, category, seed, source in ranked[:30]:
 
         if attempts >= 3:
             break
@@ -970,9 +988,7 @@ def select_topic(logs_dir: Path) -> dict | None:
 
         log.info(
             "TOPIC AI ATTEMPT %d/3: [%s] %s",
-            attempts,
-            category,
-            seed[:80]
+            attempts, category, seed[:80]
         )
 
         topic = _build_topic(
@@ -991,20 +1007,63 @@ def select_topic(logs_dir: Path) -> dict | None:
         if source == "YouTubeSearch":
             topic["search_query"] = seed
 
-        log.info(
-            "TOPIC SELECTED after %d AI attempts: %s",
-            attempts,
-            topic["title"]
+        # Ranking signals are heuristic, not predicted views.
+        demand = (
+            85 if source == "YouTubeSearch"
+            else 65 if source == "YouTubeTrending+BroadSeed"
+            else 50
         )
 
-        return topic
+        curiosity = float(topic.get("curiosity_score", 0))
 
-    log.warning(
-        "No qualified topic within safe AI budget (%d/3)",
+        performance = max(
+            0,
+            min(100, float(topic.get("performance_score", 50)))
+        )
+
+        competition = {
+            "pass": 80,
+            "penalty": 50,
+            "reject": 25
+        }.get(topic.get("saturation"), 50)
+
+        opportunity = (
+            0.35 * demand
+            + 0.35 * curiosity
+            + 0.15 * performance
+            + 0.15 * competition
+        )
+
+        topic["opportunity_score"] = round(opportunity, 1)
+
+        qualified.append(topic)
+
+        log.info(
+            "QUALIFIED CANDIDATE: score=%.1f title=%s",
+            opportunity, topic["title"][:80]
+        )
+
+    if not qualified:
+        log.warning(
+            "No qualified topic within safe AI budget (%d/3)",
+            attempts
+        )
+        return None
+
+    best = max(
+        qualified,
+        key=lambda item: item["opportunity_score"]
+    )
+
+    log.info(
+        "TOPIC SELECTED: %s | score=%.1f | candidates=%d | AI attempts=%d",
+        best["title"],
+        best["opportunity_score"],
+        len(qualified),
         attempts
     )
 
-    return None
+    return best
 
 
 # ── Algorithm 1 — Trending Topic Arbitrage ────────────────────────────────────
@@ -1421,17 +1480,48 @@ _CURIOSITY_GAP_PATTERNS = [
 
 
 def _curiosity_gap_score(title: str) -> int:
-    """
-    Score a title 0-100 on curiosity-gap psychology.
-    Titles below 30 are likely generic ("Amazing Facts") and should be rejected.
-    Titles above 70 are strong candidates.
-    """
-    title_lower = title.lower()
+    """Heuristic title quality signal, not a viral prediction."""
+
+    lower = title.lower().strip()
+    words = re.findall(r"[a-z0-9]+", lower)
+
     score = 0
+
     for pattern, pts in _CURIOSITY_GAP_PATTERNS:
-        if re.search(pattern, title_lower):
+        if re.search(pattern, lower):
             score += pts
-    return min(100, score)
+
+    score = min(30, score)
+
+    if re.match(r"^(why|how|what|where|when|could|can)\b", lower):
+        score += 20
+
+    if "?" in title:
+        score += 10
+
+    if re.search(r"\b\d+(?:[.,]\d+)?\b", lower):
+        score += 15
+
+    if 5 <= len(words) <= 14:
+        score += 15
+
+    if 20 <= len(title) <= 75:
+        score += 10
+
+    if re.search(
+        r"\b(if|without|inside|beneath|beyond|never)\b",
+        lower
+    ):
+        score += 10
+
+    if re.search(
+        r"\b(amazing facts|random facts|shocking facts|"
+        r"mind blowing facts|unbelievable facts)\b",
+        lower
+    ):
+        score -= 35
+
+    return max(0, min(100, score))
 
 
 def _check_saturation(title: str) -> str:
@@ -1673,8 +1763,10 @@ def _build_topic(category: str, seed: str, produced: list[dict],
 
     saturation = _check_saturation(title)
     if saturation == "reject":
-        log.info("Saturation reject (high competition): %s", title[:60])
-        return None
+        log.info(
+            "High competition: applying ranking penalty to %s",
+            title[:60]
+        )
 
     # SEO upgrade — find lowest competition title variant
     title, competition_count = _find_best_seo_title(title, seed, category)
@@ -1685,9 +1777,23 @@ def _build_topic(category: str, seed: str, produced: list[dict],
 
     # Curiosity gap validation — reject generic titles
     curiosity = _curiosity_gap_score(title)
-    if curiosity < 30:
-        log.info("Curiosity gap reject (score=%d): %s", curiosity, title[:60])
+    if len(title.strip()) < 15 or not description.strip():
+        log.info("Incomplete topic rejected: %s", title[:60])
         return None
+
+    if re.fullmatch(
+        r"(?:\W)*(?:amazing|random|shocking|interesting|"
+        r"unbelievable|mind blowing)\s+facts(?:\W)*",
+        title.lower()
+    ):
+        log.info("Generic title rejected: %s", title[:60])
+        return None
+
+    if curiosity < 30:
+        log.info(
+            "Low curiosity score=%d; applying ranking penalty",
+            curiosity
+        )
 
     # Wikipedia novelty score — warn if stale but don't hard-block
     novelty = _wikipedia_novelty_score(category + " " + seed)
