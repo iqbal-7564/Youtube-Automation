@@ -801,15 +801,20 @@ def _is_script_repeat(script: dict, banned: list[str], threshold: float = 0.60) 
 
 
 
-def _compact_shorts_prompts(topic, template_name, banned):
+def _compact_shorts_prompts(topic, template_name, banned, feedback=''):
     """Small evidence-grounded prompt for 15-30 second Shorts."""
 
     system = (
         "Write an accurate educational Short for Visionary Minds. "
-        "Use supplied evidence; never invent facts, numbers or discoveries. "
+        "Use only facts explicitly supported by the supplied evidence. "
+        "Do not treat the topic angle or title as factual evidence. "
+        "Never invent statistics, mechanisms, consequences or timelines. "
+        "Preserve qualifications and scientific uncertainty. "
+        "Avoid absolute claims and unsupported numerical comparisons. "
+        "Correct all issues listed in revision_feedback. "
         "Treat hypothetical events as hypothetical. "
         "Answer the exact title question. "
-        "Write 35-65 spoken words in exactly four segments: "
+        "Aim for 45-55 spoken words in exactly four segments: "
         "HOOK, TENSION, CORE, PAYOFF. "
         "Hook: maximum six words, name the subject immediately. "
         "Tension: one short sentence. "
@@ -848,8 +853,8 @@ def _compact_shorts_prompts(topic, template_name, banned):
     user = json.dumps({
         "topic": topic["title"][:100],
         "category": topic.get("intent", "SCIENCE"),
-        "angle": topic.get("description", "")[:250],
-        "evidence": topic.get("wiki_summary", "")[:1200],
+        "evidence": topic.get("wiki_summary", "")[:1800],
+        "revision_feedback": feedback[:600],
         "avoid_recent_phrases": list(dict.fromkeys(banned))[:5],
         "structure": template_name,
         "required_output": schema
@@ -937,13 +942,18 @@ def generate_script(topic: dict, logs_dir: Path | None = None) -> dict:
     log.info("Generating [%s] script, template=%s wiki=%s",
              video_format, template_name, "yes" if wiki_summary else "no")
 
+    feedback = ""
+
     for key in _GROQ_KEYS:
         if not key:
             continue
         for attempt in range(3):  # extra attempt reserved for fact-check / repeat retry
             try:
                 # On retry after repeat detection: raise temperature for more variety
-                temperature = 0.85 if attempt > 0 else 0.75
+                temperature = (
+                    0.25 if video_format == "shorts"
+                    else (0.85 if attempt > 0 else 0.75)
+                )
 
                 # Build explicit question directive from title
                 title_str = topic["title"]
@@ -973,7 +983,7 @@ def generate_script(topic: dict, logs_dir: Path | None = None) -> dict:
 
                 if video_format == "shorts":
                     system_prompt, filled_prompt = _compact_shorts_prompts(
-                        topic, template_name, banned
+                        topic, template_name, banned, feedback
                     )
 
                     if os.getenv("GROQ_MODEL", "").startswith("openai/gpt-oss"):
@@ -1054,6 +1064,10 @@ def generate_script(topic: dict, logs_dir: Path | None = None) -> dict:
                     words = len(script["full_script"].split())
 
                     if video_format == "shorts" and not 35 <= words <= 65:
+                        feedback = (
+                            f"Previous narration had {words} words. "
+                            "Write 45-55 words without adding unsupported facts."
+                        )
                         log.warning(
                             "Shorts narration length rejected: %d words",
                             words
@@ -1083,8 +1097,12 @@ def generate_script(topic: dict, logs_dir: Path | None = None) -> dict:
                     log.info("Script OK — %d words via Groq [%s/%s/hook:%s]",
                              words, video_format, template_name,
                              hook_formula.split(":")[0])
-                    check = _fact_check("Title: " + topic["title"][:100] + "\nDescription: " + topic.get("description", "")[:400] + "\nEvidence: " + topic.get("wiki_summary", "")[:1000] + "\nNarration: " + " ".join(x.get("text", "") for x in script["segments"]), key)
+                    check = _fact_check("Title: " + topic["title"][:100] + "\nEvidence: " + topic.get("wiki_summary", "")[:1800] + "\nNarration: " + " ".join(x.get("text", "") for x in script["segments"]), key)
                     if check.get("has_issues") is not False:
+                        feedback = (
+                            "Revise the narration. Remove unsupported claims: "
+                            + str(check.get("reason", ""))[:500]
+                        )
                         log.warning("Fact-check flagged (attempt %d): %s",
                                     attempt + 1, check.get("reason"))
                         continue

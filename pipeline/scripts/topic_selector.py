@@ -861,6 +861,106 @@ def select_bonus_topic(logs_dir: Path) -> dict | None:
     return None
 
 
+
+def _select_evidence(seed, extract):
+    """Select complete, relevant sentences within a bounded budget."""
+    import re
+
+    stop = set(
+        "what would happen if all the a an is are do does "
+        "how why really explained of in to and for".split()
+    )
+
+    terms = set(re.findall(r"[a-z]+", seed.lower())) - stop
+
+    if "tree" in seed.lower():
+        terms.update({
+            "trees", "forest", "carbon", "habitat",
+            "photosynthesis", "ecosystem", "oxygen"
+        })
+    elif "sun" in seed.lower():
+        terms.update({
+            "light", "gravity", "earth", "orbit",
+            "radiation", "energy"
+        })
+    elif "dream" in seed.lower():
+        terms.update({
+            "sleep", "brain", "memory", "theory",
+            "function", "rem"
+        })
+
+    def normalize_word(word):
+        if len(word) > 4 and word.endswith("ies"):
+            return word[:-3] + "y"
+        if len(word) > 3 and word.endswith("s") and not word.endswith(("ss", "us", "is")):
+            return word[:-1]
+        return word
+
+    terms = {normalize_word(word) for word in terms}
+
+    sentences = re.split(
+        r"(?<=[.!?])\s+",
+        " ".join(extract.split())
+    )
+
+    ranked = []
+
+    for index, sentence in enumerate(sentences):
+        if not 45 <= len(sentence) <= 550:
+            continue
+
+        words = {
+            normalize_word(word)
+            for word in re.findall(r"[a-z]+", sentence.lower())
+        }
+        score = len(words & terms)
+
+        if score:
+            ranked.append((score, index, sentence))
+
+    ranked.sort(key=lambda x: (-x[0], x[1]))
+
+    selected = []
+    size = 0
+
+    for score, index, sentence in ranked:
+        if size + len(sentence) + 1 > 1800:
+            continue
+
+        selected.append((index, sentence))
+        size += len(sentence) + 1
+
+    if len(selected) < 3:
+        return ""
+
+    selected.sort()
+    return " ".join(text for _, text in selected)
+
+
+def _recent_attempts(logs_dir):
+    path = logs_dir / "topic_attempts.json"
+    if not path.exists():
+        return {}
+
+    data = json.loads(path.read_text(encoding="utf-8"))
+    now = time.time()
+
+    return {
+        key: value for key, value in data.items()
+        if now - float(value) < 86400
+    }
+
+
+def _remember_attempt(logs_dir, seed):
+    path = logs_dir / "topic_attempts.json"
+    data = _recent_attempts(logs_dir)
+    data[" ".join(seed.lower().split())] = time.time()
+
+    temp = path.with_suffix(".tmp")
+    temp.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    temp.replace(path)
+
+
 def select_topic(logs_dir: Path) -> dict | None:
     """Rank candidates locally before spending AI quota."""
 
@@ -879,6 +979,7 @@ def select_topic(logs_dir: Path) -> dict | None:
 
     candidates = []
     seen = set()
+    recent_attempts = _recent_attempts(logs_dir)
 
     def add(category, seed, score, source):
         if category not in allowed or not seed:
@@ -887,7 +988,10 @@ def select_topic(logs_dir: Path) -> dict | None:
         seed = str(seed).strip()
         normalized = " ".join(seed.lower().split())
 
-        if normalized in seen:
+        if normalized.startswith(("what would happen if", "what happens if")):
+            return
+
+        if normalized in seen or normalized in recent_attempts:
             return
 
         if _is_duplicate(seed, full_history):
@@ -985,6 +1089,7 @@ def select_topic(logs_dir: Path) -> dict | None:
             continue
 
         attempts += 1
+        _remember_attempt(logs_dir, seed)
 
         log.info(
             "TOPIC AI ATTEMPT %d/3: [%s] %s",
@@ -2062,7 +2167,7 @@ def _wikipedia_verify(seed: str) -> str:
                     "gsrlimit": 3,
                     "gsrnamespace": 0,
                     "prop": "extracts|pageprops",
-                    "exintro": 1,
+
                     "explaintext": 1,
                     "exlimit": 3,
                     "redirects": 1,
@@ -2123,7 +2228,17 @@ def _wikipedia_verify(seed: str) -> str:
                     seed[:60], title
                 )
 
-                return extract[:1200]
+                evidence = _select_evidence(seed, extract)
+
+                if not evidence:
+                    log.info("Insufficient relevant evidence: %s", title)
+                    continue
+
+                log.info(
+                    "Evidence selected: %d characters",
+                    len(evidence)
+                )
+                return evidence
 
         except Exception as exc:
             log.warning(
