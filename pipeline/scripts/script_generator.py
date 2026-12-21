@@ -647,7 +647,7 @@ def _generate_cluster_script(topic: dict, video_format: str) -> dict:
                 raw    = r.json()["choices"][0]["message"]["content"].strip()
                 script = _try_script(raw)
                 if script:
-                    check = _fact_check("Title: " + topic["title"][:100] + "\nEvidence: " + topic.get("wiki_summary", "")[:1000] + "\nNarration: " + " ".join(x.get("text", "") for x in script["segments"]), key)
+                    check = _fact_check("Title: " + topic["title"][:100] + "\nDescription: " + topic.get("description", "")[:400] + "\nEvidence: " + topic.get("wiki_summary", "")[:1000] + "\nNarration: " + " ".join(x.get("text", "") for x in script["segments"]), key)
                     if check.get("has_issues") is not False:
                         log.warning("Fact-check flagged cluster (attempt %d): %s",
                                     attempt + 1, check.get("reason"))
@@ -665,29 +665,96 @@ def _generate_cluster_script(topic: dict, video_format: str) -> dict:
 
 
 def _fact_check(text: str, key: str) -> dict:
+    """Fail-closed evidence review with structured responses."""
+
     try:
+        payload = {
+            "model": _MODEL,
+            "messages": [
+                {
+                    "role": "system",
+                    "content": _FACTCHECK_PROMPT
+                },
+                {
+                    "role": "user",
+                    "content": text[:3000]
+                }
+            ],
+            "temperature": 0,
+            "max_tokens": 1200
+        }
+
+        if os.getenv("GROQ_MODEL", "").startswith("openai/gpt-oss"):
+            payload["reasoning_effort"] = "low"
+            payload["response_format"] = {
+                "type": "json_object"
+            }
+
         r = quota_post(
             _GROQ_URL,
-            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
-            json={
-                "model":    _MODEL,
-                "messages": [
-                    {"role": "system", "content": _FACTCHECK_PROMPT},
-                    {"role": "user",   "content": text[:2000]},
-                ],
-                "temperature": 0,
-                "max_tokens":  512,
+            headers={
+                "Authorization": f"Bearer {key}",
+                "Content-Type": "application/json"
             },
-            timeout=20,
+            json=payload,
+            timeout=30
         )
-        r.raise_for_status()
-        raw = r.json()["choices"][0]["message"]["content"].strip()
-        raw = re.sub(r"^```(?:json)?\s*", "", raw, flags=re.MULTILINE)
-        raw = re.sub(r"\s*```\s*$",        "", raw, flags=re.MULTILINE)
-        return json.loads(raw)
+
+        if not r.ok:
+            log.warning(
+                "Fact-check provider HTTP %d",
+                r.status_code
+            )
+
+            return {
+                "has_issues": True,
+                "reason": f"Provider HTTP {r.status_code}"
+            }
+
+        body = r.json()
+        choice = body["choices"][0]
+        message = choice.get("message", {})
+        raw = (message.get("content") or "").strip()
+
+        log.info(
+            "FACTCHECK RESPONSE: finish=%s content_chars=%d completion_tokens=%s",
+            choice.get("finish_reason"),
+            len(raw),
+            body.get("usage", {}).get("completion_tokens")
+        )
+
+        if choice.get("finish_reason") != "stop" or not raw:
+            return {
+                "has_issues": True,
+                "reason": "Incomplete fact-check response"
+            }
+
+        result = json.loads(raw)
+
+        if not isinstance(result, dict):
+            raise ValueError("Expected JSON object")
+
+        if type(result.get("has_issues")) is not bool:
+            raise ValueError("Missing boolean has_issues")
+
+        log.info(
+            "FACTCHECK RESULT: issues=%s reason=%s",
+            result["has_issues"],
+            str(result.get("reason", ""))[:300]
+        )
+
+        return result
+
     except Exception as exc:
-        log.debug("Fact-check skipped: %s", exc)
-        return {"has_issues": True, "reason": "Fact check unavailable"}
+        log.warning(
+            "Fact-check unavailable: %s",
+            type(exc).__name__
+        )
+
+        return {
+            "has_issues": True,
+            "reason": "Invalid or unavailable fact-check response"
+        }
 
 
 def _load_banned_phrases(logs_dir: Path | None, n: int = 18) -> list[str]:
@@ -949,7 +1016,27 @@ def generate_script(topic: dict, logs_dir: Path | None = None) -> dict:
                                     attempt + 1)
                         continue
 
+                    if video_format == "shorts":
+                        segments = script.get("segments", [])
+
+                        if [x.get("label") for x in segments] != [
+                            "HOOK", "TENSION", "CORE", "PAYOFF"
+                        ]:
+                            log.warning("Invalid Shorts segment structure")
+                            continue
+
+                        script["full_script"] = " ".join(
+                            x.get("text", "") for x in segments
+                        )
+
                     words = len(script["full_script"].split())
+
+                    if video_format == "shorts" and not 35 <= words <= 65:
+                        log.warning(
+                            "Shorts narration length rejected: %d words",
+                            words
+                        )
+                        continue
 
                     # Long-form minimum word check — LLMs sometimes output short scripts
                     # even when told to write 8-10 minutes. Under 800 words = under 4 min.
@@ -964,7 +1051,7 @@ def generate_script(topic: dict, logs_dir: Path | None = None) -> dict:
                     log.info("Script OK — %d words via Groq [%s/%s/hook:%s]",
                              words, video_format, template_name,
                              hook_formula.split(":")[0])
-                    check = _fact_check("Title: " + topic["title"][:100] + "\nEvidence: " + topic.get("wiki_summary", "")[:1000] + "\nNarration: " + " ".join(x.get("text", "") for x in script["segments"]), key)
+                    check = _fact_check("Title: " + topic["title"][:100] + "\nDescription: " + topic.get("description", "")[:400] + "\nEvidence: " + topic.get("wiki_summary", "")[:1000] + "\nNarration: " + " ".join(x.get("text", "") for x in script["segments"]), key)
                     if check.get("has_issues") is not False:
                         log.warning("Fact-check flagged (attempt %d): %s",
                                     attempt + 1, check.get("reason"))

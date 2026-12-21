@@ -1739,6 +1739,55 @@ def _groq_title_from_search(phrase: str, category: str, wiki_summary: str = "") 
     return "", ""
 
 
+
+def _safe_numeric_title(title, seed, evidence):
+    """Remove numerical title claims absent from source evidence."""
+
+    pattern = r"\d+(?:[.,]\d+)*(?:[kKmMbB%])?"
+
+    numbers = re.findall(pattern, title)
+
+    source_numbers = set(
+        re.findall(pattern, evidence)
+    )
+
+    unsupported = [
+        n for n in numbers
+        if n not in source_numbers
+    ]
+
+    if not unsupported:
+        return title
+
+    clean = seed.strip().rstrip("?").strip()
+
+    clean = re.sub(
+        r"\s+explained$",
+        "",
+        clean,
+        flags=re.IGNORECASE
+    )
+
+    if re.search(pattern, clean):
+        return ""
+
+    if re.match(
+        r"^(what|why|how|where|when|can|could|would)\b",
+        clean,
+        flags=re.IGNORECASE
+    ):
+        clean += "?"
+
+    clean = clean[:69]
+
+    log.info(
+        "Unsupported numerical title removed: %s",
+        unsupported
+    )
+
+    return clean[:1].upper() + clean[1:]
+
+
 def _build_topic(category: str, seed: str, produced: list[dict],
                  trend_hint: str = "", is_search_phrase: bool = False) -> dict | None:
     # Wikipedia verification first — skip topic if no article found
@@ -1755,6 +1804,11 @@ def _build_topic(category: str, seed: str, produced: list[dict],
     title, description = _groq_title_from_search(
         seed, category, wiki_summary
     )
+
+    if title:
+        title = _safe_numeric_title(
+            title, seed, wiki_summary
+        )
 
     if not title:
         log.warning("TOPIC REJECT: Groq returned no title for %s", seed[:100])
