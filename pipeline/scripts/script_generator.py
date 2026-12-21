@@ -816,12 +816,15 @@ def _compact_shorts_prompts(topic, template_name, banned, feedback='', previous=
         "Correct all issues listed in revision_feedback. "
         "Treat hypothetical events as hypothetical. "
         "Answer the exact title question. "
-        "Aim for 45-55 spoken words in exactly four segments: "
+        "Target 44 spoken words; write 40-50 words total. "
+        "Use exactly four segments: "
         "HOOK, TENSION, CORE, PAYOFF. "
         "Hook: maximum six words, name the subject immediately. "
-        "Tension: one short sentence. "
-        "Core: explain the mechanism with supported facts. "
-        "Payoff: resolve the question. "
+        "Tension: 7-9 words in one short sentence. "
+        "Core: 20-24 words explaining supported facts. "
+        "Payoff: 9-11 words resolving the question. "
+        "Count narration words before returning JSON. "
+        "Remove repetition and unnecessary adjectives. "
         "No generic hooks, fake secrets, filler or forced CTA. "
         "Return valid JSON only."
     )
@@ -1071,9 +1074,12 @@ def generate_script(topic: dict, logs_dir: Path | None = None) -> dict:
                     words = len(script["full_script"].split())
 
                     if video_format == "shorts" and not 35 <= words <= 65:
+                        previous = script["full_script"]
                         feedback = (
                             f"Previous narration had {words} words. "
-                            "Write 45-55 words without adding unsupported facts."
+                            "Revise the previous narration to exactly 44 words. "
+                            "Remove redundant wording while preserving meaning, "
+                            "scientific qualifications and supported facts."
                         )
                         log.warning(
                             "Shorts narration length rejected: %d words",

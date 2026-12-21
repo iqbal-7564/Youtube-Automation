@@ -56,4 +56,16 @@ def local_title(seed):
     text = re.sub(r'\b(?:really|actually|explained)\s*$', '', text, flags=re.I).strip()
     if not re.match(r'^(why|how|what|where|when|can|could|do|does|is|are)\b', text, re.I):
         return ''
-    return clean_title(text, text)
+    text = re.sub(
+        r"^how big is the universe(?:\s+really)?(?:\s+is)?$",
+        "How big is the universe",
+        text,
+        flags=re.I
+    )
+    text = re.sub(
+        r"^how volcanoes create new land$",
+        "How do volcanoes create new land",
+        text,
+        flags=re.I
+    )
+    return clean_title(text, seed)

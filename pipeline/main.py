@@ -154,12 +154,47 @@ def _check_youtube_token() -> bool:
         return True  # network glitch — don't block, let upload handle it
 
 
+def check_production_budget():
+    """Defer production before spending AI quota."""
+    path = LOGS_DIR / "groq_quota.json"
+    if not path.exists():
+        return
+
+    try:
+        state = json.loads(path.read_text())
+        now = time.time()
+        events = [
+            event for event in state.get("events", [])
+            if now - float(event["time"]) < 86400
+        ]
+        remaining = 60 - len(events)
+        tokens = sum(int(event["tokens"]) for event in events)
+
+        if (
+            remaining < 10
+            or 150000 - tokens < 30000
+            or float(state.get("blocked_until", 0)) > now
+        ):
+            log.warning(
+                "PRODUCTION DEFERRED: insufficient free AI budget "
+                "(%d requests remaining)", remaining
+            )
+            raise SystemExit(0)
+
+    except SystemExit:
+        raise
+    except Exception as exc:
+        log.warning("Quota state invalid: %s", exc)
+        raise SystemExit(0)
+
+
 def check_circuit_breaker(threshold: int = 3) -> None:
     """
     Raise SystemExit if pipeline has failed N consecutive times within 24 hours.
     Prevents runaway API spend and CI minute burn on cascading failures.
     Reset by deleting logs/circuit_state.json or waiting 24 hours.
     """
+    check_production_budget()
     state_path = LOGS_DIR / "circuit_state.json"
     if not state_path.exists():
         return
