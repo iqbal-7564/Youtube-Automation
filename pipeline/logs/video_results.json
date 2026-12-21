@@ -4993,6 +4993,31 @@
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
+    ],
+    "early_views": 1,
+    "early_likes": 0,
+    "early_comments": 2,
+    "early_fetched_at": "2026-12-21T18:36:17.785451"
+  },
+  {
+    "video_id": "DjiMIzpK7jI",
+    "intent": "SCIENCE",
+    "title": "How Does Evolution Actually Work? The Science of Genetic Change 📊",
+    "hook_text": "Evolution: How Genetic Change Happens",
+    "script_key_sents": [
+      "Evolution: How Genetic Change Happens",
+      "Alleles change frequency through mutation, selection, and drift; natural selection favors",
+      "Thus, evolution is a gradual shift in allele frequencies shaping biodiversity"
+    ],
+    "total_duration_seconds": 23.84,
+    "scene_count": 5,
+    "avg_clip_score": 1.0,
+    "quality_gate_passed": true,
+    "quality_score": 100,
+    "uploaded_at": "2026-12-21T18:41:50.301771",
+    "profile": "shorts",
+    "tts_engines": [
+      "edge-tts"
     ]
   }
 ]
