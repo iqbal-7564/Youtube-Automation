@@ -117,6 +117,11 @@ def post(url, *args, **kwargs):
 
     estimate = _estimate(payload)
 
+    log.info(
+        "Groq request estimate: %d tokens; internal limit=%d",
+        estimate, MAX_TOKENS_MINUTE
+    )
+
     if estimate > MAX_TOKENS_MINUTE:
         _stop("Single request exceeds conservative token budget")
 

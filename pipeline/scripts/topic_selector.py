@@ -1667,7 +1667,10 @@ def _groq_title_from_search(phrase: str, category: str, wiki_summary: str = "") 
                                 "5. No ALL CAPS. No banned phrases: shocking/amazing/mind-blowing/"
                                 "unbelievable/nobody told you/they don't want you to know.\n"
                                 "6. The title must describe something the video can SPECIFICALLY answer.\n"
-                                "7. Front-load the topic keyword in the first 40 characters.\n\n"
+                                "7. Front-load the topic keyword in the first 40 characters.\n"
+                                "8. The description must directly answer the search question. "
+                                "Do not answer ocean depth with surface coverage or another unrelated statistic. "
+                                "If evidence cannot answer the question, return empty title and description.\n\n"
                                 "Return ONLY valid JSON (no markdown): "
                                 "{\"title\": \"...\", \"description\": \"one sentence with the "
                                 "most surprising specific fact about this exact topic\"}"
@@ -1870,13 +1873,30 @@ def _evidence_relevant(seed, title, extract, aliases):
         "(film)",
         "(novel)",
         "(video game)",
-        "(television series)"
+        "(television series)",
+        "one tree hill",
+        "(tv series)",
+        "(album)",
+        "(song)",
+        "(manga)",
+        "(anime)",
+        "(episode)"
     )
 
     if any(x in title_lower for x in blocked):
         return False
 
     if title_lower.startswith(("list of ", "avengers")):
+        return False
+
+    if re.search(r"\bseason\s+\d+\b", title_lower):
+        return False
+
+    if re.search(
+        r"\b(television series|teen drama|fictional character|"
+        r"television episode|studio album|sitcom)\b",
+        extract[:400].lower()
+    ):
         return False
 
     subject = terms(seed) - stop
@@ -1922,6 +1942,10 @@ def _wikipedia_verify(seed: str) -> str:
     }
 
     aliases = {
+        "trees disappeared": "Tree",
+        "trees disappear": "Tree",
+        "why do we dream": "Dream",
+        "deep is the ocean": "Ocean",
         "sun disappeared": "Sun",
         "sun disappears": "Sun",
         "size of the universe": "Observable universe",

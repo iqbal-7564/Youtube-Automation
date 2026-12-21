@@ -199,12 +199,12 @@ _FORMAT_TIMING: dict[str, dict] = {
 
 # ── Fact-check prompt ────────────────────────────────────────────────────────
 _FACTCHECK_PROMPT = (
-    "You are a fact-checker for educational YouTube scripts about science, history, "
-    "nature, space, animals, geography, ocean, and culture. "
-    "Read the script and decide if it contains any clearly false, fabricated, or "
-    "wildly exaggerated claims that would embarrass a credible education channel. "
-    "Minor dramatic framing and rhetorical emphasis are fine. "
-    'Respond ONLY with valid JSON: {"has_issues": true/false, "reason": "one sentence or null"}'
+    "Review an educational science script against supplied evidence. "
+    "Reject unsupported factual claims, incorrect numbers, misleading "
+    "certainty, unrelated subjects and unanswered title questions. "
+    "Distinguish hypothetical scenarios from established facts. "
+    "If evidence is insufficient, report an issue. "
+    'Return JSON only: {"has_issues": true/false, "reason": "explanation"}'
 )
 
 # ── Hook formula library ─────────────────────────────────────────────────────
@@ -647,7 +647,7 @@ def _generate_cluster_script(topic: dict, video_format: str) -> dict:
                 raw    = r.json()["choices"][0]["message"]["content"].strip()
                 script = _try_script(raw)
                 if script:
-                    check = _fact_check("Evidence: " + topic.get("wiki_summary", "")[:1000] + "\nNarration: " + " ".join(x.get("text", "") for x in script["segments"]), key)
+                    check = _fact_check("Title: " + topic["title"][:100] + "\nEvidence: " + topic.get("wiki_summary", "")[:1000] + "\nNarration: " + " ".join(x.get("text", "") for x in script["segments"]), key)
                     if check.get("has_issues") is not False:
                         log.warning("Fact-check flagged cluster (attempt %d): %s",
                                     attempt + 1, check.get("reason"))
@@ -731,6 +731,64 @@ def _is_script_repeat(script: dict, banned: list[str], threshold: float = 0.60) 
     if len(hook_text.split()) < 3:
         return False  # too short to judge similarity reliably
     return any(_sim_score(hook_text, b) > threshold for b in banned)
+
+
+
+def _compact_shorts_prompts(topic, template_name, banned):
+    """Small evidence-grounded prompt for 15-30 second Shorts."""
+
+    system = (
+        "Write an accurate educational Short for Visionary Minds. "
+        "Use supplied evidence; never invent facts, numbers or discoveries. "
+        "Treat hypothetical events as hypothetical. "
+        "Answer the exact title question. "
+        "Write 35-65 spoken words in exactly four segments: "
+        "HOOK, TENSION, CORE, PAYOFF. "
+        "Hook: maximum six words, name the subject immediately. "
+        "Tension: one short sentence. "
+        "Core: explain the mechanism with supported facts. "
+        "Payoff: resolve the question. "
+        "No generic hooks, fake secrets, filler or forced CTA. "
+        "Return valid JSON only."
+    )
+
+    schema = {
+        "narrative_template": template_name,
+        "segments": [
+            {"id": 1, "label": "HOOK", "text": "...",
+             "estimated_duration_seconds": 2,
+             "emotion": "excited", "complexity": "simple"},
+            {"id": 2, "label": "TENSION", "text": "...",
+             "estimated_duration_seconds": 4,
+             "emotion": "mysterious", "complexity": "moderate"},
+            {"id": 3, "label": "CORE", "text": "...",
+             "estimated_duration_seconds": 13,
+             "emotion": "neutral", "complexity": "complex"},
+            {"id": 4, "label": "PAYOFF", "text": "...",
+             "estimated_duration_seconds": 6,
+             "emotion": "dramatic", "complexity": "simple"}
+        ],
+        "total_estimated_seconds": 25,
+        "full_script": "All four narration segments combined",
+        "metadata": {
+            "title": topic["title"],
+            "description": "Accurate short summary with relevant hashtags",
+            "tags": ["topic-specific tags"],
+            "engagement_question": "Relevant question"
+        }
+    }
+
+    user = json.dumps({
+        "topic": topic["title"][:100],
+        "category": topic.get("intent", "SCIENCE"),
+        "angle": topic.get("description", "")[:250],
+        "evidence": topic.get("wiki_summary", "")[:1200],
+        "avoid_recent_phrases": list(dict.fromkeys(banned))[:5],
+        "structure": template_name,
+        "required_output": schema
+    }, ensure_ascii=False)
+
+    return system, user
 
 
 def generate_script(topic: dict, logs_dir: Path | None = None) -> dict:
@@ -844,6 +902,19 @@ def generate_script(topic: dict, logs_dir: Path | None = None) -> dict:
                     total_est        = fmt_timing["total_est"],
                     tags_instruction = _build_tags_for_prompt(topic["intent"]),
                 )
+                request_options = {}
+
+                if video_format == "shorts":
+                    system_prompt, filled_prompt = _compact_shorts_prompts(
+                        topic, template_name, banned
+                    )
+
+                    if os.getenv("GROQ_MODEL", "").startswith("openai/gpt-oss"):
+                        request_options = {
+                            "reasoning_effort": "low",
+                            "response_format": {"type": "json_object"}
+                        }
+
                 r = quota_post(
                     _GROQ_URL,
                     headers={
@@ -857,7 +928,11 @@ def generate_script(topic: dict, logs_dir: Path | None = None) -> dict:
                             {"role": "user",   "content": filled_prompt},
                         ],
                         "temperature": temperature,
-                        "max_tokens":  fmt_profile["max_tokens"],
+                        "max_tokens": (
+                            1400 if video_format == "shorts"
+                            else fmt_profile["max_tokens"]
+                        ),
+                        **request_options,
                     },
                     timeout=60,
                 )
@@ -889,7 +964,7 @@ def generate_script(topic: dict, logs_dir: Path | None = None) -> dict:
                     log.info("Script OK — %d words via Groq [%s/%s/hook:%s]",
                              words, video_format, template_name,
                              hook_formula.split(":")[0])
-                    check = _fact_check("Evidence: " + topic.get("wiki_summary", "")[:1000] + "\nNarration: " + " ".join(x.get("text", "") for x in script["segments"]), key)
+                    check = _fact_check("Title: " + topic["title"][:100] + "\nEvidence: " + topic.get("wiki_summary", "")[:1000] + "\nNarration: " + " ".join(x.get("text", "") for x in script["segments"]), key)
                     if check.get("has_issues") is not False:
                         log.warning("Fact-check flagged (attempt %d): %s",
                                     attempt + 1, check.get("reason"))
@@ -903,6 +978,18 @@ def generate_script(topic: dict, logs_dir: Path | None = None) -> dict:
                         ]
                     if video_format == "shorts":
                         from v3_guard import validate_script
+                        if [x.get("label") for x in script["segments"]] != [
+                            "HOOK", "TENSION", "CORE", "PAYOFF"
+                        ]:
+                            log.warning("Invalid Shorts segment structure")
+                            continue
+
+                        script["full_script"] = " ".join(
+                            x.get("text", "") for x in script["segments"]
+                        )
+
+                        script["metadata"]["title"] = topic["title"]
+
                         validate_script(script, topic)
                     return script
             except Exception as exc:
