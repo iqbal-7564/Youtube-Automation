@@ -72,6 +72,8 @@ def process_audio(
     temp_dir: Path,
     duration_cap_s: float = 0.0,
     scenes: list | None = None,
+    music_file: Path | None = None,
+    lock_music: bool = False,
 ) -> Path:
     raw_files = sorted(
         voice_dir.glob("voice_*.mp3"),
@@ -151,7 +153,10 @@ def process_audio(
     # Always probe actual duration — never trust the passed parameter at this
     # stage since normalization may have shifted it slightly
     final_voice_dur = _probe(normalized)
-    mixed = _mix_background_music(normalized, music_dir, final_voice_dur)
+    mixed = (_mix_background_music(normalized, music_dir, final_voice_dur, music_file)
+             if music_file or not lock_music else None)
+    if lock_music and music_file and not mixed:
+        raise RuntimeError("Selected beat-sync music failed to mix")
     if mixed:
         log.info("  Background music mixed: %s", mixed.name)
 
@@ -433,7 +438,7 @@ def _mix_sfx(voice: Path, sfx_dir: Path, scenes: list, duration_s: float) -> Pat
     return None
 
 
-def _mix_background_music(voice: Path, music_dir: Path, duration_s: float) -> Path | None:
+def _mix_background_music(voice: Path, music_dir: Path, duration_s: float, selected: Path | None = None) -> Path | None:
     """
     Mix background music under the voice track at low volume (-20 dB).
 
@@ -461,8 +466,8 @@ def _mix_background_music(voice: Path, music_dir: Path, duration_s: float) -> Pa
     if not music_dir.exists():
         return None
 
-    music_file: Path | None = None
-    for ext in ("*.mp3", "*.wav", "*.m4a"):
+    music_file: Path | None = selected
+    for ext in (() if selected else ("*.mp3", "*.wav", "*.m4a")):
         candidates = sorted(music_dir.glob(ext))
         if candidates:
             # Pick one deterministically by rotating through files
@@ -489,10 +494,10 @@ def _mix_background_music(voice: Path, music_dir: Path, duration_s: float) -> Pa
                     else f"afade=t=in:st=0:d=1.5,"
                 ) +
                 f"afade=t=out:st={fade_out_start:.3f}:d=2.0,"
-                f"volume=0.10[music];"
+                f"volume=0.16[music];[1:a]asplit=2[voice][side];[music][side]sidechaincompress=threshold=0.025:ratio=5:attack=15:release=250[ducked];"
                 # normalize=0: do NOT divide by input count — default amix halves
                 # each input (−6 dB), which drops voice from −14 LUFS to ~−20 LUFS
-                f"[1:a][music]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[out]"
+                f"[voice][ducked]amix=inputs=2:duration=first:dropout_transition=2:normalize=0,alimiter=limit=0.89:level=0[out]"
             ),
             "-map", "[out]",
             "-c:a", "aac", "-b:a", "192k",

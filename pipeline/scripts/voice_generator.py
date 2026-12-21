@@ -67,6 +67,8 @@ def generate_voices(timeline: dict, voice_dir: Path) -> dict:
     voice_dir.mkdir(parents=True, exist_ok=True)
     scenes = timeline["scenes"]
 
+    for old in voice_dir.glob("voice_*.words.json"):
+        old.unlink()
     for old_voice in voice_dir.glob("voice_*.mp3"):
         old_voice.unlink()
 
@@ -97,6 +99,8 @@ def generate_voices(timeline: dict, voice_dir: Path) -> dict:
             engine = _generate(sc["script_text"], path, emotion,
                                fallback_duration_s=sc["duration_ms"] / 1000)
             sc["tts_engine"] = engine
+            if engine == "edge-tts":
+                sc["word_boundaries"] = json.loads(path.with_suffix(".words.json").read_text(encoding="utf-8"))
             # Mark silence fallback scenes so Quality Gate can block upload
             if engine == "silence":
                 raise RuntimeError(
@@ -186,8 +190,15 @@ def _edge_tts(text: str, out: Path, emotion: str) -> bool:
         try:
             async def _run():
                 import edge_tts
-                comm = edge_tts.Communicate(text, voice=_EDGE_VOICE, rate=rate, pitch=pitch)
-                await comm.save(str(out))
+                comm = edge_tts.Communicate(text, voice=_EDGE_VOICE, rate=rate, pitch=pitch, boundary="WordBoundary")
+                words = []
+                with out.open("wb") as audio:
+                    async for event in comm.stream():
+                        if event["type"] == "audio":
+                            audio.write(event["data"])
+                        elif event["type"] == "WordBoundary":
+                            words.append({"text": event["text"], "start": event["offset"] // 10000, "end": (event["offset"] + event["duration"]) // 10000})
+                out.with_suffix(".words.json").write_text(json.dumps(words), encoding="utf-8")
             # Use get_event_loop instead of asyncio.run() to avoid nested loop crash
             try:
                 loop = asyncio.get_event_loop()

@@ -43,6 +43,7 @@ jobs:
           git config user.name 'Visionary Minds Bot'
           git config user.email 'bot@visionaryminds.invalid'
           git add pipeline/logs/
+          if [ -f pipeline/logs/v33_asset_memory.json ]; then git add -f pipeline/logs/v33_asset_memory.json; fi
           git diff --cached --quiet || git commit -m 'Persist production state'
           git push
       - uses: actions/upload-artifact@v4
@@ -52,5 +53,6 @@ jobs:
           path: |
             pipeline/output/*.mp4
             pipeline/output/*.seo.json
+            pipeline/output/*.editing.json
           if-no-files-found: ignore
           retention-days: 1

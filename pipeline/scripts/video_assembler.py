@@ -160,6 +160,9 @@ _COLOR_GRADE: dict[str, str] = {
 
 
 def assemble_video(timeline: dict, temp_dir: Path, intent: str) -> Path:
+    if timeline.get("profile") == "shorts" and timeline.get("v33"):
+        from editing_v33 import render
+        return render(timeline, temp_dir)
     visuals_dir = temp_dir / "visuals"
     scenes_dir  = temp_dir / "scenes"
     scenes_dir.mkdir(parents=True, exist_ok=True)

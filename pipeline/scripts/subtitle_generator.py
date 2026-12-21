@@ -123,6 +123,9 @@ def generate_ass_subtitles(timeline: dict, out_dir: Path) -> Path:
     H         = timeline.get("height", 1080)
     is_shorts = profile == "shorts"
 
+    if is_shorts:
+        from editing_v32 import captions
+        return captions(timeline, out_dir)
     font_size  = (84 if is_shorts else 42) + _auto_font_adjust()
     # Kinetic Shorts: center screen (\an5). Standard: bottom (\an2, 80px margin)
     margin_v   = 0  if is_shorts else 80

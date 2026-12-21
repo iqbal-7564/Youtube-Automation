@@ -429,6 +429,18 @@ def run_pipeline() -> bool:
         log.info("[5/14] Scene Planning")
         timeline = plan_scenes(timeline, topic["intent"], topic.get("wiki_summary", ""))
         timeline = plan_cinematics(timeline)   # shot types, pacing, suspense arc
+        if _vfmt == "shorts":
+            from editing_v32 import plan
+            timeline = plan(timeline, topic["intent"])
+            from editing_v33 import plan as cinematic_edit, choose_music
+            music_dir = _PIPELINE_DIR / "assets" / "music"
+            music_file = choose_music(music_dir)
+            if music_file is None:
+                from music_fetcher import generate_music
+                generate_music(music_dir)
+                music_file = choose_music(music_dir)
+            # Do not invent beats for silent or ambient tracks.
+            timeline = cinematic_edit(timeline, topic["intent"], LOGS_DIR, music_file)
         _save(timeline)
         log.info("  Keywords assigned to %d scenes", len(timeline["scenes"]))
 
@@ -447,7 +459,11 @@ def run_pipeline() -> bool:
 
         # ── 6: Visual Fetch ──────────────────────────────────────────────────
         log.info("[6/14] Visual Fetch")
-        timeline = fetch_visuals(timeline, TEMP_DIR / "visuals")
+        if _vfmt == "shorts":
+            from stock_v33 import fetch as fetch_cinematic_stock
+            timeline = fetch_cinematic_stock(timeline, TEMP_DIR / "visuals", LOGS_DIR)
+        else:
+            timeline = fetch_visuals(timeline, TEMP_DIR / "visuals")
         validate_timeline(timeline, visuals=True)
         _save(timeline)
         log.info("  Visuals ready for %d scenes", len(timeline["scenes"]))
@@ -470,6 +486,8 @@ def run_pipeline() -> bool:
             TEMP_DIR / "voice", TEMP_DIR,
             duration_cap_s=timeline["total_duration_seconds"],
             scenes=timeline["scenes"],
+            music_file=music_file if _vfmt == "shorts" else None,
+            lock_music=_vfmt == "shorts",
         )
         log.info("  Normalized: %s", norm_audio.name)
 
@@ -528,6 +546,7 @@ def run_pipeline() -> bool:
                 log.info("  Retry: re-assembling without transitions …")
                 for sc in timeline["scenes"]:
                     sc["transition"] = "cut"
+                    if "v33_edit" in sc: sc["v33_edit"]["force_cut"] = True
                 assembled = assemble_video(timeline, TEMP_DIR, topic["intent"])
                 encode_video(assembled, norm_audio, output_path, profile,
                              timeline["total_duration_seconds"], ass_path=ass_file)
@@ -543,6 +562,11 @@ def run_pipeline() -> bool:
             return False
         validate_render(output_path)
         log.info("  Mandatory technical checks passed")
+        if profile == "shorts":
+            from editing_v33 import creative_check
+            report = creative_check(timeline, output_path)
+            output_path.with_suffix(".editing.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+            log.info("V3.3 creative checks passed; %d beat-matched cuts", report["beat_matched_cuts"])
 
         # ── 12: Thumbnail ─────────────────────────────────────────────────────
         log.info("[12/14] Thumbnail Generation")
