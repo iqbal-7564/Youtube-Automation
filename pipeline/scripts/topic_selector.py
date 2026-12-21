@@ -1665,69 +1665,145 @@ def _build_topic(category: str, seed: str, produced: list[dict],
     }
 
 
+
+from functools import lru_cache
+
+@lru_cache(maxsize=256)
 def _wikipedia_verify(seed: str) -> str:
-    """
-    Searches Wikipedia for the seed topic and returns a verified 1-3 sentence
-    summary. Tries 5 fallback levels so trending seeds like "nasa asteroid 2025"
-    still resolve. Returns empty string only if all attempts fail.
-    """
-    words = [w for w in seed.strip().split() if w]
-    _stopwords = {"the", "a", "an", "of", "in", "on", "at", "is", "are", "was",
-                  "were", "and", "or", "to", "for", "with", "by", "from", "that"}
-    content_words = [w for w in words if w.lower() not in _stopwords]
+    """Retrieve relevant background evidence without bypassing verification."""
 
-    attempts: list[str] = [seed]                       # level 1: full seed
-    if len(words) > 4:
-        attempts.append(" ".join(words[:4]))           # level 2: first 4 words
-    if len(words) > 3:
-        attempts.append(" ".join(words[:3]))           # level 3: first 3 words
-    if len(words) > 2:
-        attempts.append(" ".join(words[:2]))           # level 4: first 2 words
-    # level 5: most significant single word (longest content word, skip pure numbers)
-    sig = max(content_words, key=lambda w: len(w) if not w.isdigit() else 0, default="")
-    if sig and sig not in attempts:
-        attempts.append(sig)
+    url = "https://en.wikipedia.org/w/api.php"
 
-    # Deduplicate while preserving order
-    seen: list[str] = []
-    for a in attempts:
-        if a and a not in seen:
-            seen.append(a)
-    attempts = seen
+    headers = {
+        "User-Agent": (
+            "VisionaryMindsResearch/3.1 "
+            "(https://github.com/iqbal-7564/Youtube-Automation)"
+        ),
+        "Accept": "application/json"
+    }
 
-    for query in attempts:
+    aliases = {
+        "northern lights": "Aurora",
+        "solar wind": "Solar wind",
+        "octopus": "Octopus",
+        "octopuses": "Octopus",
+        "tardigrades": "Tardigrade",
+        "mantis shrimp": "Mantis shrimp",
+        "coral reefs": "Coral reef",
+        "dna stores data": "DNA digital data storage",
+        "antibiotics": "Antimicrobial resistance",
+        "mariana trench": "Mariana Trench",
+        "black holes": "Black hole",
+        "neutron stars": "Neutron star",
+        "immortal jellyfish": "Turritopsis dohrnii",
+        "bioluminescent": "Bioluminescence",
+        "lightning": "Lightning",
+        "underwater waterfalls": "Denmark Strait overflow",
+        "ocean currents": "Ocean current",
+        "volcanoes": "Volcano",
+        "elephants": "Elephant"
+    }
+
+    stop = set(
+        "the a an of in on at is are was were and or to for "
+        "with by from that how why what really actually does "
+        "do can could would happen explained have has than "
+        "most ever very".split()
+    )
+
+    words = re.findall(r"[a-zA-Z][a-zA-Z-]+", seed.lower())
+    keywords = [w for w in words if w not in stop]
+
+    queries = [
+        title for phrase, title in aliases.items()
+        if phrase in seed.lower()
+    ]
+
+    queries.extend([
+        seed,
+        " ".join(keywords[:5]),
+        " ".join(keywords[:3])
+    ])
+
+    queries = list(dict.fromkeys(q for q in queries if q))
+
+    for query in queries[:4]:
         try:
             r = requests.get(
-                "https://en.wikipedia.org/w/api.php",
-                params={"action": "query", "list": "search", "srsearch": query,
-                        "srlimit": "1", "format": "json"},
-                timeout=8,
+                url,
+                headers=headers,
+                params={
+                    "action": "query",
+                    "generator": "search",
+                    "gsrsearch": query,
+                    "gsrlimit": 3,
+                    "gsrnamespace": 0,
+                    "prop": "extracts|pageprops",
+                    "exintro": 1,
+                    "explaintext": 1,
+                    "exlimit": 3,
+                    "redirects": 1,
+                    "format": "json",
+                    "formatversion": 2
+                },
+                timeout=8
             )
-            if not r.ok:
-                continue
-            results = r.json().get("query", {}).get("search", [])
-            if not results:
-                continue
-            page_title = results[0]["title"]
-            ex = requests.get(
-                "https://en.wikipedia.org/w/api.php",
-                params={"action": "query", "titles": page_title,
-                        "prop": "extracts", "exintro": True,
-                        "explaintext": True, "exsentences": 3, "format": "json"},
-                timeout=8,
-            )
-            if not ex.ok:
-                continue
-            pages = ex.json().get("query", {}).get("pages", {})
-            for page in pages.values():
-                extract = page.get("extract", "").strip()
-                if extract and len(extract) > 50:
-                    if query != seed:
-                        log.debug("Wikipedia: simplified retry succeeded for '%s'", seed[:40])
-                    return extract[:400]
-        except Exception as exc:
-            log.debug("Wikipedia verify [%s]: %s", query[:40], exc)
 
+            if not r.ok:
+                log.warning(
+                    "Wikipedia HTTP %s for '%s'",
+                    r.status_code, query[:70]
+                )
+                if r.status_code in (403, 429):
+                    break
+                continue
+
+            data = r.json()
+
+            if "error" in data:
+                log.warning(
+                    "Wikipedia API error: %s",
+                    data["error"].get("code", "unknown")
+                )
+                continue
+
+            pages = data.get("query", {}).get("pages", [])
+
+            for page in sorted(
+                pages, key=lambda x: x.get("index", 999)
+            ):
+                if "disambiguation" in page.get("pageprops", {}):
+                    continue
+
+                extract = page.get("extract", "").strip()
+                title = page.get("title", "")
+
+                if len(extract) < 80:
+                    continue
+
+                evidence_words = set(re.findall(
+                    r"[a-zA-Z]+",
+                    (title + " " + extract).lower()
+                ))
+
+                if not evidence_words.intersection(keywords):
+                    if query not in aliases.values():
+                        continue
+
+                log.info(
+                    "Wikipedia evidence found: '%s' -> '%s'",
+                    seed[:60], title
+                )
+
+                return extract[:1200]
+
+        except Exception as exc:
+            log.warning(
+                "Wikipedia request failed: %s",
+                type(exc).__name__
+            )
+
+    log.info("Wikipedia evidence unavailable: %s", seed[:70])
     return ""
 
 
