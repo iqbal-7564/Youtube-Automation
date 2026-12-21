@@ -56,7 +56,8 @@ def _save(data):
 
 
 def _estimate(payload):
-    # Conservative byte-based estimate, not exact model tokenization.
+    """Estimate tokens with safety margin."""
+
     prompt = json.dumps(
         payload.get("messages", []),
         ensure_ascii=False
@@ -69,7 +70,25 @@ def _estimate(payload):
         )
     )
 
-    return len(prompt.encode("utf-8")) + completion + 128
+    try:
+        import tiktoken
+
+        encoding = tiktoken.get_encoding("o200k_harmony")
+
+        prompt_tokens = len(
+            encoding.encode(
+                prompt,
+                disallowed_special=()
+            )
+        )
+
+        prompt_tokens = int(prompt_tokens * 1.25)
+
+    except Exception:
+        # Retain conservative accounting if tokenizer unavailable.
+        prompt_tokens = len(prompt.encode("utf-8"))
+
+    return prompt_tokens + completion + 128
 
 
 def post(url, *args, **kwargs):

@@ -1519,45 +1519,26 @@ def _count_youtube_results(query: str, api_key: str) -> int:
     return 999999
 
 
-def _find_best_seo_title(base_title: str, seed: str, category: str) -> tuple[str, int]:
-    """
-    Generate title variants with low-competition modifiers.
-    Returns (best_title, result_count) — lowest competition wins.
+def _find_best_seo_title(
+    base_title: str,
+    seed: str,
+    category: str
+) -> tuple[str, int]:
+    """Measure competition without rewriting creative titles."""
 
-    Low competition = few existing YouTube videos = easy to rank #1.
-    """
     api_key = os.getenv("YOUTUBE_API_KEY", "").strip()
+
     if not api_key:
         return base_title, 999999
 
-    year = datetime.utcnow().year
-    cat  = category.title()
+    count = _count_youtube_results(base_title, api_key)
 
-    # Generate variants with low-competition modifiers
-    variants = [
-        base_title,
-        f"{base_title} {year}",
-        f"{seed.title()} Facts {year}",
-        f"{seed.title()} Facts Nobody Knows",
-        f"The Truth About {seed.title()} {year}",
-        f"{cat} Facts {year} That Will Shock You",
-        f"Why {seed.title()} Will Surprise You {year}",
-    ]
+    log.info(
+        "SEO competition estimate: %s (%d results)",
+        base_title[:70], count
+    )
 
-    best_title  = base_title
-    best_count  = 999999
-
-    for variant in variants[:5]:  # check max 5 variants
-        count = _count_youtube_results(variant, api_key)
-        log.debug("SEO check '%s': %d results", variant[:50], count)
-        if count < best_count:
-            best_count = count
-            best_title = variant
-        time.sleep(0.3)  # gentle rate limiting
-
-    log.info("SEO: best title '%s' (%d competing videos)",
-             best_title[:60], best_count)
-    return best_title[:200], best_count
+    return base_title, count
 
 
 def _groq_title_from_search(phrase: str, category: str, wiki_summary: str = "") -> tuple[str, str]:
@@ -1592,7 +1573,7 @@ def _groq_title_from_search(phrase: str, category: str, wiki_summary: str = "") 
                                 "add a specific number or power word ONLY if it fits naturally.\n"
                                 "3. Under 70 characters total. End with exactly 1 relevant emoji.\n"
                                 "4. If phrase is a question (starts with why/how/what/where), keep it "
-                                "as a question — questions get 40% more clicks on YouTube.\n"
+                                "as a question — preserve the viewer's search intent.\n"
                                 "5. No ALL CAPS. No banned phrases: shocking/amazing/mind-blowing/"
                                 "unbelievable/nobody told you/they don't want you to know.\n"
                                 "6. The title must describe something the video can SPECIFICALLY answer.\n"
@@ -1607,21 +1588,51 @@ def _groq_title_from_search(phrase: str, category: str, wiki_summary: str = "") 
                             "content": (
                                 f"Search phrase (what a real viewer typed): \"{phrase}\"\n"
                                 f"Category: {category}\n"
-                                + (f"Verified facts to use: {wiki_summary[:280]}\n" if wiki_summary else "")
+                                + (f"Verified facts to use: {wiki_summary[:1000]}\n" if wiki_summary else "")
                                 + "Generate a YouTube title. KEEP the core keywords. Make it specific "
-                                "and clickable. The title must rank for this exact search phrase."
+                                "and clickable. Use only facts supported by the supplied evidence."
                             ),
                         },
                     ],
                     "temperature": 0.60,
-                    "max_tokens":  512,
+                    "max_tokens":  1200,
+                    "reasoning_effort": "low",
+                    "response_format": {"type": "json_object"},
                 },
                 timeout=20,
             )
             if not r.ok:
                 log.warning("Groq topic request failed: HTTP %s", r.status_code)
             if r.ok:
-                raw = r.json()["choices"][0]["message"]["content"].strip()
+                body = r.json()
+                choices = body.get("choices") or []
+
+                if not choices:
+                    log.warning("GROQ RESPONSE: no choices returned")
+                    continue
+
+                choice = choices[0]
+                message = choice.get("message") or {}
+                content = message.get("content") or ""
+                reasoning = message.get("reasoning") or ""
+                usage = body.get("usage") or {}
+
+                log.info(
+                    "GROQ RESPONSE: finish=%s content_chars=%d reasoning_chars=%d prompt_tokens=%s completion_tokens=%s",
+                    choice.get("finish_reason"),
+                    len(content),
+                    len(reasoning),
+                    usage.get("prompt_tokens"),
+                    usage.get("completion_tokens")
+                )
+
+                raw = content.strip()
+
+                if not raw:
+                    log.warning("GROQ RESPONSE: empty final content")
+                    continue
+
+                log.info("GROQ TITLE CONTENT: %r", raw[:500])
                 m   = re.search(r'\{.*\}', raw, re.DOTALL)
                 if m:
                     data  = json.loads(m.group())
@@ -1723,6 +1734,73 @@ def _build_topic(category: str, seed: str, produced: list[dict],
 
 from functools import lru_cache
 
+
+def _evidence_relevant(seed, title, extract, aliases):
+    """Conservative subject relevance check."""
+
+    def terms(text):
+        words = re.findall(r"[a-zA-Z]+", text.lower())
+        return {
+            w[:-1] if len(w) > 4 and w.endswith("s") else w
+            for w in words
+            if len(w) > 2
+        }
+
+    stop = set(
+        "the and what why how would could should "
+        "happen really actually does explained "
+        "about facts exist disappear disappeared "
+        "big small are was were have has with "
+        "from that this will can most very "
+        "than for into you your".split()
+    )
+
+    title_lower = title.lower()
+
+    blocked = (
+        "marvel cinematic universe",
+        "fictional character",
+        "disambiguation",
+        "(film)",
+        "(novel)",
+        "(video game)",
+        "(television series)"
+    )
+
+    if any(x in title_lower for x in blocked):
+        return False
+
+    if title_lower.startswith(("list of ", "avengers")):
+        return False
+
+    subject = terms(seed) - stop
+    title_words = terms(title)
+    evidence_words = terms(extract)
+
+    for phrase, canonical in aliases.items():
+        if phrase in seed.lower():
+            if title_lower == canonical.lower():
+                return True
+
+    if not subject:
+        return False
+
+    overlap = subject & title_words
+
+    if not overlap:
+        return False
+
+    coverage = len(overlap) / len(subject)
+
+    if coverage < 0.5:
+        return False
+
+    if not subject & evidence_words:
+        return False
+
+    return True
+
+
 @lru_cache(maxsize=256)
 def _wikipedia_verify(seed: str) -> str:
     """Retrieve relevant background evidence without bypassing verification."""
@@ -1738,6 +1816,12 @@ def _wikipedia_verify(seed: str) -> str:
     }
 
     aliases = {
+        "sun disappeared": "Sun",
+        "sun disappears": "Sun",
+        "size of the universe": "Observable universe",
+        "big is the universe": "Observable universe",
+        "black hole": "Black hole",
+        "ocean pressure": "Hydrostatic pressure",
         "northern lights": "Aurora",
         "solar wind": "Solar wind",
         "octopus": "Octopus",
@@ -1841,9 +1925,14 @@ def _wikipedia_verify(seed: str) -> str:
                     (title + " " + extract).lower()
                 ))
 
-                if not evidence_words.intersection(keywords):
-                    if query not in aliases.values():
-                        continue
+                if not _evidence_relevant(
+                    seed, title, extract, aliases
+                ):
+                    log.info(
+                        "Wikipedia irrelevant article rejected: %s",
+                        title[:100]
+                    )
+                    continue
 
                 log.info(
                     "Wikipedia evidence found: '%s' -> '%s'",

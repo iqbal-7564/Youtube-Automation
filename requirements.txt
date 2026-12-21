@@ -3,3 +3,4 @@ gtts
 edge-tts
 rapidfuzz
 Pillow
+tiktoken>=0.11,<1

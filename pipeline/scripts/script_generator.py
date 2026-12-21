@@ -676,7 +676,7 @@ def _fact_check(text: str, key: str) -> dict:
                     {"role": "user",   "content": text[:2000]},
                 ],
                 "temperature": 0,
-                "max_tokens":  120,
+                "max_tokens":  512,
             },
             timeout=20,
         )
