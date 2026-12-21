@@ -289,9 +289,9 @@ def _standardize(src: Path, out: Path) -> None:
     across 58 scenes that accumulates to 2-3s of missing audio which fails
     the integrity check in main.py after 50 minutes of render work.
     """
-    if out.exists() and out.stat().st_size > 1_000:
-        return
     src_dur = _probe(src)
+    if src_dur <= 0:
+        raise RuntimeError("Invalid source audio duration")
     _run(
         ["ffmpeg", "-y", "-i", str(src),
          "-af", f"apad=whole_dur={src_dur:.6f}",
@@ -410,7 +410,7 @@ def _mix_sfx(voice: Path, sfx_dir: Path, scenes: list, duration_s: float) -> Pat
     n_inputs = len(mix_labels)
     mix_filter = (
         "".join(mix_labels) +
-        f"amix=inputs={n_inputs}:duration=longest:dropout_transition=0[out]"
+        f"amix=inputs={n_inputs}:duration=first:dropout_transition=0:normalize=0[out]"
     )
     filter_parts.append(mix_filter)
 

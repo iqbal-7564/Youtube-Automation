@@ -568,6 +568,7 @@ def run_pipeline() -> bool:
         log.info("[13/14] Upload")
         if not publishing_enabled():
             log.info("DRY RUN: rendered %s; no upload", output_path)
+            _record_success()
             return True
         reservation = reserve_upload(topic, script, LOGS_DIR)
         video_id = upload_video(

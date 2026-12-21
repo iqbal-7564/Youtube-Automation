@@ -1007,8 +1007,30 @@ def generate_script(topic: dict, logs_dir: Path | None = None) -> dict:
                     log.warning("Rate limit on key …%s", key[-4:])
                     break
                 r.raise_for_status()
-                raw    = r.json()["choices"][0]["message"]["content"].strip()
+                body = r.json()
+                choice = body["choices"][0]
+                message = choice.get("message", {})
+                raw = (message.get("content") or "").strip()
+
+                log.info(
+                    "SCRIPT RESPONSE: finish=%s content_chars=%d completion_tokens=%s",
+                    choice.get("finish_reason"),
+                    len(raw),
+                    body.get("usage", {}).get("completion_tokens")
+                )
+
+                if choice.get("finish_reason") != "stop":
+                    log.warning("Incomplete script response")
+                    continue
+
                 script = _parse(raw)
+
+                if not script:
+                    log.warning(
+                        "Script parser rejected attempt %d",
+                        attempt + 1
+                    )
+                    continue
                 if script:
                     # Detect repeat: if hook is too similar to a recent video, retry
                     if banned and _is_script_repeat(script, banned):
@@ -1048,6 +1070,16 @@ def generate_script(topic: dict, logs_dir: Path | None = None) -> dict:
                         )
                         continue
 
+                    if video_format == "shorts":
+                        from v3_guard import validate_script
+
+                        script["metadata"]["title"] = topic["title"]
+                        script["metadata"]["description"] = script["full_script"]
+                        script["metadata"].setdefault("tags", [])
+                        script["metadata"].setdefault("engagement_question", "")
+
+                        validate_script(script, topic, logs_dir)
+
                     log.info("Script OK — %d words via Groq [%s/%s/hook:%s]",
                              words, video_format, template_name,
                              hook_formula.split(":")[0])
@@ -1086,36 +1118,104 @@ def generate_script(topic: dict, logs_dir: Path | None = None) -> dict:
 
 
 def _parse(raw: str) -> dict | None:
-    raw = re.sub(r"^```(?:json)?\s*", "", raw.strip(), flags=re.MULTILINE)
-    raw = re.sub(r"\s*```\s*$",        "", raw.strip(), flags=re.MULTILINE)
-    for src in [raw, re.search(r'\{.*\}', raw, re.DOTALL)]:
-        if src is None:
-            continue
-        text = src if isinstance(src, str) else src.group()
-        try:
-            data = json.loads(text)
-            segs = data.get("segments", [])
-            if len(segs) >= 4 and data.get("full_script"):
-                _defaults = [
-                    ("HOOK",    "excited",    "simple"),
-                    ("TENSION", "mysterious", "moderate"),
-                    ("CORE",    "neutral",    "complex"),
-                    ("PAYOFF",  "dramatic",   "simple"),
-                    ("CLOSE",   "neutral",    "simple"),
-                ]
-                for seg, (_, emo, cplx) in zip(segs, _defaults):
-                    seg.setdefault("emotion",    emo)
-                    seg.setdefault("complexity", cplx)
-                data.setdefault("metadata", {})
-                data["metadata"].setdefault(
-                    "engagement_question",
-                    "What fact surprised you the most? Drop it below",
-                )
-                data.setdefault("narrative_template", "classic")
-                return data
-        except json.JSONDecodeError:
-            pass
-    return None
+    """Validate structured narration and derive redundant fields."""
+
+    if not isinstance(raw, str) or not raw.strip():
+        log.warning("SCRIPT PARSER: empty response")
+        return None
+
+    raw = re.sub(
+        r"^```(?:json)?\s*", "", raw.strip(),
+        flags=re.IGNORECASE
+    )
+    raw = re.sub(r"\s*```\s*$", "", raw)
+
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        log.warning(
+            "SCRIPT PARSER: invalid JSON at position %d",
+            exc.pos
+        )
+        return None
+
+    if not isinstance(data, dict):
+        log.warning("SCRIPT PARSER: expected JSON object")
+        return None
+
+    segs = data.get("segments")
+
+    if not isinstance(segs, list) or len(segs) < 4:
+        log.warning("SCRIPT PARSER: missing segments")
+        return None
+
+    defaults = {
+        "HOOK": ("excited", "simple", 2),
+        "TENSION": ("mysterious", "moderate", 4),
+        "CORE": ("neutral", "complex", 13),
+        "PAYOFF": ("dramatic", "simple", 6),
+        "CLOSE": ("neutral", "simple", 5)
+    }
+
+    shorts = os.getenv("VIDEO_FORMAT", "shorts").lower() == "shorts"
+
+    for i, seg in enumerate(segs, 1):
+        if not isinstance(seg, dict):
+            log.warning("SCRIPT PARSER: invalid segment")
+            return None
+
+        label = str(seg.get("label", "")).strip().upper()
+        text = seg.get("text")
+
+        if label not in defaults:
+            log.warning("SCRIPT PARSER: invalid label %s", label)
+            return None
+
+        if not isinstance(text, str) or not text.strip():
+            log.warning("SCRIPT PARSER: missing narration")
+            return None
+
+        emotion, complexity, duration = defaults[label]
+
+        seg["label"] = label
+        seg["text"] = text.strip()
+        seg["id"] = i
+        seg.setdefault("emotion", emotion)
+        seg.setdefault("complexity", complexity)
+
+        if shorts:
+            seg["estimated_duration_seconds"] = duration
+        else:
+            d = seg.get("estimated_duration_seconds")
+            if not isinstance(d, (int, float)) or d <= 0:
+                return None
+
+    if shorts and [x["label"] for x in segs] != [
+        "HOOK", "TENSION", "CORE", "PAYOFF"
+    ]:
+        log.warning("SCRIPT PARSER: incorrect Shorts sequence")
+        return None
+
+    data["full_script"] = " ".join(
+        x["text"] for x in segs
+    )
+
+    data["total_estimated_seconds"] = sum(
+        x["estimated_duration_seconds"] for x in segs
+    )
+
+    if not isinstance(data.get("metadata"), dict):
+        data["metadata"] = {}
+
+    data.setdefault("narrative_template", "classic")
+
+    log.info(
+        "SCRIPT PARSER: accepted %d segments, %d words",
+        len(segs),
+        len(data["full_script"].split())
+    )
+
+    return data
 
 
 def _fallback(topic: dict) -> dict:

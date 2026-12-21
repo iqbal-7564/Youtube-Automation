@@ -446,66 +446,20 @@ def _cleanup_stale_visuals(visuals_dir: Path, max_age_hours: int = 2) -> None:
 
 # ── Groq: scene 1 shock video query ──────────────────────────────────────────
 
-def _groq_to_shock_video_query(script_text: str) -> str:
-    """Generate a visually shocking/dramatic Pexels video search query for scene 1."""
-    api_keys = [
-        os.getenv("GROQ_API_KEY_1", "").strip(),
-        os.getenv("GROQ_API_KEY_2", "").strip(),
-    ]
-    api_keys = [k for k in api_keys if k]
-    if not api_keys:
-        return " ".join(script_text.split()[:4])
-    api_key = api_keys[0]
-
-    system_prompt = (
-        "You generate search queries to find SHOCKING or STUNNING stock video footage.\n"
-        "Rules:\n"
-        "- Output ONLY the search query. No explanation, no quotes.\n"
-        "- 3 to 5 words maximum.\n"
-        "- The query must relate to the script topic.\n"
-        "- Target visually DRAMATIC real-world moments cameras can capture:\n"
-        "  wild animals attacking or hunting, extreme weather (tornado, lightning, tsunami),\n"
-        "  volcanic eruptions, space explosions, deep sea creatures, avalanche, wildfire,\n"
-        "  extreme sports crashes, natural disasters, microscopic discoveries.\n"
-        "- NEVER use abstract or invisible concepts.\n"
-        "BAD: 'space facts shocking'  → GOOD: 'asteroid explosion space bright'\n"
-        "BAD: 'ocean is deep'         → GOOD: 'great white shark attack water'\n"
-        "BAD: 'human brain powerful'  → GOOD: 'brain neuron firing closeup microscope'\n"
-        "BAD: 'history is surprising' → GOOD: 'ancient ruins crumbling collapse'\n"
-    )
-    user_message = (
-        f"Script opening (first scene): {script_text[:400]}\n\n"
-        "Generate a shocking/dramatic stock video search query for this topic."
-    )
-
-    for attempt in range(1, MAX_RETRIES + 1):
-        try:
-            r = quota_post(
-                GROQ_API_BASE,
-                headers={"Authorization": f"Bearer {api_key}",
-                         "Content-Type":  "application/json"},
-                json={
-                    "model":       GROQ_MODEL,
-                    "messages":    [{"role": "system", "content": system_prompt},
-                                    {"role": "user",   "content": user_message}],
-                    "max_tokens":  30,
-                    "temperature": 0.5,
-                },
-                timeout=15,
-            )
-            if r.ok:
-                q = r.json()["choices"][0]["message"]["content"].strip()
-                return " ".join(q.split()[:5])
-            if r.status_code == 429 and len(api_keys) > 1:
-                api_key = api_keys[1]
-            else:
-                break
-        except Exception as exc:
-            log.debug("shock query attempt %d: %s", attempt, exc)
-            if attempt < MAX_RETRIES:
-                time.sleep(RETRY_BASE_S)
-
-    return " ".join(script_text.split()[:4])
+def _groq_to_shock_video_query(script_text):
+    import re
+    stop = {
+        "what", "would", "happen", "could", "your",
+        "this", "that", "with", "from", "have",
+        "were", "will", "they", "their", "about",
+        "the", "and", "all", "if", "you", "our",
+        "imagine", "did", "know", "planet"
+    }
+    words = re.findall(r"[A-Za-z]+", script_text.lower())
+    words = list(dict.fromkeys(
+        w for w in words if len(w) > 2 and w not in stop
+    ))
+    return " ".join(words[:4])
 
 
 # ── Pexels: real video clip for scene 1 ──────────────────────────────────────
@@ -598,159 +552,13 @@ def _pexels_video_fetch(query: str, out_path: Path,
 
 # ── Groq: dedicated thumbnail background query ───────────────────────────────
 
-def _groq_thumbnail_bg_query(hook_keywords: list[str], intent: str) -> str:
-    """
-    Generate a search query specifically for a shocking thumbnail background.
-    Result is more dramatic than scene queries — optimised for CTR, not content accuracy.
-    """
-    api_keys = [
-        os.getenv("GROQ_API_KEY_1", "").strip(),
-        os.getenv("GROQ_API_KEY_2", "").strip(),
-    ]
-    api_keys = [k for k in api_keys if k]
-    if not api_keys:
-        return _INTENT_THUMB_FALLBACK.get(intent, "dramatic explosion dark fire")
-
-    system_prompt = (
-        "You generate stock-image search queries for YouTube thumbnail backgrounds.\n"
-        "The image must look SHOCKING, DRAMATIC, and CLICKABLE.\n"
-        "Rules:\n"
-        "- Output ONLY the search query. No explanation. No quotes.\n"
-        "- 4 to 6 words.\n"
-        "- Prefer: explosions, extreme weather, deep-sea creatures, cosmic phenomena,\n"
-        "  animals in dramatic moments, extreme close-ups, lightning, fire, lava,\n"
-        "  vivid bioluminescence, dramatic silhouettes, ruins, microscopy, neon glows.\n"
-        "- The image MUST have HIGH CONTRAST and VIVID COLOR — no flat or grey shots.\n"
-        "- Must be a real photographable subject. Never use abstract words.\n"
-        "EXAMPLES:\n"
-        "  ocean glow + OCEAN   → 'bioluminescent ocean wave night blue'\n"
-        "  volcano eruption + NATURE → 'lava explosion volcano dramatic dark'\n"
-        "  black hole + SPACE → 'nebula explosion galaxy dark cosmic'\n"
-        "  brain memory + PSYCHOLOGY → 'neuron glow brain neon dark closeup'\n"
-        "  Roman Empire + HISTORY → 'ancient ruins dramatic lightning storm'\n"
-    )
-    user_message = (
-        f"Keywords: {', '.join(hook_keywords[:5])}\n"
-        f"Category: {intent}\n"
-        "Generate a shocking/dramatic thumbnail background search query."
-    )
-
-    for attempt in range(2):
-        try:
-            r = quota_post(
-                GROQ_API_BASE,
-                headers={"Authorization": f"Bearer {api_keys[0]}",
-                         "Content-Type":  "application/json"},
-                json={
-                    "model":       GROQ_MODEL,
-                    "messages":    [{"role": "system", "content": system_prompt},
-                                    {"role": "user",   "content": user_message}],
-                    "max_tokens":  30,
-                    "temperature": 0.5,
-                },
-                timeout=15,
-            )
-            if r.ok:
-                q = r.json()["choices"][0]["message"]["content"].strip()
-                return " ".join(q.split()[:6])
-            if r.status_code == 429 and len(api_keys) > 1:
-                api_keys[0] = api_keys[1]
-        except Exception as exc:
-            log.debug("thumbnail bg query: %s", exc)
-            break
-
-    return _INTENT_THUMB_FALLBACK.get(intent, "dramatic storm explosion dark fire")
+def _groq_thumbnail_bg_query(hook_keywords, intent):
+    return _fallback_query(hook_keywords)
 
 
 # ── Groq: scene metadata → search query ──────────────────────────────────────
 
-def _groq_to_search_query(
-    keywords:  list[str],
-    emotion:   str,
-    shot_type: str,
-    intent:    str,
-) -> str:
-    api_keys = [
-        os.getenv("GROQ_API_KEY_1", "").strip(),
-        os.getenv("GROQ_API_KEY_2", "").strip(),
-    ]
-    api_keys = [k for k in api_keys if k]
-    if not api_keys:
-        return _fallback_query(keywords)
-    api_key = api_keys[0]
-
-    system_prompt = (
-        "You convert educational video scene metadata into stock-photo search queries.\n"
-        "Rules:\n"
-        "- Output ONLY the search query. No explanation, no preamble, no quotes.\n"
-        "- 4 to 7 words.\n"
-        "- Think: what would a PHOTOGRAPHER actually photograph for this scene?\n"
-        "  Translate abstract/scientific concepts into visible, physical subjects.\n"
-        "  BAD: 'neutron star explosion'  (no stock photos exist)\n"
-        "  GOOD: 'bright star night sky cosmic'\n"
-        "  BAD: 'DNA CRISPR editing'\n"
-        "  GOOD: 'scientist microscope laboratory closeup'\n"
-        "  BAD: 'Vikings discovering America'\n"
-        "  GOOD: 'ancient wooden ship ocean voyage'\n"
-        "- Match the emotion and shot type to the visual mood.\n"
-        "- Use concrete, searchable nouns and adjectives only.\n"
-        "- Never use abstract words: 'concept', 'idea', 'mystery', 'fact', 'truth'."
-    )
-
-    user_message = (
-        f"Keywords: {', '.join(keywords)}\n"
-        f"Emotion: {emotion}\n"
-        f"Shot type: {shot_type}\n"
-        f"Category: {intent}\n"
-        "Generate a stock-photo search query that will find a visually relevant image."
-    )
-
-    for attempt in range(1, MAX_RETRIES + 1):
-        try:
-            r = quota_post(
-                GROQ_API_BASE,
-                headers={
-                    "Authorization": f"Bearer {api_key}",
-                    "Content-Type":  "application/json",
-                },
-                json={
-                    "model":       GROQ_MODEL,
-                    "messages":    [
-                        {"role": "system", "content": system_prompt},
-                        {"role": "user",   "content": user_message},
-                    ],
-                    "max_tokens":  50,
-                    "temperature": 0.4,
-                },
-                timeout=15,
-            )
-            if r.ok:
-                query = r.json()["choices"][0]["message"]["content"].strip()
-                return " ".join(query.split()[:7])
-            elif r.status_code == 429:
-                # Rate limited — rotate to next key immediately
-                if len(api_keys) > 1:
-                    api_key = api_keys[1]
-                    log.info("Groq 429 — rotated to key 2")
-                else:
-                    wait = RETRY_BASE_S * attempt
-                    log.warning("Groq 429 rate limit — waiting %ds", wait)
-                    time.sleep(wait)
-            else:
-                log.warning("Groq query API %d: %s", r.status_code, r.text[:200])
-                break
-        except requests.exceptions.ConnectionError as exc:
-            wait = RETRY_BASE_S * attempt
-            log.warning("Groq connection error (attempt %d/%d) — waiting %ds: %s",
-                        attempt, MAX_RETRIES, wait, str(exc)[:120])
-            time.sleep(wait)
-        except requests.exceptions.InvalidHeader as exc:
-            log.error("GROQ_API_KEY contains illegal characters — fix the env var: %s", exc)
-            break
-        except Exception as exc:
-            log.warning("Groq query call failed: %s", exc)
-            break
-
+def _groq_to_search_query(keywords, emotion, shot_type, intent):
     return _fallback_query(keywords)
 
 

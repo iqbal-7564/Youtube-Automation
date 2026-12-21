@@ -67,6 +67,9 @@ def generate_voices(timeline: dict, voice_dir: Path) -> dict:
     voice_dir.mkdir(parents=True, exist_ok=True)
     scenes = timeline["scenes"]
 
+    for old_voice in voice_dir.glob("voice_*.mp3"):
+        old_voice.unlink()
+
     for i, sc in enumerate(scenes):
         path    = voice_dir / f"voice_{sc['scene_id']}.mp3"
         emotion = sc.get("emotion", "neutral")
@@ -96,7 +99,9 @@ def generate_voices(timeline: dict, voice_dir: Path) -> dict:
             sc["tts_engine"] = engine
             # Mark silence fallback scenes so Quality Gate can block upload
             if engine == "silence":
-                sc["audio_failure"] = True
+                raise RuntimeError(
+                    "Narration unavailable; silent video rejected"
+                )
             # Silence padding appended ONLY to freshly generated files.
             # Cached files already have silence from their original generation.
             _append_silence(path, pad_s)
@@ -104,9 +109,11 @@ def generate_voices(timeline: dict, voice_dir: Path) -> dict:
             sc.setdefault("tts_engine", "cached")
 
         actual_ms = _duration_ms(path)
+        if actual_ms <= 0:
+            raise RuntimeError("Invalid narration duration")
         if actual_ms > 0:
             drift = abs(actual_ms - sc["duration_ms"])
-            if drift > 500:
+            if drift > 0:
                 log.info("  Scene %d: drift %dms — adjusting scene to %dms",
                          sc["scene_id"], drift, actual_ms)
                 sc["duration_ms"] = actual_ms

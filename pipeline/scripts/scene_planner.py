@@ -515,13 +515,31 @@ def _groq_batch_keywords(scenes: list[dict], intent: str,
                         {"role": "user",   "content": user_msg},
                     ],
                     "temperature": 0.4,
-                    "max_tokens":  800,
+                    "max_tokens": 1400,
+                    **(
+                        {
+                            "reasoning_effort": "low",
+                            "response_format": {"type": "json_object"}
+                        }
+                        if os.getenv("GROQ_MODEL", "").startswith("openai/gpt-oss")
+                        else {}
+                    ),
                 },
                 timeout=30,
             )
             if not r.ok:
                 continue
-            raw = r.json()["choices"][0]["message"]["content"].strip()
+            choice = r.json()["choices"][0]
+            raw = (choice.get("message", {}).get("content") or "").strip()
+
+            log.info(
+                "SCENE RESPONSE: finish=%s content_chars=%d",
+                choice.get("finish_reason"), len(raw)
+            )
+
+            if choice.get("finish_reason") != "stop" or not raw:
+                log.warning("Incomplete scene planning response")
+                continue
             raw = re.sub(r"^```(?:json)?\s*", "", raw, flags=re.MULTILINE)
             raw = re.sub(r"\s*```\s*$",        "", raw, flags=re.MULTILINE)
             m = re.search(r'\{.*\}', raw, re.DOTALL)
@@ -540,7 +558,7 @@ def _groq_batch_keywords(scenes: list[dict], intent: str,
                 log.info("Groq batch keywords: %d scenes", len(result))
                 return result
         except Exception as exc:
-            log.debug("Groq batch keywords: %s", exc)
+            log.warning("Groq batch keywords: %s", type(exc).__name__)
 
     return {}
 
