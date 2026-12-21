@@ -465,7 +465,7 @@ def _score_keywords(candidates: list[str], emotion: str,
 # ── Groq: batch topic-specific visual keywords ───────────────────────────────
 
 _GROQ_URL   = "https://api.groq.com/openai/v1/chat/completions"
-_GROQ_MODEL = "llama-3.1-8b-instant"
+_GROQ_MODEL = os.getenv("GROQ_MODEL", "")
 
 def _groq_batch_keywords(scenes: list[dict], intent: str,
                          wiki_summary: str = "") -> dict[int, list[str]]:

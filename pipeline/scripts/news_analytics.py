@@ -657,7 +657,7 @@ def _build_topic_cluster(category: str, source_title: str, logs_dir: Path) -> No
                 headers={"Authorization": f"Bearer {key}",
                          "Content-Type": "application/json"},
                 json={
-                    "model": "llama-3.3-70b-versatile",
+                    "model": os.getenv("GROQ_MODEL", ""),
                     "messages": [{
                         "role": "system",
                         "content": (
@@ -716,7 +716,7 @@ def _generate_related_seeds(category: str, source_title: str) -> list[str]:
                 headers={"Authorization": f"Bearer {key}",
                          "Content-Type": "application/json"},
                 json={
-                    "model": "llama-3.3-70b-versatile",
+                    "model": os.getenv("GROQ_MODEL", ""),
                     "messages": [{
                         "role": "system",
                         "content": (
@@ -929,7 +929,7 @@ def _generate_improved_title(old_title: str, intent: str) -> str:
                 headers={"Authorization": f"Bearer {key}",
                          "Content-Type": "application/json"},
                 json={
-                    "model": "llama-3.3-70b-versatile",
+                    "model": os.getenv("GROQ_MODEL", ""),
                     "messages": [{
                         "role": "system",
                         "content": (

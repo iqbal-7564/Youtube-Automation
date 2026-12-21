@@ -32,7 +32,7 @@ log = logging.getLogger(__name__)
 
 # ── Constants ─────────────────────────────────────────────────────────────────
 
-GROQ_MODEL = "llama-3.1-8b-instant"
+GROQ_MODEL = os.getenv("GROQ_MODEL", "")
 GROQ_API_BASE = "https://api.groq.com/openai/v1/chat/completions"
 
 MAX_RETRIES   = 3

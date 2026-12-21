@@ -30,7 +30,7 @@ _LOGS_DIR    = Path(__file__).parent.parent / "logs"
 _TRIGGER_PATH = _LOGS_DIR / "news_trigger.json"
 
 _GROQ_URL   = "https://api.groq.com/openai/v1/chat/completions"
-_GROQ_MODEL = "llama-3.3-70b-versatile"
+_GROQ_MODEL = os.getenv("GROQ_MODEL", "")
 
 # Google News RSS feeds per category — free, no API key
 _NEWS_FEEDS: dict[str, str] = {

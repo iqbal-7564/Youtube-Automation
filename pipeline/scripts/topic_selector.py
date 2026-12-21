@@ -552,7 +552,7 @@ _SEEDS: dict[str, list[str]] = {
 }
 
 _GROQ_URL   = "https://api.groq.com/openai/v1/chat/completions"
-_GROQ_MODEL = "llama-3.3-70b-versatile"
+_GROQ_MODEL = os.getenv("GROQ_MODEL", "")
 
 
 # ── Public entry point ────────────────────────────────────────────────────────

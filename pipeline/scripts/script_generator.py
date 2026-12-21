@@ -36,8 +36,8 @@ _GROQ_KEYS = [
     os.getenv("GROQ_API_KEY_3", "").strip(),
     os.getenv("GROQ_API_KEY_4", "").strip(),
 ]
-_MODEL         = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")   # single-topic scripts
-_MODEL_CLUSTER = "llama-3.1-8b-instant"       # cluster: 30,000 TPM vs 6,000 TPM on free tier
+_MODEL         = os.getenv("GROQ_MODEL", "")   # single-topic scripts
+_MODEL_CLUSTER = os.getenv("GROQ_MODEL", "")       # cluster: 30,000 TPM vs 6,000 TPM on free tier
 
 # ── Narrative templates ───────────────────────────────────────────────────────
 

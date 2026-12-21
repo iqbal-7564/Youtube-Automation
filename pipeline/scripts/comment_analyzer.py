@@ -24,7 +24,7 @@ _LOGS_DIR        = Path(__file__).parent.parent / "logs"
 _AUTO_FIXES_PATH = _LOGS_DIR / "auto_fixes.json"
 
 _GROQ_URL   = "https://api.groq.com/openai/v1/chat/completions"
-_GROQ_MODEL = "llama-3.3-70b-versatile"
+_GROQ_MODEL = os.getenv("GROQ_MODEL", "")
 
 _FAULT_THRESHOLD = 3   # min complaints to trigger a fix
 _MAX_VIDEOS      = 30  # max videos to analyze per run
