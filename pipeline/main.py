@@ -400,6 +400,8 @@ def run_pipeline() -> bool:
         log.info("[2/14] Script Generation")
         script = generate_script(topic, LOGS_DIR)
         validate_script(script, topic, LOGS_DIR)
+        from seo_v31 import build_metadata
+        seo_preview = build_metadata(script, topic) if _vfmt == "shorts" else None
         log.info("  Segments: %d  Est. %ds",
                  len(script["segments"]), script["total_estimated_seconds"])
 
@@ -551,15 +553,15 @@ def run_pipeline() -> bool:
             (sc["script_text"] for sc in timeline["scenes"]
              if sc["segment_label"] == "HOOK"), ""
         )
-        ctr = optimize_ctr(
-            script.get("metadata", {}).get("title", topic["title"]),
-            hook_text,
-            topic["intent"],
-        )
-        log.info("  CTR score=%.2f synergy=%.2f  title='%s…'",
-                 ctr["ctr_score"], ctr["synergy"], ctr["title"][:50])
-        # Inject optimised title back into script metadata for uploader
-        # Preserve the original topic-specific script title.
+        if profile == "shorts":
+            from seo_v31 import build_metadata
+            final_meta = build_metadata(script, topic)
+            if final_meta != seo_preview:
+                raise RuntimeError("SEO metadata changed during rendering")
+            output_path.with_suffix(".seo.json").write_text(json.dumps(final_meta, indent=2, ensure_ascii=False), encoding="utf-8")
+            log.info("SEO validated: %s", final_meta["title"])
+        else:
+            ctr = optimize_ctr(script.get("metadata", {}).get("title", topic["title"]), hook_text, topic["intent"])
 
         if profile != "shorts":
             generate_thumbnail(timeline, script, TEMP_DIR / "visuals", thumb_path)

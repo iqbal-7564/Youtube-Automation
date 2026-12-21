@@ -116,8 +116,7 @@ def upload_video(
     metadata = _build_meta(script, topic, timeline, profile)
     is_short = profile == "shorts"
     title    = metadata["title"]
-    if is_short and "#Shorts" not in title:
-        title = (title[:88] + " #Shorts") if len(title) > 88 else title + " #Shorts"
+    # V3.1: preserve the verified natural title.
 
     # Always notify for standard/long videos — subscribers should know about
     # the main content of the day. For Shorts, only notify once per day to
@@ -256,6 +255,9 @@ def _build_meta(script: dict, topic: dict, timeline: dict, profile: str) -> dict
     Output:
         dict with keys: title (str), description (str), tags (list[str])
     """
+    if profile == "shorts":
+        from seo_v31 import build_metadata
+        return build_metadata(script, topic)
     meta  = script.get("metadata", {})
     title = (meta.get("title") or topic["title"])[:95]
     cat   = topic.get("intent", "SCIENCE")

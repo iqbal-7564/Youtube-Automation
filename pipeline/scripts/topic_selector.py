@@ -1134,7 +1134,7 @@ def select_topic(logs_dir: Path) -> dict | None:
 
         opportunity = (
             0.35 * demand
-            + 0.35 * curiosity
+            + 0.35 * (100 if source == "YouTubeSearch" else 75)
             + 0.15 * performance
             + 0.15 * competition
         )
@@ -1637,7 +1637,7 @@ def _check_saturation(title: str) -> str:
     """
     api_key = os.getenv("YOUTUBE_API_KEY", "").strip()
     if not api_key:
-        return "pass"
+        return "unknown"
     try:
         # Step 1: search top 10 results for this title
         r = requests.get(
@@ -1650,14 +1650,14 @@ def _check_saturation(title: str) -> str:
             timeout=10,
         )
         if not r.ok:
-            return "pass"
+            return "unknown"
         items = r.json().get("items", [])
         if not items:
-            return "pass"
+            return "unknown"
 
         video_ids = ",".join(i["id"]["videoId"] for i in items if "videoId" in i.get("id", {}))
         if not video_ids:
-            return "pass"
+            return "unknown"
 
         # Step 2: fetch view counts (videos.list = 1 unit — very cheap)
         s = requests.get(
@@ -1667,7 +1667,7 @@ def _check_saturation(title: str) -> str:
             timeout=10,
         )
         if not s.ok:
-            return "pass"
+            return "unknown"
 
         view_counts = []
         for item in s.json().get("items", []):
@@ -1676,7 +1676,7 @@ def _check_saturation(title: str) -> str:
                 view_counts.append(int(vc))
 
         if not view_counts:
-            return "pass"
+            return "unknown"
 
         view_counts.sort()
         median = view_counts[len(view_counts) // 2]
@@ -1692,7 +1692,7 @@ def _check_saturation(title: str) -> str:
 
     except Exception as exc:
         log.debug("Saturation check error: %s", exc)
-        return "pass"
+        return "unknown"
 
 
 def _count_youtube_results(query: str, api_key: str) -> int:
@@ -1757,28 +1757,11 @@ def _groq_title_from_search(phrase: str, category: str, wiki_summary: str = "") 
                         {
                             "role": "system",
                             "content": (
-                                "You are a YouTube SEO title specialist. A real person typed a search "
-                                "phrase into YouTube. Your job is to turn that exact phrase into a "
-                                "compelling video title that ranks for that search.\n\n"
-                                "STRICT RULES:\n"
-                                "1. KEEP the core keywords from the search phrase — do NOT swap them "
-                                "for synonyms or change the main subject. The keywords are what make "
-                                "the video appear in that person's search results.\n"
-                                "2. Reformat for click-through: rephrase the structure if needed, "
-                                "add a specific number or power word ONLY if it fits naturally.\n"
-                                "3. Under 70 characters total. End with exactly 1 relevant emoji.\n"
-                                "4. If phrase is a question (starts with why/how/what/where), keep it "
-                                "as a question — preserve the viewer's search intent.\n"
-                                "5. No ALL CAPS. No banned phrases: shocking/amazing/mind-blowing/"
-                                "unbelievable/nobody told you/they don't want you to know.\n"
-                                "6. The title must describe something the video can SPECIFICALLY answer.\n"
-                                "7. Front-load the topic keyword in the first 40 characters.\n"
-                                "8. The description must directly answer the search question. "
-                                "Do not answer ocean depth with surface coverage or another unrelated statistic. "
-                                "If evidence cannot answer the question, return empty title and description.\n\n"
-                                "Return ONLY valid JSON (no markdown): "
-                                "{\"title\": \"...\", \"description\": \"one sentence with the "
-                                "most surprising specific fact about this exact topic\"}"
+                                "Create a natural YouTube search title, 3-10 words, 15-60 characters. "
+                                "Preserve the subject and exact question intent. Prefer the original search phrase. "
+                                "No emojis, hashtags, numbers, sensational claims or extra angles. "
+                                "Use supplied evidence only. If it cannot answer the question, return empty fields. "
+                                "Return JSON with title and description (one supported answer sentence)."
                             ),
                         },
                         {
@@ -1786,13 +1769,13 @@ def _groq_title_from_search(phrase: str, category: str, wiki_summary: str = "") 
                             "content": (
                                 f"Search phrase (what a real viewer typed): \"{phrase}\"\n"
                                 f"Category: {category}\n"
-                                + (f"Verified facts to use: {wiki_summary[:1000]}\n" if wiki_summary else "")
+                                + (f"Verified facts to use: {wiki_summary[:1800]}\n" if wiki_summary else "")
                                 + "Generate a YouTube title. KEEP the core keywords. Make it specific "
                                 "and clickable. Use only facts supported by the supplied evidence."
                             ),
                         },
                     ],
-                    "temperature": 0.60,
+                    "temperature": 0.25,
                     "max_tokens":  1200,
                     "reasoning_effort": "low",
                     "response_format": {"type": "json_object"},
@@ -1910,10 +1893,9 @@ def _build_topic(category: str, seed: str, produced: list[dict],
         seed, category, wiki_summary
     )
 
+    from seo_v31 import clean_title
     if title:
-        title = _safe_numeric_title(
-            title, seed, wiki_summary
-        )
+        title = clean_title(title, seed)
 
     if not title:
         log.warning("TOPIC REJECT: Groq returned no title for %s", seed[:100])
@@ -1931,7 +1913,7 @@ def _build_topic(category: str, seed: str, produced: list[dict],
         )
 
     # SEO upgrade — find lowest competition title variant
-    title, competition_count = _find_best_seo_title(title, seed, category)
+    competition_count = -1  # approximate totalResults is not a ranking metric
 
     if _is_duplicate(title, produced):
         log.info("SEO title duplicate rejected: %s", title[:60])

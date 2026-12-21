@@ -64,6 +64,8 @@ def log_result(
         "video_id":               video_id,
         "intent":                 topic["intent"],
         "title":                  topic["title"][:100],
+        "seed":                   topic.get("seed", ""),
+        "search_query":           topic.get("search_query", ""),
         "hook_text":              hook_text[:140],
         "script_key_sents":       key_sents,
         "total_duration_seconds": timeline["total_duration_seconds"],

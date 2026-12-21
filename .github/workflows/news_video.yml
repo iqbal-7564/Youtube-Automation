@@ -49,6 +49,8 @@ jobs:
         if: always()
         with:
           name: rendered-short
-          path: pipeline/output/*.mp4
+          path: |
+            pipeline/output/*.mp4
+            pipeline/output/*.seo.json
           if-no-files-found: ignore
           retention-days: 1
