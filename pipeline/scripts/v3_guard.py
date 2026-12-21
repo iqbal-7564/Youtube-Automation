@@ -57,10 +57,17 @@ def validate_render(path):
 
 def publishing_enabled(): return os.getenv('VM_PUBLISH','0')=='1'
 
+from contextlib import contextmanager
+
+@contextmanager
 def db(logs):
-    c=sqlite3.connect(Path(logs)/'publication.sqlite3')
-    c.execute('CREATE TABLE IF NOT EXISTS uploads (fingerprint TEXT PRIMARY KEY, title TEXT, day TEXT, video_id TEXT)')
-    return c
+    c = sqlite3.connect(Path(logs) / 'publication.sqlite3')
+    try:
+        c.execute('CREATE TABLE IF NOT EXISTS uploads (fingerprint TEXT PRIMARY KEY, title TEXT, day TEXT, video_id TEXT)')
+        with c:
+            yield c
+    finally:
+        c.close()
 
 def reserve_upload(topic,script,logs):
     if not publishing_enabled(): raise RuntimeError('Publishing disabled')

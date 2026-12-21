@@ -1564,6 +1564,8 @@ def _groq_title_from_search(phrase: str, category: str, wiki_summary: str = "") 
                 },
                 timeout=20,
             )
+            if not r.ok:
+                log.warning("Groq topic request failed: HTTP %s", r.status_code)
             if r.ok:
                 raw = r.json()["choices"][0]["message"]["content"].strip()
                 m   = re.search(r'\{.*\}', raw, re.DOTALL)
@@ -1572,10 +1574,10 @@ def _groq_title_from_search(phrase: str, category: str, wiki_summary: str = "") 
                     title = data.get("title", "").strip()
                     desc  = data.get("description", "").strip()
                     if title and len(title) >= 10:
-                        log.debug("Search-matched title for '%s': %s", phrase[:40], title[:60])
+                        log.warning("Search-matched title for '%s': %s", phrase[:40], title[:60])
                         return title, desc
         except Exception as exc:
-            log.debug("_groq_title_from_search: %s", exc)
+            log.warning("_groq_title_from_search: %s", exc)
     return "", ""
 
 
@@ -1584,9 +1586,9 @@ def _build_topic(category: str, seed: str, produced: list[dict],
     # Wikipedia verification first — skip topic if no article found
     wiki_summary = _wikipedia_verify(seed)
     if not wiki_summary:
-        log.debug("Wikipedia: no article for '%s' — skipping", seed[:40])
+        log.info("Wikipedia: no article for '%s' — skipping", seed[:40])
         return None
-    log.debug("Wikipedia verified seed '%s'", seed[:40])
+    log.info("Wikipedia verified seed '%s'", seed[:40])
 
     # If seed IS a real human search phrase (≥4 words or explicitly flagged),
     # keep its keywords in the title so the video ranks for that exact search.
@@ -1600,15 +1602,16 @@ def _build_topic(category: str, seed: str, produced: list[dict],
         title, description = _groq_expand(category, seed, trend_hint)
 
     if not title:
+        log.warning("TOPIC REJECT: Groq returned no title for %s", seed[:100])
         return None
 
     if _is_duplicate(title, produced):
-        log.debug("Duplicate — skipping: %s", title[:60])
+        log.info("Duplicate — skipping: %s", title[:60])
         return None
 
     saturation = _check_saturation(title)
     if saturation == "reject":
-        log.debug("Saturation reject (high competition): %s", title[:60])
+        log.info("Saturation reject (high competition): %s", title[:60])
         return None
 
     # SEO upgrade — find lowest competition title variant
@@ -1617,13 +1620,13 @@ def _build_topic(category: str, seed: str, produced: list[dict],
     # Curiosity gap validation — reject generic titles
     curiosity = _curiosity_gap_score(title)
     if curiosity < 30:
-        log.debug("Curiosity gap reject (score=%d): %s", curiosity, title[:60])
+        log.info("Curiosity gap reject (score=%d): %s", curiosity, title[:60])
         return None
 
     # Wikipedia novelty score — warn if stale but don't hard-block
     novelty = _wikipedia_novelty_score(category + " " + seed)
     if novelty < 20:
-        log.debug("Low novelty score (%d) for: %s — proceeding with warning", novelty, title[:60])
+        log.info("Low novelty score (%d) for: %s — proceeding with warning", novelty, title[:60])
 
     # Sub-topic performance signal (from analytics history)
     performance_score = _subtopic_performance_score(seed, category)
@@ -1640,7 +1643,7 @@ def _build_topic(category: str, seed: str, produced: list[dict],
       + 0.10 * performance_score
       + 0.10 * saturation_bonus * 10
     )
-    log.debug("Viral score for '%s': %.1f (novelty=%d curiosity=%d perf=%.0f)",
+    log.info("Viral score for '%s': %.1f (novelty=%d curiosity=%d perf=%.0f)",
               title[:50], viral_score, novelty, curiosity, performance_score)
 
     return {
@@ -1776,6 +1779,8 @@ def _groq_expand(category: str, seed: str, trend_hint: str = "") -> tuple[str, s
                 },
                 timeout=20,
             )
+            if not r.ok:
+                log.warning("Groq topic request failed: HTTP %s", r.status_code)
             if r.ok:
                 raw = r.json()["choices"][0]["message"]["content"].strip()
                 m   = re.search(r'\{.*\}', raw, re.DOTALL)
@@ -1784,7 +1789,7 @@ def _groq_expand(category: str, seed: str, trend_hint: str = "") -> tuple[str, s
                     if data.get("title"):
                         return data["title"], data.get("description", "")
         except Exception as exc:
-            log.debug("Groq topic expand: %s", exc)
+            log.warning("Groq topic expand: %s", exc)
     return "", ""
 
 
