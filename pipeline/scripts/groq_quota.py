@@ -1,5 +1,5 @@
 
-"""Shared conservative Groq request budget."""
+"""Shared Groq free-tier request budget."""
 
 import os
 import json
@@ -12,12 +12,12 @@ import requests
 
 log = logging.getLogger(__name__)
 
-MAX_REQUESTS_MINUTE = 6
-MAX_REQUESTS_DAY = 60
-MAX_REQUESTS_RUN = 20
-MAX_TOKENS_MINUTE = 6000
-MAX_TOKENS_DAY = 150000
-MIN_INTERVAL = 11
+MAX_REQUESTS_MINUTE = 10
+MAX_REQUESTS_DAY = 100
+MAX_REQUESTS_RUN = MAX_REQUESTS_DAY
+MAX_TOKENS_MINUTE = 8000
+MAX_TOKENS_DAY = 200000
+MIN_INTERVAL = 6
 
 STATE = Path(__file__).resolve().parents[1] / "logs" / "groq_quota.json"
 
@@ -82,7 +82,7 @@ def _estimate(payload):
             )
         )
 
-        prompt_tokens = int(prompt_tokens * 1.25)
+        prompt_tokens = int(prompt_tokens)
 
     except Exception:
         # Retain conservative accounting if tokenizer unavailable.
@@ -123,10 +123,8 @@ def post(url, *args, **kwargs):
     )
 
     if estimate > MAX_TOKENS_MINUTE:
-        _stop("Single request exceeds conservative token budget")
+        _stop("Single request exceeds provider token budget")
 
-    if _run_requests >= MAX_REQUESTS_RUN:
-        _stop("Per-run request budget reached")
 
     while True:
         now = time.time()

@@ -167,12 +167,13 @@ def check_production_budget():
             event for event in state.get("events", [])
             if now - float(event["time"]) < 86400
         ]
-        remaining = 60 - len(events)
+        from groq_quota import MAX_REQUESTS_DAY, MAX_TOKENS_DAY
+        remaining = MAX_REQUESTS_DAY - len(events)
         tokens = sum(int(event["tokens"]) for event in events)
 
         if (
-            remaining < 10
-            or 150000 - tokens < 30000
+            remaining <= 0
+            or tokens >= MAX_TOKENS_DAY
             or float(state.get("blocked_until", 0)) > now
         ):
             log.warning(
