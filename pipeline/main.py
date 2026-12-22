@@ -434,7 +434,19 @@ def run_pipeline() -> bool:
 
         # ── 2: Script Generation ─────────────────────────────────────────────
         log.info("[2/14] Script Generation")
-        script = generate_script(topic, LOGS_DIR)
+        alternatives = topic.pop("research_alternatives", [])
+        for candidate in [topic] + alternatives[:2]:
+            try:
+                validate_topic(candidate, LOGS_DIR)
+                script = generate_script(candidate, LOGS_DIR)
+                topic = candidate
+                break
+            except RuntimeError as exc:
+                if _vfmt != "shorts" or str(exc) != "No valid AI script; publication cancelled":
+                    raise
+                log.warning("Script rejected for %s; trying next qualified topic", candidate["title"])
+        else:
+            raise RuntimeError("No qualified topic produced a valid script")
         validate_script(script, topic, LOGS_DIR)
         from seo_v31 import build_metadata
         seo_preview = build_metadata(script, topic) if _vfmt == "shorts" else None

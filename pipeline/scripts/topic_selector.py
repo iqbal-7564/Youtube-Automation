@@ -863,85 +863,8 @@ def select_bonus_topic(logs_dir: Path) -> dict | None:
 
 
 def _select_evidence(seed, extract):
-    """Select complete, relevant sentences within a bounded budget."""
-    import re
-
-    stop = set(
-        "what would happen if all the a an is are do does "
-        "how why really explained of in to and for".split()
-    )
-
-    terms = set(re.findall(r"[a-z]+", seed.lower())) - stop
-
-    if "tree" in seed.lower():
-        terms.update({
-            "trees", "forest", "carbon", "habitat",
-            "photosynthesis", "ecosystem", "oxygen"
-        })
-    elif "sun" in seed.lower():
-        terms.update({
-            "light", "gravity", "earth", "orbit",
-            "radiation", "energy"
-        })
-    elif "dream" in seed.lower():
-        terms.update({
-            "sleep", "brain", "memory", "theory",
-            "function", "rem"
-        })
-
-    def normalize_word(word):
-        if len(word) > 4 and word.endswith("ies"):
-            return word[:-3] + "y"
-        if len(word) > 3 and word.endswith("s") and not word.endswith(("ss", "us", "is")):
-            return word[:-1]
-        return word
-
-    terms = {normalize_word(word) for word in terms}
-
-    sentences = re.split(
-        r"(?<=[.!?])\s+",
-        " ".join(extract.split())
-    )
-
-    ranked = []
-    earth_volcano = bool(re.search(r"\bvolcan(?:o|oes|ic)\b", seed, re.I)) and not re.search(r"\b(mars|venus|io|jupiter|moon|solar system|planet)\b", seed, re.I)
-    if earth_volcano:
-        terms.update({"magma", "lava", "tectonic", "pressure", "eruption", "gas"})
-
-    for index, sentence in enumerate(sentences):
-        if earth_volcano and re.search(r"\b(io|jupiter|mars|venus|moon|planetary|extraterrestrial|solar system|sulfur dioxide)\b", sentence, re.I):
-            continue
-        if earth_volcano and re.match(r"^(it|they|these|those|its|their|this|such)\b", sentence, re.I):
-            continue
-        if not 45 <= len(sentence) <= 550:
-            continue
-
-        words = {
-            normalize_word(word)
-            for word in re.findall(r"[a-z]+", sentence.lower())
-        }
-        score = len(words & terms)
-
-        if score:
-            ranked.append((score, index, sentence))
-
-    ranked.sort(key=lambda x: (-x[0], x[1]))
-
-    selected = []
-    size = 0
-
-    for score, index, sentence in ranked:
-        if size + len(sentence) + 1 > 1800:
-            continue
-
-        selected.append((index, sentence))
-        size += len(sentence) + 1
-
-    if len(selected) < 3:
-        return ""
-
-    selected.sort()
-    return " ".join(text for _, text in selected)
+    from research_v34 import passages
+    return passages(seed, extract)
 
 
 def _recent_attempts(logs_dir):
@@ -1091,6 +1014,9 @@ def select_topic(logs_dir: Path) -> dict | None:
             break
 
         evidence = _wikipedia_verify(seed)
+        if not evidence:
+            from research_v34 import scientific_search
+            evidence = scientific_search(seed)
 
         if not evidence:
             continue
@@ -1175,6 +1101,7 @@ def select_topic(logs_dir: Path) -> dict | None:
         attempts
     )
 
+    best["research_alternatives"] = [item for item in sorted(qualified, key=lambda x: -x["opportunity_score"]) if item is not best]
     return best
 
 
@@ -1909,6 +1836,11 @@ def _build_topic(category: str, seed: str, produced: list[dict],
 
     if not title:
         log.warning("TOPIC REJECT: Groq returned no title for %s", seed[:100])
+        return None
+
+    from research_v34 import passages
+    if not passages(title, wiki_summary):
+        log.info("Question-specific evidence rejected for %s", title)
         return None
 
     if _is_duplicate(title, produced):

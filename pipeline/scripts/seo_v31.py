@@ -6,6 +6,7 @@ STOP=set("really actually explained a an the of to in on and or is are do does d
 BAD=re.compile(r"\b(shocking|unbelievable|mind[- ]blowing|nobody told you|secrets?|facts 2025|changes everything)\b",re.I)
 
 def words(text):
+    text = re.sub(r"\boctopuses\b", "octopus", text, flags=re.I)
     return {w[:-1] if len(w)>3 and w.endswith('s') and not w.endswith(('ss','us','is')) else w for w in re.findall(r'[a-z]+',text.lower()) if w not in STOP}
 
 def clean_title(title, seed):
@@ -68,4 +69,5 @@ def local_title(seed):
         text,
         flags=re.I
     )
+    text = re.sub(r"\b(do|are) octopus\b", r"\1 octopuses", text, flags=re.I)
     return clean_title(text, seed)
