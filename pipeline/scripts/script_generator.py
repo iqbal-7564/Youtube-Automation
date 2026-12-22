@@ -874,6 +874,9 @@ def generate_script(topic: dict, logs_dir: Path | None = None) -> dict:
     video_format = os.getenv("VIDEO_FORMAT", "shorts").lower()
     if video_format not in _FORMAT_PROFILES:
         video_format = "shorts"
+    if video_format == "shorts":
+        from script_v4 import generate
+        return generate(topic, logs_dir, _fact_check)
     # For standard (non-shorts) runs randomly alternate 4-5 min vs 6-8 min
     if video_format == "standard":
         video_format = random.choice(["standard", "long"])

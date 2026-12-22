@@ -421,9 +421,8 @@ def run_pipeline() -> bool:
         else:
             topic = select_topic(LOGS_DIR)
         if not topic:
-            log.warning("No suitable topic found — aborting.")
-            return False
-        validate_topic(topic, LOGS_DIR)
+            log.warning("No suitable topic found — deferring without publication.")
+            return True
         log.info("  [%s] %s", topic["intent"], topic["title"][:80])
         if topic.get("topics"):
             log.info("  Cluster: %d related topics — central angle: %s",
@@ -439,14 +438,19 @@ def run_pipeline() -> bool:
             try:
                 validate_topic(candidate, LOGS_DIR)
                 script = generate_script(candidate, LOGS_DIR)
+                from seo_v31 import build_metadata
+                validate_script(script, candidate, LOGS_DIR)
+                if _vfmt == "shorts":
+                    build_metadata(script, candidate)
                 topic = candidate
                 break
-            except RuntimeError as exc:
-                if _vfmt != "shorts" or str(exc) != "No valid AI script; publication cancelled":
+            except (RuntimeError, ValueError) as exc:
+                if _vfmt != "shorts" or (isinstance(exc, RuntimeError) and str(exc) != "No valid AI script; publication cancelled"):
                     raise
                 log.warning("Script rejected for %s; trying next qualified topic", candidate["title"])
         else:
-            raise RuntimeError("No qualified topic produced a valid script")
+            log.warning("No qualified topic produced a valid script; deferring")
+            return True
         validate_script(script, topic, LOGS_DIR)
         from seo_v31 import build_metadata
         seo_preview = build_metadata(script, topic) if _vfmt == "shorts" else None

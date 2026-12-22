@@ -56,7 +56,10 @@ def local_title(seed):
     text = re.sub(r'\b(?:really|actually|explained|science explained)\s*$', '', text, flags=re.I).strip()
     text = re.sub(r'\b(?:really|actually|explained)\s*$', '', text, flags=re.I).strip()
     if not re.match(r'^(why|how|what|where|when|can|could|do|does|is|are)\b', text, re.I):
-        return ''
+        if re.fullmatch(r"[a-zA-Z]+(?: [a-zA-Z]+){0,2}", text):
+            text = ("What are " if text.endswith("s") else "What is ") + text
+        else:
+            return ""
     text = re.sub(
         r"^how big is the universe(?:\s+really)?(?:\s+is)?$",
         "How big is the universe",

@@ -863,8 +863,9 @@ def select_bonus_topic(logs_dir: Path) -> dict | None:
 
 
 def _select_evidence(seed, extract):
-    from research_v34 import passages
-    return passages(seed, extract)
+    from research_v4 import evidence_for
+    from seo_v31 import local_title
+    return evidence_for(local_title(seed) or seed, extract)
 
 
 def _recent_attempts(logs_dir):
@@ -945,7 +946,7 @@ def select_topic(logs_dir: Path) -> dict | None:
         autocomplete = _fetch_autocomplete_seeds()
 
         for category, items in autocomplete.items():
-            for phrase, score in items[:3]:
+            for phrase, score in items[:6]:
                 add(
                     category,
                     phrase,
@@ -989,6 +990,7 @@ def select_topic(logs_dir: Path) -> dict | None:
     )
 
 
+    from seo_v31 import local_title as local_title_for_v4
     attempts = 0
     qualified = []
 
@@ -1008,15 +1010,17 @@ def select_topic(logs_dir: Path) -> dict | None:
 
     ranked = first_by_category + remaining
 
-    for score, category, seed, source in ranked[:30]:
+    for score, category, seed, source in ranked[:40]:
 
-        if attempts >= 3:
+        if len(qualified) >= 3:
             break
 
+        if not local_title_for_v4(seed):
+            continue
         evidence = _wikipedia_verify(seed)
         if not evidence:
             from research_v34 import scientific_search
-            evidence = scientific_search(seed)
+            evidence = scientific_search(local_title_for_v4(seed))
 
         if not evidence:
             continue
@@ -1025,7 +1029,7 @@ def select_topic(logs_dir: Path) -> dict | None:
         _remember_attempt(logs_dir, seed)
 
         log.info(
-            "TOPIC AI ATTEMPT %d/3: [%s] %s",
+            "RESEARCH CANDIDATE %d: [%s] %s",
             attempts, category, seed[:80]
         )
 
@@ -1083,7 +1087,7 @@ def select_topic(logs_dir: Path) -> dict | None:
 
     if not qualified:
         log.warning(
-            "No qualified topic within safe AI budget (%d/3)",
+            "No qualified topic after %d evidence candidates",
             attempts
         )
         return None
@@ -1094,7 +1098,7 @@ def select_topic(logs_dir: Path) -> dict | None:
     )
 
     log.info(
-        "TOPIC SELECTED: %s | score=%.1f | candidates=%d | AI attempts=%d",
+        "TOPIC SELECTED: %s | score=%.1f | candidates=%d | evidence candidates=%d",
         best["title"],
         best["opportunity_score"],
         len(qualified),
@@ -1831,15 +1835,15 @@ def _build_topic(category: str, seed: str, produced: list[dict],
         if not clean_title(title, seed):
             title = ''
     if not title:
-        title, description = _groq_title_from_search(seed, category, wiki_summary)
-        title = clean_title(title, seed) if title else ''
+        return None
 
     if not title:
         log.warning("TOPIC REJECT: Groq returned no title for %s", seed[:100])
         return None
 
-    from research_v34 import passages
-    if not passages(title, wiki_summary):
+    from research_v4 import evidence_for
+    wiki_summary = evidence_for(title, wiki_summary)
+    if not wiki_summary:
         log.info("Question-specific evidence rejected for %s", title)
         return None
 
