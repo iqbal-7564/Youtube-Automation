@@ -227,11 +227,11 @@
   {
     "video_id": "RpVfTD-f3dY",
     "intent": "CULTURE",
-    "title": "The Incredible Truth About Göbekli Tepe Is 6000 Years Older Than Stonehenge",
+    "title": "The Incredible Truth About G\u00f6bekli Tepe Is 6000 Years Older Than Stonehenge",
     "hook_text": "This fact will completely change how you see the world.",
     "script_key_sents": [
       "This fact will completely change how you see the world",
-      "The Incredible Truth About Göbekli Tepe Is 6000 Years Older",
+      "The Incredible Truth About G\u00f6bekli Tepe Is 6000 Years Older",
       "Now you understand the real truth behind one of the world's most overlooked facts"
     ],
     "total_duration_seconds": 31.01,
@@ -827,11 +827,11 @@
   {
     "video_id": "AsZLjjX3rzw",
     "intent": "CULTURE",
-    "title": "The Incredible Truth About Göbekli Tepe Is 6000 Years Older Than Stonehenge",
+    "title": "The Incredible Truth About G\u00f6bekli Tepe Is 6000 Years Older Than Stonehenge",
     "hook_text": "This fact will completely change how you see the world.",
     "script_key_sents": [
       "This fact will completely change how you see the world",
-      "The Incredible Truth About Göbekli Tepe Is 6000 Years Older",
+      "The Incredible Truth About G\u00f6bekli Tepe Is 6000 Years Older",
       "Now you understand the real truth behind one of the world's most overlooked facts"
     ],
     "total_duration_seconds": 31.01,
@@ -1877,11 +1877,11 @@
   {
     "video_id": "a-BdEG8oQ7k",
     "intent": "CULTURE",
-    "title": "The Incredible Truth About Göbekli Tepe Is 6000 Years Older Than Stonehenge",
+    "title": "The Incredible Truth About G\u00f6bekli Tepe Is 6000 Years Older Than Stonehenge",
     "hook_text": "This fact will completely change how you see the world.",
     "script_key_sents": [
       "This fact will completely change how you see the world",
-      "The Incredible Truth About Göbekli Tepe Is 6000 Years Older",
+      "The Incredible Truth About G\u00f6bekli Tepe Is 6000 Years Older",
       "Now you understand the real truth behind one of the world's most overlooked facts"
     ],
     "total_duration_seconds": 30.78,
@@ -2302,11 +2302,11 @@
   {
     "video_id": "dJBGkurHsF0",
     "intent": "CULTURE",
-    "title": "The Incredible Truth About Göbekli Tepe Is 6000 Years Older Than Stonehenge",
+    "title": "The Incredible Truth About G\u00f6bekli Tepe Is 6000 Years Older Than Stonehenge",
     "hook_text": "This fact will completely change how you see the world.",
     "script_key_sents": [
       "This fact will completely change how you see the world",
-      "The Incredible Truth About Göbekli Tepe Is 6000 Years Older",
+      "The Incredible Truth About G\u00f6bekli Tepe Is 6000 Years Older",
       "Now you understand the real truth behind one of the world's most overlooked facts"
     ],
     "total_duration_seconds": 30.78,
@@ -3227,11 +3227,11 @@
   {
     "video_id": "iu-mructjLI",
     "intent": "CULTURE",
-    "title": "The Incredible Truth About Göbekli Tepe Is 6000 Years Older Than Stonehenge",
+    "title": "The Incredible Truth About G\u00f6bekli Tepe Is 6000 Years Older Than Stonehenge",
     "hook_text": "This fact will completely change how you see the world.",
     "script_key_sents": [
       "This fact will completely change how you see the world",
-      "The Incredible Truth About Göbekli Tepe Is 6000 Years Older",
+      "The Incredible Truth About G\u00f6bekli Tepe Is 6000 Years Older",
       "Now you understand the real truth behind one of the world's most overlooked facts"
     ],
     "total_duration_seconds": 30.78,
@@ -4652,11 +4652,11 @@
   {
     "video_id": "KGXwUNLEtLE",
     "intent": "CULTURE",
-    "title": "The Incredible Truth About Göbekli Tepe Is 6000 Years Older Than Stonehenge",
+    "title": "The Incredible Truth About G\u00f6bekli Tepe Is 6000 Years Older Than Stonehenge",
     "hook_text": "This fact will completely change how you see the world.",
     "script_key_sents": [
       "This fact will completely change how you see the world",
-      "The Incredible Truth About Göbekli Tepe Is 6000 Years Older",
+      "The Incredible Truth About G\u00f6bekli Tepe Is 6000 Years Older",
       "Now you understand the real truth behind one of the world's most overlooked facts"
     ],
     "total_duration_seconds": 30.78,
@@ -5002,7 +5002,7 @@
   {
     "video_id": "DjiMIzpK7jI",
     "intent": "SCIENCE",
-    "title": "How Does Evolution Actually Work? The Science of Genetic Change 📊",
+    "title": "How Does Evolution Actually Work? The Science of Genetic Change \ud83d\udcca",
     "hook_text": "Evolution: How Genetic Change Happens",
     "script_key_sents": [
       "Evolution: How Genetic Change Happens",
@@ -5018,6 +5018,10 @@
     "profile": "shorts",
     "tts_engines": [
       "edge-tts"
-    ]
+    ],
+    "early_views": 6,
+    "early_likes": 0,
+    "early_comments": 0,
+    "early_fetched_at": "2026-12-22T05:08:37.288268"
   }
 ]
