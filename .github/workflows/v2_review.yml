@@ -1,0 +1,66 @@
+name: V2 cinematic quality review
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: Comparison topic
+        default: How photosynthesis moves carbon through Earth
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: cinematic-production
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VM_PUBLISH: '0'
+      VM_FREE_TIER_CONFIRMED: ${{ vars.VM_FREE_TIER_CONFIRMED }}
+      GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+      GROQ_API_KEY_1: ${{ secrets.GROQ_API_KEY_1 }}
+      PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      VM_TOPIC: ${{ inputs.topic }}
+      VM_JOB: review-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install local CPU voice and renderer
+        run: |
+          test "$VM_FREE_TIER_CONFIRMED" = 1
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng libespeak-ng1
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'kokoro==0.9.4' 'requests>=2.32,<3' 'python-dotenv>=1,<2' 'playwright>=1.50,<2'
+          ffmpeg -decoders > /tmp/vm-decoders.txt
+          if ! grep -q librsvg /tmp/vm-decoders.txt; then python -m playwright install --with-deps chromium; fi
+      - name: Offline tests
+        run: python -m unittest vm_v15.test_v15 vm_v2.test_quality -v
+      - uses: actions/cache/restore@v4
+        id: restore
+        with:
+          path: state
+          key: cinematic-state-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: cinematic-state-
+      - name: Natural voice preflight
+        run: python -c "from pathlib import Path; from vm_v2.quality import speech; speech('Plants use sunlight to make sugar.', Path('/tmp/voice.wav'))"
+      - name: Render comparison video without publishing
+        run: python -m vm_v2.run --job "$VM_JOB" --topic "$VM_TOPIC"
+      - name: Remove temporary render inputs before cache
+        if: always() && steps.restore.outcome == 'success'
+        run: rm -rf "state/v2/$VM_JOB" "state/v15-inputs/$VM_JOB"
+      - uses: actions/cache/save@v4
+        if: always() && steps.restore.outcome == 'success'
+        with:
+          path: state
+          key: cinematic-state-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-review
+          path: output/v2-review-*
+          if-no-files-found: warn
