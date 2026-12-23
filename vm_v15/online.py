@@ -99,7 +99,7 @@ def speech(text,path):
     finally: temp.unlink(missing_ok=True)
     return 'Flite local'
 
-def fetch_stock(s,folder,index,duration,used):
+def _fetch_stock_once(s,folder,index,duration,used):
     import requests
     candidates=[]
     if os.getenv('PIXABAY_API_KEY'):
@@ -108,16 +108,30 @@ def fetch_stock(s,folder,index,duration,used):
             for v in data.get('hits',[]):
                 f=v.get('videos',{}).get('medium',{})
                 if f.get('url') and v.get('duration',0)>=duration: candidates.append({'provider':'Pixabay','page':v['pageURL'],'tags':v.get('tags',''),'download':f['url']})
-        except requests.RequestException: pass
+        except requests.RequestException as exc:
+            print("Stock provider error:",
+                  type(exc).__name__,
+                  "HTTP", getattr(exc.response, "status_code", None),
+                  flush=True)
     if os.getenv('PEXELS_API_KEY'):
         try:
             r=requests.get('https://api.pexels.com/videos/search',headers={'Authorization':os.environ['PEXELS_API_KEY']},params={'query':s['query'],'per_page':12},timeout=25);r.raise_for_status()
             for v in r.json().get('videos',[]):
                 fs=[f for f in v.get('video_files',[]) if f.get('file_type')=='video/mp4' and 540<=int(f.get('height') or 0)<=2160]
                 if fs and v.get('duration',0)>=duration:candidates.append({'provider':'Pexels','page':v['url'],'tags':'','download':max(fs,key=lambda x:x.get('height',0))['link']})
-        except requests.RequestException: pass
+        except requests.RequestException as exc:
+            print("Stock provider error:",
+                  type(exc).__name__,
+                  "HTTP", getattr(exc.response, "status_code", None),
+                  flush=True)
+    print("Stock query:", s['query'],
+          "candidates:", len(candidates), flush=True)
     for c in sorted(candidates,key=lambda c:stock_score(s['query'],c),reverse=True):
-        if c['page'] in used or stock_score(s['query'],c)<.65:continue
+        score = stock_score(s.get('_original_query', s['query']), c)
+        print("Stock candidate:", c['provider'],
+              "score:", round(score, 3), flush=True)
+        if c['page'] in used or score < .65:
+            continue
         dest=folder/(hashlib.sha256(c['download'].encode()).hexdigest()[:20]+'.mp4'); pending=dest.with_suffix('.part')
         try:
             with requests.get(c['download'],stream=True,timeout=45) as r:
@@ -128,9 +142,42 @@ def fetch_stock(s,folder,index,duration,used):
                         if size>100*1048576:raise ValueError('Asset too large')
                         f.write(chunk)
             pending.replace(dest);used.add(c['page'])
-            c.pop('download');c['file']=dest.name;save(folder/f'asset{index}.json',c);return
+            c.pop('download');c['file']=dest.name;print('Stock downloaded:', c['provider'], flush=True);save(folder/f'asset{index}.json',c);return
         except (requests.RequestException,ValueError): pass
         finally:pending.unlink(missing_ok=True)
+
+
+def fetch_stock(s,folder,index,duration,used):
+    original = s['query']
+    words = original.split()
+    queries = [original]
+
+    if len(words) > 3:
+        queries.extend([
+            ' '.join(words[:3]),
+            ' '.join(words[-3:])
+        ])
+
+    if len(words) > 2:
+        queries.extend([
+            ' '.join(words[:2]),
+            ' '.join(words[-2:])
+        ])
+
+    asset = folder / f'asset{index}.json'
+
+    for query in dict.fromkeys(queries):
+        scene = dict(s)
+        scene['query'] = query
+        scene['_original_query'] = original
+        _fetch_stock_once(scene,folder,index,duration,used)
+
+        if asset.is_file():
+            return
+
+    print('No relevant stock accepted for scene', index+1,
+          flush=True)
+
 
 def prepare(root,job,topic,allow_stock):
     from dotenv import load_dotenv
