@@ -3,6 +3,10 @@ on:
   push:
     branches:
       - 'vm-v15-cloud-test-*'
+  schedule:
+    - cron: '0 18 * * *'
+    - cron: '0 1 * * *'
+
   workflow_dispatch:
     inputs:
       topic:
@@ -21,7 +25,7 @@ jobs:
     env:
       VM_PUBLISH: '0'
       VM_JOB: cloud-${{ github.run_id }}-${{ github.run_attempt }}
-      VM_MODE: ${{ github.event_name == 'workflow_dispatch' && 'online' || 'smoke' }}
+      VM_MODE: ${{ github.event_name == 'push' && 'smoke' || 'online' }}
       VM_TOPIC: ${{ inputs.topic || '' }}
     steps:
       - uses: actions/checkout@v4
