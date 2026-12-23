@@ -5,14 +5,6 @@ on:
       - 'vm-v15-cloud-test-*'
   workflow_dispatch:
     inputs:
-      mode:
-        description: 'smoke = no API; online = actual research + stock video'
-        required: true
-        default: smoke
-        type: choice
-        options:
-          - smoke
-          - online
       topic:
         description: 'Optional new topic for online mode'
         required: false
@@ -29,7 +21,7 @@ jobs:
     env:
       VM_PUBLISH: '0'
       VM_JOB: cloud-${{ github.run_id }}-${{ github.run_attempt }}
-      VM_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'smoke' }}
+      VM_MODE: ${{ github.event_name == 'workflow_dispatch' && 'online' || 'smoke' }}
       VM_TOPIC: ${{ inputs.topic || '' }}
     steps:
       - uses: actions/checkout@v4
