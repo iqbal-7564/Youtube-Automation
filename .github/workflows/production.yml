@@ -1,0 +1,115 @@
+name: Cinematic production
+on:
+  push:
+    branches:
+      - 'vm-v15-cloud-test-*'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'smoke = no API; online = actual research + stock video'
+        required: true
+        default: smoke
+        type: choice
+        options:
+          - smoke
+          - online
+      topic:
+        description: 'Optional new topic for online mode'
+        required: false
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: cinematic-production
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VM_PUBLISH: '0'
+      VM_JOB: cloud-${{ github.run_id }}-${{ github.run_attempt }}
+      VM_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'smoke' }}
+      VM_TOPIC: ${{ inputs.topic || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install local renderer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak
+          python -m pip install 'requests>=2.32,<3' 'python-dotenv>=1,<2' 'playwright>=1.50,<2'
+          ffmpeg -decoders > /tmp/vm-decoders.txt
+          if ! grep -q librsvg /tmp/vm-decoders.txt; then
+            python -m playwright install --with-deps chromium
+          fi
+      - name: Unit tests
+        run: python -m unittest vm_v15.test_v15 -v
+      - name: Hybrid smoke test (no API)
+        if: env.VM_MODE == 'smoke'
+        run: python -m vm_v15.cloud_smoke --job "$VM_JOB"
+      - name: Online preflight
+        if: env.VM_MODE == 'online'
+        env:
+          VM_FREE_TIER_CONFIRMED: ${{ vars.VM_FREE_TIER_CONFIRMED }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+          GROQ_API_KEY_1: ${{ secrets.GROQ_API_KEY_1 }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: |
+          test "$VM_FREE_TIER_CONFIRMED" = 1 || { echo 'Free-tier confirmation missing'; exit 1; }
+          test -n "$GROQ_MODEL" && test -n "$GROQ_API_KEY_1" || { echo 'Groq model or credential missing'; exit 1; }
+          test -n "$PIXABAY_API_KEY" || test -n "$PEXELS_API_KEY" || { echo 'Stock provider credential missing'; exit 1; }
+      - name: Restore existing quota and history
+        if: env.VM_MODE == 'online'
+        id: restore
+        uses: actions/cache/restore@v4
+        with:
+          path: state
+          key: cinematic-state-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: cinematic-state-
+      - name: Online hybrid production
+        if: env.VM_MODE == 'online'
+        env:
+          VM_FREE_TIER_CONFIRMED: ${{ vars.VM_FREE_TIER_CONFIRMED }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+          GROQ_API_KEY_1: ${{ secrets.GROQ_API_KEY_1 }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          VM_GROQ_KEY_SLOT: '1'
+        run: |
+          args=(--job "$VM_JOB" --online --allow-stock)
+          if [ -n "$VM_TOPIC" ]; then args+=(--topic "$VM_TOPIC"); fi
+          python -m vm_v15.engine "${args[@]}"
+      - name: Verify real stock footage was accepted
+        if: env.VM_MODE == 'online'
+        run: |
+          python - "output/v15-$VM_JOB.report.json" <<'PYTHON'
+          import json, sys
+          with open(sys.argv[1], encoding="utf-8") as f:
+              report = json.load(f)
+          n = sum(bool(s["used_stock"]) for s in report["visuals"])
+          print("Background stock used in", n, "of", len(report["visuals"]), "scenes")
+          sys.exit(0 if report["technical_pass"] and n else 1)
+          PYTHON
+      - name: Save quota and history (without new render media)
+        if: always() && env.VM_MODE == 'online' && steps.restore.outcome == 'success'
+        run: |
+          rm -rf "state/v15/$VM_JOB" "state/v15-inputs/$VM_JOB"
+          mkdir -p state
+      - uses: actions/cache/save@v4
+        if: always() && env.VM_MODE == 'online' && steps.restore.outcome == 'success'
+        with:
+          path: state
+          key: cinematic-state-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v15-${{ env.VM_MODE }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            output/v15-cloud-*.mp4
+            output/v15-cloud-*.report.json
+          if-no-files-found: warn
+          retention-days: 7
