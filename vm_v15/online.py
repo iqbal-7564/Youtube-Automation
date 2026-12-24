@@ -127,6 +127,29 @@ def resolve_evidence(plan, evidence):
     return plan
 
 
+def generate_valid_plan(groq, topic, evidence, attempts=3):
+    """Retry invalid model output without weakening evidence or narration checks."""
+    base = bounded_plan_prompt(groq, topic, evidence)
+    last_error = None
+    for attempt in range(attempts):
+        prompt = base
+        if attempt:
+            prompt += ("\nIMPORTANT CORRECTION: Previous attempt failed validation: "
+                       + str(last_error)[:160]
+                       + ". Return 3-6 scenes with a TOTAL of 40-65 spoken words "
+                       "across all scene lines (not per scene). Every scene must "
+                       "use an exact supplied evidence_ref. Output JSON only.")
+        try:
+            plan = ask(groq, prompt, 1800)
+            plan = resolve_evidence(plan, evidence)
+            validate(plan, evidence)
+            return plan
+        except (ValueError, KeyError, TypeError, RuntimeError) as exc:
+            last_error = exc
+            print(f'Plan validation attempt {attempt + 1}/{attempts} failed: {exc}', flush=True)
+    raise RuntimeError(f'Groq failed to generate a valid evidence-backed plan after {attempts} attempts: {last_error}')
+
+
 def duplicate(topic,history):
     a=tokens(topic)
     return any(topic.casefold()==x.casefold() or len(a&tokens(x))/max(1,len(a|tokens(x)))>=.8 for x in history)
@@ -245,7 +268,7 @@ def prepare(root,job,topic,allow_stock):
         if duplicate(topic,history):raise ValueError('Topic duplicates history')
         save(folder/'topic.json',topic)
         evidence,errors=research(topic);save(folder/'evidence.json',evidence);save(folder/'research-status.json',{'errors':errors,'domains':sorted({urlsplit(e['url']).netloc for e in evidence}),'verified':False})
-        plan=ask(groq,bounded_plan_prompt(groq,topic,evidence),1800);plan=resolve_evidence(plan,evidence);scenes=validate(plan,evidence);save(folder/'plan.json',plan)
+        plan=generate_valid_plan(groq,topic,evidence);scenes=validate(plan,evidence);save(folder/'plan.json',plan)
         save(history_path,history+[topic])
     voice=[];used=set()
     for i,s in enumerate(scenes):
