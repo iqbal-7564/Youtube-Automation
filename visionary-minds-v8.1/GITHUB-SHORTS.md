@@ -4,7 +4,7 @@ Create a 9:16, 1080×1920, 30 fps H.264/AAC MP4 with actual local Whisper transc
 
 ## 1. GitHub-hosted workflow (no generation API key)
 
-1. In this repository, V8.1 lives in `visionary-minds-v8.1/`. The root `.github/workflows/render-shorts*.yml` files are already configured for this location. Run local commands from `visionary-minds-v8.1/`. The older standalone workflow copies inside that folder are for standalone deployment only.
+1. In this repository, V8.1 lives in `visionary-minds-v8.1/`. The sole GitHub Actions workflow, `.github/workflows/render-shorts.yml`, is configured for this location. Run local commands from `visionary-minds-v8.1/`.
 2. Open GitHub repository → **Actions** → **Render YouTube Short (GitHub-hosted CPU)** → **Run workflow**.
 3. Leave **auto** selected (the default); leave topic/narration blank and click **Run workflow**. Each run selects one of 30 original education/science/technology/nature scripts in `projects/auto-topics.json`. Selection cycles by GitHub workflow run number, including manual/demo/custom runs; retries keep the same selection. This is a finite editorial library, not live trend discovery. Extend the JSON with reviewed entries for more topics.
 4. Select **demo** for the bundled camera Short (locally produced original visual assets and male Kokoro recording). It downloads only the public pinned Whisper weights and renders the vertical project with exact ASR timing.
@@ -32,19 +32,9 @@ Manual publishing-enabled runs pick the next noon/6 PM slot with at least 3 hour
 
 The refresh token must permit YouTube video uploads on the intended channel. The existing `VM_FREE_TIER_CONFIRMED` Actions variable must equal `1` (confirm your quota first). The optional `YOUTUBE_MADE_FOR_KIDS` Actions variable may be `true` or `false`; the existing project's general-audience default is `false`. Verify this designation with your channel's actual audience and update the variable if needed. Generated realistic imagery is disclosed in the metadata and description; no human editorial approval is claimed. Automated publishing uses the original editorial topic library and verified technical checks, but human review and responsibility for facts, visual quality and licenses remain important.
 
-The previous **Cinematic production** workflow is now manual-only for publishing; its smoke-test branch trigger stays intact. No new scheduled legacy uploads will be started by that workflow. Manual legacy uploads can still publish if explicitly run. To pause V8.1 automatic publishing, disable its workflow or remove the two schedule triggers. Existing scheduled YouTube videos must be managed in YouTube Studio.
+The previous production, recovery, review and private self-hosted workflow definitions have been removed. Their application code and prior definitions remain available in Git history, but only the V8.1 hosted workflow is deployed. To pause V8.1 automatic publishing, disable its workflow or remove the two schedule triggers. Existing scheduled YouTube videos must be managed in YouTube Studio.
 
-## 2. Private self-hosted workflow (recommended for repeated full generation)
-
-Use only a private, trusted repo. Configure an up-to-date dedicated Linux GitHub Actions runner with label `visionary-minds`; the machine needs FFmpeg, fonts, Python, local model setup and adequate storage/RAM. Install V6/V8 models once **outside the checkout** so Actions checkout cannot delete them. Set repository **Variables** (not credentials):
-- `VM_PYTHON`: absolute path to the installed local virtual environment Python executable.
-- `VM_CONFIG`: absolute path to the installed configuration JSON with verified local model paths, preferably actual absolute paths.
-
-In Actions, choose **Render YouTube Short (private self-hosted)**; provide the topic and script. The workflow runs only for a private repository on the specially labelled runner, and uploads the result as the same downloadable artifact.
-
-Follow GitHub's official instructions for registering the runner and keep untrusted repositories and code away from the machine. Do not commit API credentials or model weights; `.gitignore` covers model/output and generated config paths.
-
-## 3. Run the exact Shorts workflow locally
+## 2. Run the exact Shorts workflow locally
 
 After local model setup, from the project root:
 ```bash
@@ -75,7 +65,6 @@ Official docs:
 - https://support.google.com/youtube/answer/15424877
 - https://docs.github.com/en/actions/concepts/workflows-and-actions/workflow-artifacts
 - https://docs.github.com/en/actions/reference/runners/github-hosted-runners
-- https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners
 
 - https://developers.google.com/youtube/data/reference/rest/v3/videos
 - https://developers.google.com/youtube/data/guides/using_resumable_upload_protocol

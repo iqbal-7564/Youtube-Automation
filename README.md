@@ -4,7 +4,7 @@ The latest local, no-generation-API-key studio is in [`visionary-minds-v8.1/`](v
 
 **Automatic YouTube Shorts:** GitHub Actions selects a topic and original narration from the local 30-topic library, renders locally with neural imagery and voice, verifies the MP4, and uploads directly to the connected YouTube channel using its existing OAuth secrets. Daily jobs start at 07:45 and 13:45 Pakistan time for scheduled public releases at **12:00 PM and 6:00 PM Pakistan time**. No manual video download is required. For a manual run, choose **Actions → Render YouTube Short (GitHub-hosted CPU) → Run workflow**, leave `auto` and `publish_to_youtube` enabled, and leave topic/narration blank. The workflow selects the next eligible publication slot and prevents duplicate slot uploads. Demo/explicit publish-disabled runs are previews only. See the [GitHub Shorts guide](visionary-minds-v8.1/GITHUB-SHORTS.md) for credentials, audience setting, timing and verification requirements.
 
-The previous online automation is preserved below for manual use. Its old scheduled publishing triggers are removed to prevent overlapping automated uploads. Historical legacy schedules in the documentation below no longer run automatically.
+The repository now has exactly one active GitHub Actions workflow: V8.1 Shorts rendering and publishing. The old production, video recovery, review and self-hosted workflow files were removed; original application code and historical documentation below remain available in the repository and Git history. Historical legacy schedules and Actions menus described below are no longer available.
 
 ---
 
