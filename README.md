@@ -2,7 +2,7 @@
 
 The latest local, no-generation-API-key studio is in [`visionary-minds-v8.1/`](visionary-minds-v8.1/). See the [V8.1 setup and usage guide](visionary-minds-v8.1/README.md) and [GitHub Shorts guide](visionary-minds-v8.1/GITHUB-SHORTS.md).
 
-To render a Short, open **Actions → Render YouTube Short (GitHub-hosted CPU) → Run workflow**. Choose `demo` or provide your topic and narration in `custom` mode. Download the resulting MP4, SRT and QA artifact. These new workflows do not publish to YouTube. The private self-hosted workflow requires a private repository and dedicated runner. Model weights are provisioned separately.
+To render a Short, open **Actions → Render YouTube Short (GitHub-hosted CPU) → Run workflow**. Leave the default `auto` mode selected and click Run workflow without entering a topic or script. It chooses from 30 original editorial topics and narrations, creates a portrait video with local neural imagery and voice, and saves the MP4, captions, narration, topic metadata and QA report as an artifact. The workflow also runs automatically every day at 04:30 UTC (09:30 Pakistan time). Optional `demo` and `custom` remain available. No hosted generation API keys are needed and V8.1 does not publish to YouTube. The private self-hosted workflow requires a private repository and dedicated runner. Model weights are provisioned separately and cached when possible.
 
 The previous online automation remains below; its existing scheduled publishing workflow is independent of V8.1.
 

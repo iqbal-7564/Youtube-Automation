@@ -1,25 +1,28 @@
 name: Render YouTube Short (GitHub-hosted CPU)
 on:
+  schedule:
+    # Daily 09:30 Pakistan time (04:30 UTC). Renders an artifact, never publishes.
+    - cron: '30 4 * * *'
   workflow_dispatch:
     inputs:
       mode:
-        description: "Render bundled demo or generate from your own script"
+        description: "Auto-select a topic and script, use demo, or supply your own"
         type: choice
         required: true
-        default: demo
-        options: [demo, custom]
+        default: auto
+        options: [auto, demo, custom]
       topic:
-        description: "Your topic (custom only)"
+        description: "Your topic (custom only; leave blank for Auto)"
         type: string
         required: false
-        default: "How a camera captures light"
+        default: ""
       script:
-        description: "Your narration (custom only; <=300 words, short sentences)"
+        description: "Your narration (custom only; leave blank for Auto)"
         type: string
         required: false
         default: ""
       generated_backgrounds:
-        description: "Generate missing graphic backgrounds (slower, custom only)"
+        description: "Generate relevant graphic backgrounds locally (slower)"
         type: boolean
         required: false
         default: true
@@ -35,6 +38,8 @@ jobs:
     defaults:
       run:
         working-directory: visionary-minds-v8.1
+    env:
+      MODE: ${{ inputs.mode || 'auto' }}
     steps:
       - name: Checkout project
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -44,20 +49,42 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.12'
+      - name: Automatically choose topic and original narration
+        if: env.MODE == 'auto'
+        run: |
+          set -euo pipefail
+          python scripts/select_short.py --run-number "$GITHUB_RUN_NUMBER" --output-dir "$RUNNER_TEMP/vm-selection"
+          mkdir -p output
+          cp "$RUNNER_TEMP/vm-selection/selection.json" output/selection.json
+          cp "$RUNNER_TEMP/vm-selection/narration.txt" output/narration.txt
+          {
+            echo '### Automatic video selection'
+            echo
+            cat "$RUNNER_TEMP/vm-selection/topic.txt"
+            echo
+            echo 'Original narration prepared from the local editorial library.'
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Check custom narration before provisioning models
-        if: inputs.mode == 'custom'
+        if: env.MODE == 'custom'
         env:
           VM_TOPIC: ${{ inputs.topic }}
           VM_SCRIPT: ${{ inputs.script }}
         run: |
           python - <<'PY'
-          import os,re
+          import os, re
           topic=os.environ["VM_TOPIC"].strip()
           script=os.environ["VM_SCRIPT"].strip()
           if not topic or not script:
-              raise SystemExit("Custom mode requires your topic and narration.")
+              raise SystemExit("Custom mode requires your topic and narration; choose Auto for no inputs.")
+          if len(topic)>150 or "\n" in topic or "\r" in topic:
+              raise SystemExit("Topic must be one line, up to 150 characters.")
           if len(re.findall(r"\w+",script))>300:
-              raise SystemExit("Keep the supplied narration within 300 words.")
+              raise SystemExit("Keep the narration within 300 words.")
+          lines=[line.strip() for line in script.splitlines() if line.strip()]
+          if len(lines)==1:
+              lines=re.split(r"(?<=[.!?])\s+",lines[0])
+          if any(len(re.findall(r"\w+",line))>26 for line in lines):
+              raise SystemExit("Use short sentences or one scene per line; at most 26 words per shot.")
           PY
       - name: System dependencies
         run: |
@@ -66,42 +93,67 @@ jobs:
           df -h .
           free -h
       - name: Install demo dependencies
-        if: inputs.mode == 'demo'
+        if: env.MODE == 'demo'
         run: python -m pip install --no-cache-dir -r requirements.txt faster-whisper==1.1.1
       - name: Install CPU visual dependencies
-        if: inputs.mode == 'custom'
+        if: env.MODE != 'demo'
         run: |
           python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.5.1
           python -m pip install --no-cache-dir -r requirements-v6-cpu.txt
+      - name: Verify automatic topic library and director routes
+        if: env.MODE != 'demo'
+        run: python -m unittest discover -s tests -p test_auto_shorts.py -v
+      - name: Restore optional public model cache
+        id: model_cache
+        continue-on-error: true
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ runner.temp }}/vm-weights
+          key: vm-public-models-${{ runner.os }}-${{ env.MODE == 'demo' && 'asr' || 'cpu-visual' }}-${{ hashFiles('visionary-minds-v8.1/models-cpu-manifest.json') }}
       - name: Download and verify pinned public local model weights
-        env:
-          MODE: ${{ inputs.mode }}
         run: |
+          set -euo pipefail
           if [ "$MODE" = demo ]; then profile=asr; else profile=cpu-visual; fi
           python scripts/prepare_runner_models.py --profile "$profile" --weights-root "$RUNNER_TEMP/vm-weights" --config "$RUNNER_TEMP/vm-config.json"
+      - name: Cache verified public models for later runs
+        if: steps.model_cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ runner.temp }}/vm-weights
+          key: vm-public-models-${{ runner.os }}-${{ env.MODE == 'demo' && 'asr' || 'cpu-visual' }}-${{ hashFiles('visionary-minds-v8.1/models-cpu-manifest.json') }}
       - name: Render offline-mode 9:16 Short
         env:
-          MODE: ${{ inputs.mode }}
           VM_TOPIC: ${{ inputs.topic }}
           VM_SCRIPT: ${{ inputs.script }}
-          GENERATED_BACKGROUNDS: ${{ inputs.generated_backgrounds }}
+          GENERATED_BACKGROUNDS: ${{ github.event_name == 'schedule' || inputs.generated_backgrounds }}
           HF_HUB_OFFLINE: "1"
           TRANSFORMERS_OFFLINE: "1"
           HF_DATASETS_OFFLINE: "1"
           HF_HUB_DISABLE_IMPLICIT_TOKEN: "1"
         run: |
+          set -euo pipefail
           mkdir -p output
           if [ "$MODE" = demo ]; then
             python scripts/render_short.py --plan examples/cinematic-camera/shorts-plan.json --audio examples/cinematic-camera/neural-narration.wav --config "$RUNNER_TEMP/vm-config.json" --output output/youtube-short.mp4
           else
-            printf '%s\n' "$VM_SCRIPT" > "$RUNNER_TEMP/script.txt"
+            if [ "$MODE" = auto ]; then
+              selected_topic="$(cat "$RUNNER_TEMP/vm-selection/topic.txt")"
+              narration="$RUNNER_TEMP/vm-selection/narration.txt"
+            elif [ "$MODE" = custom ]; then
+              selected_topic="$VM_TOPIC"
+              narration="$RUNNER_TEMP/script.txt"
+              printf '%s\n' "$VM_SCRIPT" > "$narration"
+            else
+              echo "Invalid render mode: $MODE"; exit 1
+            fi
             policy=catalog
             if [ "$GENERATED_BACKGROUNDS" = true ]; then policy=local_neural; fi
             catalog_args=()
             if [ -f projects/shorts-catalog.json ]; then catalog_args=(--catalog projects/shorts-catalog.json); fi
-            python scripts/render_short.py --topic "$VM_TOPIC" --script "$RUNNER_TEMP/script.txt" --config "$RUNNER_TEMP/vm-config.json" --background-policy "$policy" "${catalog_args[@]}" --output output/youtube-short.mp4
+            python scripts/render_short.py --topic "$selected_topic" --script "$narration" --config "$RUNNER_TEMP/vm-config.json" --background-policy "$policy" "${catalog_args[@]}" --output output/youtube-short.mp4
           fi
-      - name: Save rendered Short, captions and QA
+      - name: Save rendered Short, captions, narration and QA
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: visionary-minds-youtube-short
@@ -109,5 +161,7 @@ jobs:
             visionary-minds-v8.1/output/youtube-short.mp4
             visionary-minds-v8.1/output/youtube-short.srt
             visionary-minds-v8.1/output/youtube-short.report.json
+            visionary-minds-v8.1/output/selection.json
+            visionary-minds-v8.1/output/narration.txt
           if-no-files-found: error
           retention-days: 7
