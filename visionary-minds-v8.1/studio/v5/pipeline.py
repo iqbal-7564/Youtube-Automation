@@ -63,7 +63,7 @@ def encode_video(source,dest,w,h,frames,start=0):
 def shot_prompt(s,image_backend=None):
     if image_backend=="sd15":return f"{s['prompt']}. {s['camera']}."
     return f"{s['prompt']}. Camera direction: {s['camera']}. Real-world photographic realism, natural physics and material texture, coherent lighting, no artificial plastic appearance, no captions, no watermark."
-def render(plan,root,output,cfg,provided_audio=None,estimated_timing=False,preview=False,keep_assets=True,progress=print,engines=None):
+def render(plan,root,output,cfg,provided_audio=None,estimated_timing=False,preview=False,keep_assets=True,progress=print,engines=None,edition=8,footage_audit=None,remotion_brand=False):
     plan=validate(plan);root=Path(root).resolve();output=Path(output).resolve();output.parent.mkdir(parents=True,exist_ok=True)
     if output.suffix.lower()!=".mp4":raise ValueError("Output must end with .mp4")
     paths=[output,output.with_suffix(".report.json"),output.with_suffix(".srt"),output.with_suffix(".words.json"),output.with_suffix(".assets"),output.with_suffix(".plan.json")]
@@ -166,7 +166,7 @@ def render(plan,root,output,cfg,provided_audio=None,estimated_timing=False,previ
             pp=probe(clip);encoded=float(pp["format"]["duration"])
             if abs(encoded-secs)>1/FPS+.015:raise RuntimeError(f"{s['id']} encoded length mismatch; no silent extension")
             segments.append(clip)
-            rows.append({"id":s["id"],"route":route,"visual_intent":s["visual_intent"],"rationale":s["rationale"],"start":t["start"],"end":t["end"],"duration":secs,"source":origin,"background_sha256":sha(bg) if bg else None,"background_rights":bg_provenance if bg else None,"motion_style":motion_used,"source_metrics":metrics,"attempts":retries,"identity_sha256":presenter_info["identity_sha256"] if route=="presenter" else None})
+            rows.append({"id":s["id"],"route":route,"visual_intent":s["visual_intent"],"rationale":s["rationale"],"start":t["start"],"end":t["end"],"duration":secs,"source":origin,"rights":s["rights"],"background_sha256":sha(bg) if bg else None,"background_rights":bg_provenance if bg else None,"motion_style":motion_used,"source_metrics":metrics,"attempts":retries,"identity_sha256":presenter_info["identity_sha256"] if route=="presenter" else None})
         model.release_image()
         manifest=d/"clips.txt";manifest.write_text("".join(f"file '{p.name}'\n" for p in segments),encoding="utf-8")
         picture=d/"picture.mp4";media(["-y","-f","concat","-safe","1","-i",manifest,"-c","copy",picture],cwd=d)
@@ -175,11 +175,24 @@ def render(plan,root,output,cfg,provided_audio=None,estimated_timing=False,previ
             # Limit caption line width using exact output font metrics.
             lines=wrap(text,font(round(min(w,h)*.047)),round(w*.80));captions.append((a,b,"\n".join(lines)))
         subtitle_files(captions,d/"captions.srt",d/"captions.ass",w,h)
+        if edition==9:
+            from studio.v9.brand import branded_ass
+            branded_ass(d/"captions.ass",captions,rows,w,h,include_brand=not remotion_brand)
+        brand_inputs=[];video_filter=["-map","0:v","-map","1:a","-vf","ass=captions.ass"]
+        if remotion_brand:
+            if edition!=9 or (w,h)!=(1080,1920):raise ValueError("Remotion brand needs full V9 Shorts format")
+            from studio.v9.remotion_bridge import render_overlay
+            overlay=render_overlay(Path(__file__).resolve().parents[1]/"v9/remotion",alignment["total_frames"],d/"brand.mov")
+            brand_inputs=["-i",overlay]
+            video_filter=["-filter_complex","[0:v][2:v]overlay=shortest=1,ass=captions.ass[v]","-map","[v]","-map","1:a"]
         progress("Muxing one continuous narration and actual-timed subtitles")
-        final=d/"final.mp4";media(["-y","-i",picture,"-i",audio,"-map","0:v","-map","1:a","-vf","ass=captions.ass","-af","loudnorm=I=-16:LRA=11:TP=-1.5,apad","-t",f"{total:.9f}","-c:v","libx264","-preset","veryfast","-crf","19","-threads","3","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",final],cwd=d)
+        final=d/"final.mp4";media(["-y","-i",picture,"-i",audio,*brand_inputs,*video_filter,"-af","loudnorm=I=-16:LRA=11:TP=-1.5,apad","-t",f"{total:.9f}","-c:v","libx264","-preset","veryfast","-crf","19","-threads","3","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",final],cwd=d)
         q=check(final,w,h,total,True)
         if not q["passed"]:raise RuntimeError(f"Final technical QA failed: {q}")
         report={"studio":"V8.0","title":plan["title"],"format":plan["format"],"visual_profile":plan["visual_profile"],"background_policy":plan["background_policy"],"preview":preview,"resolution":[w,h],"fps":FPS,"voice":voice_provenance,"audio_sha256":sha(source),"alignment":alignment,"timeline":rows,"presenter":presenter_info,"presenter_master_metrics":master_metrics,"qa":q,"sha256":sha(final),"review_status":"PENDING_HUMAN_REVIEW","review_checklist":review_checklist(),"network":"Local file paths and offline mode; third-party executables require independently verified OS network isolation","photorealism":"A visual objective, not certified by technical metrics","model_inference":needs(plan,cfg,provided_audio is not None,estimated_timing),"injected_test_backend":engines is not None,"published":False,"music":"none"}
+        if edition==9:
+            from studio.v9.editorial import analyze
+            report.update(studio="V9.0",v9={"footage":footage_audit or [],"final_pixel_metrics":analyze(final),"branding":"Remotion alpha + ASS / FFmpeg" if remotion_brand else "native ASS / FFmpeg","semantic_model":"local CLIP if configured; otherwise tag relevance"})
         shutil.copyfile(final,output);shutil.copyfile(d/"captions.srt",output.with_suffix(".srt"))
         write_json(output.with_suffix(".report.json"),report);write_json(output.with_suffix(".words.json"),tokens);write_json(output.with_suffix(".plan.json"),plan)
         if keep_assets:shutil.copytree(assets,output.with_suffix(".assets"))

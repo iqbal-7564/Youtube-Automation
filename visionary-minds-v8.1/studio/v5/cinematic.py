@@ -84,7 +84,7 @@ def paste_photo(img,photo,box,centering=(.5,.5)):
 def type_heading(d,t,w,h,color="#fff8e7"):
     u=min(w,h);m=int(u*.06)
     # Restrained documentary annotation instead of a recurring slide header.
-    label(d,t,(m,int(h*.025),w-m,int(h*.132)),u*.054,color)
+    label(d,t,(m,int(h*.082),w-m,int(h*.165)),u*.054,color)
 
 def circle_iris(d,cx,cy,r,opening,active):
     d.ellipse((cx-r-4,cy-r-4,cx+r+4,cy+r+4),fill="#191817",outline="#a39683",width=max(2,int(r*.056)))
@@ -167,7 +167,7 @@ class Cinematic:
             a=w*.265;b=w*.735
             label(d,"Wide",(int(a-r),int(y-r-u*.11),int(a+r),int(y-r-u*.018)),u*.05,cream,align="center")
             label(d,"Narrow",(int(b-r),int(y-r-u*.11),int(b+r),int(y-r-u*.018)),u*.05,cream,align="center")
-            circle_iris(d,a,y,r,.24+.50*t,True);circle_iris(d,b,y,r,.55-.32*t,True)
+            circle_iris(d,a,y,r,.66+.12*t,True);circle_iris(d,b,y,r,.32-.10*t,True)
             label(d,"More light",(m,int(y+r+u*.035),int(w*.48),int(y+r+u*.145)),u*.044,cream,align="center")
             label(d,"Less light",(int(w*.52),int(y+r+u*.035),w-m,int(y+r+u*.145)),u*.044,cream,align="center")
         elif k=="sensor":

@@ -168,3 +168,8 @@ studio/v5/
 Generation calls use local paths and Hugging Face/Transformers offline settings. FFmpeg local protocol restrictions are preserved. Third-party repositories are trusted operator-installed code; this application cannot guarantee that every dependency is network-isolated. Enforce outbound network blocking at the OS level for strict no-network operation. Dependency/model setup, electricity, disk, and hardware have costs; there are no per-video hosted inference API charges in the intended local workflow.
 
 The new logic measures source resolution, rough detail, motion/freeze behavior and decode/compliance; it cannot guarantee a face looks like a person photographed by a camera, verify true phoneme lip-sync, or detect all bad hands/eyes/flicker. Do not use it to misrepresent an actual person. Use synthetic adults or consented people and clear disclosures as applicable. Generated documentary imagery is illustrative, not evidence of real events. No music is added.
+
+
+## Visionary Minds V9
+
+The Shorts workflow defaults to V9 editorial selection, source provenance and branded editing. See [the V9 architecture and operating guide](VISIONARY-MINDS-V9.md).

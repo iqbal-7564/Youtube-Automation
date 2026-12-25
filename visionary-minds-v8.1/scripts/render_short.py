@@ -35,7 +35,7 @@ def main():
     p=argparse.ArgumentParser();src=p.add_mutually_exclusive_group(required=True);src.add_argument("--plan");src.add_argument("--script")
     p.add_argument("--topic");p.add_argument("--audio");p.add_argument("--config",required=True);p.add_argument("--catalog")
     p.add_argument("--background-policy",choices=("catalog","local_neural"),default="local_neural")
-    p.add_argument("--output",required=True);a=p.parse_args()
+    p.add_argument("--output",required=True);p.add_argument("--edition",type=int,choices=(8,9),default=9);p.add_argument("--footage-catalog");p.add_argument("--clip-model");p.add_argument("--remotion-brand",action="store_true");a=p.parse_args()
     if a.plan:
         file=Path(a.plan).resolve();raw=read_json(file);raw["format"]="shorts";plan=validate(raw);root=file.parent
     else:
@@ -48,7 +48,13 @@ def main():
     if a.plan and a.catalog:raise ValueError("Use an authored plan or a script and catalog, not both.")
     output=Path(a.output).resolve()
     if len(words(" ".join(s["narration"] for s in plan["shots"])))>300:raise ValueError("Plan exceeds 300 narrated words.")
-    r=render(plan,root,output,load(a.config),provided_audio=a.audio,preview=False)
+    audit=[]
+    if a.edition==9:
+        from studio.v9.editorial import select,LocalCLIP
+        from studio.v9.camera import direct_camera
+        plan,audit=select(plan,a.footage_catalog,LocalCLIP(a.clip_model) if a.clip_model else None)
+        plan=direct_camera(plan,ROOT)
+    r=render(plan,root,output,load(a.config),provided_audio=a.audio,preview=False,edition=a.edition,footage_audit=audit,remotion_brand=a.remotion_brand)
     result=check_short_result(r,output)
     r["shorts_validation"]=result;write_json(output.with_suffix(".report.json"),r)
     print("Shorts-format MP4 verified:",output)

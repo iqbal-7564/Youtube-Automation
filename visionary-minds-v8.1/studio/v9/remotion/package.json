@@ -1,0 +1,8 @@
+{
+  "name": "visionary-minds-v9-brand",
+  "private": true,
+  "type": "module",
+  "scripts": {"typecheck": "tsc --noEmit", "render": "remotion render src/index.tsx BrandOverlay --codec=prores --prores-profile=4444 --pixel-format=yuva444p10le"},
+  "dependencies": {"remotion": "4.0.551", "@remotion/cli": "4.0.551", "react": "19.0.0", "react-dom": "19.0.0"},
+  "devDependencies": {"typescript": "5.8.3", "@types/react": "19.0.10", "@types/react-dom": "19.0.4"}
+}

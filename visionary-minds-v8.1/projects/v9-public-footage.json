@@ -1,0 +1,19 @@
+[
+  {
+    "path": "kilauea.webm",
+    "tags": [
+      "glowing lava leaving a volcano",
+      "molten rock at the surface",
+      "Kilauea lava fountains"
+    ],
+    "license": "Public-Domain",
+    "creator": "USGS video by H. Winslow and M. Patrick",
+    "source_url": "https://www.usgs.gov/media/videos/april-22-2025-kilauea-episode-18-lava-fountaining-video",
+    "sha256": "3198d799e6c32b5aef3bed1fe219d22d634064487391f0592021cf0f8cf0d28a",
+    "download_url": "https://upload.wikimedia.org/wikipedia/commons/6/62/April_22%2C_2025_%E2%80%94_K%C4%ABlauea_Episode_18_Lava_Fountaining_Video.webm",
+    "bytes": 25850695,
+    "topic": "How lava forms new rock",
+    "start_seconds": 6,
+    "end_seconds": 22
+  }
+]

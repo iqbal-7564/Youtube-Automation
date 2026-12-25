@@ -47,6 +47,15 @@ def metadata(report: dict, selection: dict, publish_at: str, made_for_kids: bool
                    + "\n\nIllustrative visuals and narration produced with local AI tools. "
                      "Generated imagery is not documentary footage.\n\n"
                      "#Shorts #VisionaryMinds #Education")
+    credits=[]
+    for item in report.get("v9",{}).get("footage",[]):
+        if item.get("selected"):
+            credit=f'{item["creator"]} | {item["license"]} | {item["source_url"]}'
+            if credit not in credits:credits.append(credit)
+    if credits:
+        credit_text="\n\nLicensed real footage credits:\n"+"\n".join(credits)
+        if len(description)+len(credit_text)>4000:raise ValueError("Footage attribution exceeds description limit.")
+        description+=credit_text
     return {"snippet": {"title": title + " #Shorts", "description": description[:4000],
                         "tags": ["Visionary Minds", "Shorts", "education", category],
                         "categoryId": "27", "defaultLanguage": "en"},

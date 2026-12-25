@@ -135,7 +135,9 @@ jobs:
           python -m pip install --no-cache-dir -r requirements-v6-cpu.txt 'requests>=2.32,<3'
       - name: Verify automatic topic library and director routes
         if: steps.slot.outputs.proceed != 'false' && env.MODE != 'demo'
-        run: python -m unittest discover -s tests -p test_auto_shorts.py -v
+        run: |
+          python -m unittest discover -s tests -p test_auto_shorts.py -v
+          python -m unittest discover -s tests -p test_v9.py -v
       - name: Test publication schedule and mock upload safety
         if: steps.slot.outputs.proceed != 'false' && env.PUBLISH == 'true'
         run: python -m unittest discover -s tests -p test_youtube_publish.py -v
@@ -160,7 +162,7 @@ jobs:
         with:
           path: ${{ runner.temp }}/vm-weights
           key: vm-public-models-${{ runner.os }}-${{ env.MODE == 'demo' && 'asr' || 'cpu-visual' }}-${{ hashFiles('visionary-minds-v8.1/models-cpu-manifest.json') }}
-      - name: Render offline-mode 9:16 Short
+      - name: Prepare approved B-roll and render V9 9:16 Short
         if: steps.slot.outputs.proceed != 'false'
         env:
           VM_TOPIC: ${{ inputs.topic }}
@@ -190,7 +192,8 @@ jobs:
             if [ "$GENERATED_BACKGROUNDS" = true ]; then policy=local_neural; fi
             catalog_args=()
             if [ -f projects/shorts-catalog.json ]; then catalog_args=(--catalog projects/shorts-catalog.json); fi
-            python scripts/render_short.py --topic "$selected_topic" --script "$narration" --config "$RUNNER_TEMP/vm-config.json" --background-policy "$policy" "${catalog_args[@]}" --output output/youtube-short.mp4
+            python scripts/prepare_footage.py --topic "$selected_topic" --output-dir "$RUNNER_TEMP/vm-footage"
+            python scripts/render_short.py --topic "$selected_topic" --script "$narration" --config "$RUNNER_TEMP/vm-config.json" --background-policy "$policy" "${catalog_args[@]}" --footage-catalog "$RUNNER_TEMP/vm-footage/catalog.json" --output output/youtube-short.mp4
           fi
       - name: Claim the publication slot after rendering passes QA
         if: env.PUBLISH == 'true' && steps.slot.outputs.proceed == 'true'
