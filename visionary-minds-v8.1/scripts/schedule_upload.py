@@ -13,7 +13,6 @@ from urllib.request import Request, urlopen
 UTC = timezone.utc
 # Pakistan time is UTC+5. Render starts 4 hours 15 minutes before publication.
 SCHEDULE = {"45 2 * * *": (2, 45, 7), "45 8 * * *": (8, 45, 13)}
-MANUAL_LEAD = timedelta(hours=3, minutes=15)
 UPLOAD_MARGIN = timedelta(minutes=10)
 
 
@@ -39,13 +38,8 @@ def choose_slot(event: str, cron: str, created: datetime, now: datetime) -> date
         slot = day + timedelta(hours=publish_h)
         if not start <= created < slot:
             raise ValueError("Scheduled run was created outside its intended publication window.")
-    elif event == "workflow_dispatch":
-        # Keep a manual rerun bound to its original slot, never roll it forward.
-        slot = next(day + timedelta(days=d, hours=h)
-                    for d in range(3) for h in (7, 13)
-                    if day + timedelta(days=d, hours=h) >= created + MANUAL_LEAD)
     else:
-        raise ValueError("Only scheduled or manually dispatched runs may publish.")
+        raise ValueError("Only scheduled runs have a time slot.")
     ensure_future(slot, now)
     return slot
 
@@ -60,6 +54,32 @@ def ensure_future(slot: datetime, now: datetime | None = None) -> None:
 
 def slot_key(slot: datetime) -> str:
     return "vm-youtube-slot-" + slot.astimezone(UTC).strftime("%Y%m%dT%H%MZ")
+
+
+def manual_key(run_id: str) -> str:
+    if not re.fullmatch(r"[0-9]+", run_id):
+        raise ValueError("Invalid manual run ID.")
+    return "vm-youtube-manual-" + run_id
+
+
+def validate_publication(slot: dict) -> str:
+    """Manual claims bind to the original run, not a daily slot."""
+    mode = slot.get("publication_mode", "scheduled")
+    if mode == "manual":
+        if (os.getenv("GITHUB_EVENT_NAME") != "workflow_dispatch"
+            or os.getenv("GITHUB_REF") != "refs/heads/main"
+            or slot.get("run_id") != os.getenv("GITHUB_RUN_ID")
+            or slot.get("publish_at") is not None
+            or slot.get("slot_key") != manual_key(slot.get("run_id", ""))):
+            raise RuntimeError("Invalid immediate-publication claim.")
+    elif mode == "scheduled":
+        dt = parse(slot["publish_at"])
+        ensure_future(dt)
+        if slot.get("slot_key") != slot_key(dt):
+            raise RuntimeError("Invalid scheduled publication claim.")
+    else:
+        raise ValueError("Unknown publication mode.")
+    return mode
 
 
 def github_json(path: str, query: dict | None = None) -> dict:
@@ -91,20 +111,27 @@ def prepare(output: Path, event: str, cron: str) -> dict:
     if not run_id.isdigit() or os.environ.get("GITHUB_REF") != "refs/heads/main":
         raise RuntimeError("Publishing is permitted only from the repository's main branch.")
     run = github_json(f"actions/runs/{run_id}")
-    if str(run.get("id")) != run_id or not run.get("created_at"):
+    if str(run.get("id")) != run_id or not run.get("created_at") or run.get("event") != event:
         raise RuntimeError("GitHub original run creation time unavailable.")
     created = parse(run["created_at"])
-    slot = choose_slot(event, cron, created, datetime.now(UTC))
-    key = slot_key(slot)
+    if event == "workflow_dispatch":
+        mode, publish_at, key = "manual", None, manual_key(run_id)
+    elif event == "schedule":
+        slot = choose_slot(event, cron, created, datetime.now(UTC))
+        mode, publish_at, key = "scheduled", iso(slot), slot_key(slot)
+    else:
+        raise ValueError("Only scheduled and manual dispatch runs may publish.")
     claimed = already_claimed(key)
-    result = {"publish_at": iso(slot), "slot_key": key, "run_id": run_id,
+    result = {"publish_at": publish_at, "publication_mode": mode, "slot_key": key, "run_id": run_id,
               "created_at": iso(created), "proceed": not claimed}
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     if claimed:
         print("This publication slot was already claimed; skipping to prevent duplicate uploads.")
+    elif mode == "manual":
+        print("Manual run: publish publicly immediately after rendering and QA.")
     else:
-        print("Planned YouTube publication:", iso(slot))
+        print("Planned YouTube publication:", publish_at)
     if os.getenv("GITHUB_OUTPUT"):
         with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as f:
             f.write(f"proceed={'false' if claimed else 'true'}\nslot_key={key}\n")
@@ -113,9 +140,8 @@ def prepare(output: Path, event: str, cron: str) -> dict:
 
 def claim(slot_path: Path, report_path: Path, output: Path) -> None:
     slot = json.loads(slot_path.read_text(encoding="utf-8"))
-    dt = parse(slot["publish_at"])
-    ensure_future(dt)
-    if not slot.get("proceed") or slot["slot_key"] != slot_key(dt):
+    validate_publication(slot)
+    if not slot.get("proceed"):
         raise RuntimeError("Invalid or unavailable slot.")
     if already_claimed(slot["slot_key"]):
         raise RuntimeError("Slot already claimed; duplicate upload blocked.")

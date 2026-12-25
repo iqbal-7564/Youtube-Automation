@@ -1,6 +1,6 @@
-"""Schedule a technically verified Short using the channel's existing YouTube OAuth.
+"""Publish a technically verified Short using the channel's existing YouTube OAuth.
 
-No generation API key, no public upload before the designated slot, and no
+No generation API key, no scheduled public upload before the designated slot, and no
 second insert following an ambiguous upload attempt. OAuth secrets and resumable
 session URLs are never printed or included in artifacts.
 """
@@ -18,7 +18,7 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from scripts.schedule_upload import ensure_future, parse, slot_key
+from scripts.schedule_upload import ensure_future, parse, validate_publication
 from scripts.render_short import check_short_result
 
 TOKEN_URL = "https://oauth2.googleapis.com/token"
@@ -37,7 +37,7 @@ def clean(text: str, limit: int) -> str:
     return "".join(c for c in text if c not in "<>" and (c >= " " or c in "\n\t"))[:limit].strip()
 
 
-def metadata(report: dict, selection: dict, publish_at: str, made_for_kids: bool) -> dict:
+def metadata(report: dict, selection: dict, publish_at: str | None, made_for_kids: bool) -> dict:
     title = clean(report.get("title", ""), 90)
     if not title:
         raise ValueError("Missing video title.")
@@ -56,18 +56,19 @@ def metadata(report: dict, selection: dict, publish_at: str, made_for_kids: bool
         credit_text="\n\nLicensed real footage credits:\n"+"\n".join(credits)
         if len(description)+len(credit_text)>4000:raise ValueError("Footage attribution exceeds description limit.")
         description+=credit_text
+    status = {"privacyStatus": "private" if publish_at is not None else "public",
+              "containsSyntheticMedia": True, "selfDeclaredMadeForKids": made_for_kids}
+    if publish_at is not None:
+        status["publishAt"] = publish_at
     return {"snippet": {"title": title + " #Shorts", "description": description[:4000],
                         "tags": ["Visionary Minds", "Shorts", "education", category],
                         "categoryId": "27", "defaultLanguage": "en"},
-            "status": {"privacyStatus": "private", "publishAt": publish_at,
-                       "containsSyntheticMedia": True,
-                       "selfDeclaredMadeForKids": made_for_kids}}
+            "status": status}
 
 
 def preflight(video: Path, report: dict, claim: dict) -> None:
-    dt = parse(claim["publish_at"])
-    ensure_future(dt)
-    if claim["slot_key"] != slot_key(dt) or claim.get("status") != "claimed_before_upload":
+    validate_publication(claim)
+    if claim.get("status") != "claimed_before_upload":
         raise ValueError("Valid publication-slot claim required.")
     if (report.get("preview") is not False or report.get("injected_test_backend") is not False
         or report.get("format") != "shorts" or report.get("published") is not False):
@@ -95,6 +96,16 @@ def ensure_upload_url(url: str) -> None:
         raise RuntimeError("Unexpected resumable upload endpoint.")
 
 
+def validate_upload_status(status: dict) -> None:
+    if status.get("privacyStatus") == "private" and status.get("publishAt"):
+        ensure_future(parse(status["publishAt"]))
+    elif (status.get("privacyStatus") == "public" and "publishAt" not in status
+          and os.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch"):
+        return
+    else:
+        raise RuntimeError("Invalid or unauthorized upload visibility.")
+
+
 def upload(video: Path, body: dict, session) -> dict:
     secrets = {k: os.getenv(v, "") for k, v in
                {"client_id": "YOUTUBE_CLIENT_ID", "client_secret": "YOUTUBE_CLIENT_SECRET",
@@ -109,7 +120,7 @@ def upload(video: Path, body: dict, session) -> dict:
     token = response.json().get("access_token")
     if not token:
         raise RuntimeError("YouTube OAuth response did not include an access token.")
-    ensure_future(parse(body["status"]["publishAt"]))
+    validate_upload_status(body["status"])
     size = video.stat().st_size
     response = _request(session, "POST", UPLOAD_URL,
                         params={"uploadType":"resumable","part":"snippet,status","notifySubscribers":"false"},
@@ -123,7 +134,7 @@ def upload(video: Path, body: dict, session) -> dict:
     ensure_upload_url(location)
     # Recheck immediately before sending bytes. Do not create a new insert if
     # upload completion is ambiguous. The durable slot claim blocks later retries.
-    ensure_future(parse(body["status"]["publishAt"]))
+    validate_upload_status(body["status"])
     try:
         with video.open("rb") as f:
             response = _request(session, "PUT", location, data=f,
@@ -164,21 +175,30 @@ def publish(video: Path, report_path: Path, claim_path: Path, selection_path: Pa
     if not isinstance(video_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id):
         raise RuntimeError("YouTube response did not provide a valid video ID; check Studio.")
     status = result.get("status") or {}
-    try:
-        confirmed = status.get("privacyStatus") == "private" and parse(status["publishAt"]) == parse(claim["publish_at"])
-    except (ValueError, KeyError, TypeError):
-        confirmed = False
+    immediate = claim.get("publication_mode") == "manual"
+    if immediate:
+        confirmed = status.get("privacyStatus") == "public" and not status.get("publishAt")
+    else:
+        try:
+            confirmed = status.get("privacyStatus") == "private" and parse(status["publishAt"]) == parse(claim["publish_at"])
+        except (ValueError, KeyError, TypeError):
+            confirmed = False
     record = {"video_id":video_id,"url":f"https://youtu.be/{video_id}",
               "studio_url":f"https://studio.youtube.com/video/{video_id}/edit",
               "title":body["snippet"]["title"],"publication_at":claim["publish_at"],
-              "schedule_confirmed":bool(confirmed), "slot_key":claim["slot_key"],
+              "publication_mode":"manual" if immediate else "scheduled",
+              "schedule_confirmed":bool(confirmed and not immediate),
+              "public_upload_confirmed":bool(confirmed and immediate), "slot_key":claim["slot_key"],
               "video_sha256":report["sha256"],"synthetic_media_disclosed":True,
               "technical_qa_passed":True,"human_review_completed":False,
               "recorded_at":datetime.now(timezone.utc).isoformat()}
     receipt.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     if not confirmed:
-        raise RuntimeError("Video uploaded, but YouTube did not confirm the requested private schedule. Check Studio: " + record["studio_url"])
-    print("YouTube scheduled publication:", record["publication_at"], record["url"])
+        raise RuntimeError("Video uploaded, but YouTube did not confirm the requested visibility/schedule. Check Studio: " + record["studio_url"])
+    if immediate:
+        print("YouTube public upload confirmed:", record["url"])
+    else:
+        print("YouTube scheduled publication:", record["publication_at"], record["url"])
     return record
 
 
@@ -194,7 +214,10 @@ def main() -> None:
     result = publish(a.video, a.report, a.claim, a.selection, a.receipt, made_for_kids=audience=="true")
     if os.getenv("GITHUB_STEP_SUMMARY"):
         with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as f:
-            f.write(f"\n### YouTube scheduled successfully\n\n[{result['video_id']}]({result['studio_url']}) — {result['publication_at']} UTC\n")
+            if result["public_upload_confirmed"]:
+                f.write(f"\n### YouTube public upload confirmed\n\n[{result['video_id']}]({result['url']}) — immediate publication\n")
+            else:
+                f.write(f"\n### YouTube scheduled successfully\n\n[{result['video_id']}]({result['studio_url']}) — {result['publication_at']} UTC\n")
 
 
 if __name__ == "__main__":

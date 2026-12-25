@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from scripts.schedule_upload import choose_slot, parse, iso, slot_key, ensure_future, already_claimed
+from scripts.schedule_upload import choose_slot, parse, iso, slot_key, ensure_future, already_claimed, prepare, claim, manual_key, validate_publication
 from scripts import publish_short as publisher
 
 UTC = timezone.utc
@@ -30,13 +30,38 @@ class PublishingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             choose_slot("push","",created,created)
 
-    def test_manual_next_slot_and_stable_rerun(self):
-        created = parse("2026-12-26T04:00:00Z") # noon too close for full rendering budget
-        self.assertEqual(iso(choose_slot("workflow_dispatch","",created,created)), "2026-12-26T13:00:00Z")
-        self.assertEqual(choose_slot("workflow_dispatch","",created,created+timedelta(hours=2)),
-                         choose_slot("workflow_dispatch","",created,created))
-        with self.assertRaises(ValueError):
-            choose_slot("workflow_dispatch","",created,parse("2026-12-27T04:00:00Z"))
+    def test_manual_run_uses_independent_claim_and_never_consumes_schedule(self):
+        with tempfile.TemporaryDirectory() as td, patch.dict(os.environ, {
+                "GITHUB_RUN_ID":"42","GITHUB_REF":"refs/heads/main",
+                "GITHUB_EVENT_NAME":"workflow_dispatch", "GITHUB_OUTPUT":""}):
+            dest=Path(td)/"slot.json"
+            run={"id":42,"created_at":"2026-12-25T16:40:00Z","event":"workflow_dispatch"}
+            with patch("scripts.schedule_upload.github_json",return_value=run), patch("scripts.schedule_upload.already_claimed", return_value=False) as exists:
+                result=prepare(dest,"workflow_dispatch","")
+                self.assertEqual(result["publication_mode"],"manual")
+                self.assertIsNone(result["publish_at"])
+                self.assertEqual(result["slot_key"],manual_key("42"))
+                self.assertTrue(result["proceed"])
+                exists.assert_called_once_with("vm-youtube-manual-42")
+                self.assertEqual(validate_publication(result),"manual")
+                report=Path(td)/"report.json";report.write_text(json.dumps({"sha256":"a"*64}))
+                claimed=Path(td)/"claim.json";claim(dest,report,claimed)
+                self.assertEqual(json.loads(claimed.read_text())["status"],"claimed_before_upload")
+            with patch("scripts.schedule_upload.github_json",return_value=run), patch("scripts.schedule_upload.already_claimed",return_value=True):
+                self.assertFalse(prepare(dest,"workflow_dispatch","")["proceed"])
+            with patch.dict(os.environ,{"GITHUB_RUN_ID":"43"}):
+                with self.assertRaises(RuntimeError):validate_publication(result)
+            with patch.dict(os.environ,{"GITHUB_EVENT_NAME":"schedule"}):
+                with self.assertRaises(RuntimeError):validate_publication(result)
+
+    def test_manual_public_metadata_and_visibility_gate(self):
+        m=publisher.metadata({"title":"Camera"},{},None,False)
+        self.assertEqual(m["status"]["privacyStatus"],"public")
+        self.assertNotIn("publishAt",m["status"])
+        with patch.dict(os.environ,{"GITHUB_EVENT_NAME":"workflow_dispatch"}):
+            publisher.validate_upload_status(m["status"])
+        with patch.dict(os.environ,{"GITHUB_EVENT_NAME":"schedule"}):
+            with self.assertRaises(RuntimeError):publisher.validate_upload_status(m["status"])
 
     def test_github_claim_blocks_existing_slot(self):
         with patch("scripts.schedule_upload.github_json",return_value={"total_count":1}) as get:
@@ -103,6 +128,30 @@ class PublishingTests(unittest.TestCase):
             init=session.request.call_args_list[1]
             self.assertEqual(init.kwargs["json"]["status"]["privacyStatus"],"private")
             self.assertEqual(init.kwargs["json"]["status"]["publishAt"],iso(future))
+
+    def test_mock_immediate_public_upload_no_publish_at(self):
+        with tempfile.TemporaryDirectory() as td:
+            d=Path(td);vid=d/"short.mp4";vid.write_bytes(b"test")
+            sha=hashlib.sha256(b"test").hexdigest()
+            report=d/"report.json";report.write_text(json.dumps({"title":"Manual test","sha256":sha,"preview":False,"injected_test_backend":False,"format":"shorts","published":False}))
+            claimfile=d/"claim.json";claimfile.write_text(json.dumps({"publication_mode":"manual","run_id":"42","slot_key":manual_key("42"),"publish_at":None,"status":"claimed_before_upload","video_sha256":sha}))
+            receipt=d/"receipt.json"
+            def response(status,payload=None,headers=None):
+                r=Mock(status_code=status,headers=headers or {});r.json.return_value=payload or {};return r
+            session=Mock()
+            session.request.side_effect=[response(200,{"access_token":"fixture"}),
+                response(200,headers={"Location":"https://www.googleapis.com/upload/youtube/v3/videos?upload_id=fixture"}),
+                response(200,{"id":"abc123DEF45","status":{"privacyStatus":"public"}})]
+            env={"YOUTUBE_CLIENT_ID":"test","YOUTUBE_CLIENT_SECRET":"test","YOUTUBE_REFRESH_TOKEN":"test","VM_FREE_TIER_CONFIRMED":"1","GITHUB_REF":"refs/heads/main","GITHUB_EVENT_NAME":"workflow_dispatch","GITHUB_RUN_ID":"42"}
+            with patch.dict(os.environ,env), patch("scripts.publish_short.check_short_result"):
+                r=publisher.publish(vid,report,claimfile,None,receipt,session=session)
+                self.assertTrue(r["public_upload_confirmed"]);self.assertFalse(r["schedule_confirmed"])
+                self.assertIsNone(r["publication_at"])
+                self.assertEqual(session.request.call_count,3)
+                self.assertEqual(session.request.call_args_list[1].kwargs["json"]["status"]["privacyStatus"],"public")
+                self.assertNotIn("publishAt",session.request.call_args_list[1].kwargs["json"]["status"])
+                with self.assertRaises(RuntimeError):publisher.publish(vid,report,claimfile,None,receipt,session=session)
+                self.assertEqual(session.request.call_count,3)
 
 
 if __name__ == "__main__":

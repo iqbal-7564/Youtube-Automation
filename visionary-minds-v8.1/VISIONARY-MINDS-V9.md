@@ -12,7 +12,7 @@ The existing GitHub-hosted CPU Shorts workflow uses V9 by default, without addin
 * Final output remains 1080x1920, 30 fps, H.264/AAC; existing full decode, duration, transcript and SHA-256 upload validation remain intact. The V9 report adds pixel metrics and selected footage credits. Attribution is included in the YouTube description; footage credits cannot be silently truncated.
 
 ## Running
-Normal Actions: select Auto (default) or schedule. One workflow, 12:00/18:00 PKT publication; it starts 4h15 earlier, retains existing duplicate slot claim/OAuth checks and no normal MP4 artifact. Schedules may be delayed by GitHub or YouTube. No publication is attempted by local render commands.
+Manual Actions: select Auto (default) or Custom with publication enabled to upload publicly as soon as rendering and QA finish. Manual runs claim their own GitHub run ID, not a daily scheduled slot; rerunning the same run cannot duplicate the upload. Demo and publication-disabled runs remain previews. Automatic schedule: one workflow, 12:00/18:00 PKT publication; it starts 4h15 earlier, retains existing duplicate slot claim/OAuth checks and no normal MP4 artifact. Schedules may be delayed by GitHub or YouTube. No publication is attempted by local render commands.
 
 ```bash
 python scripts/prepare_footage.py --topic 'How lava forms new rock' --output-dir /tmp/vm-footage

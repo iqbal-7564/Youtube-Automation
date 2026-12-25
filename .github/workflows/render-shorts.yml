@@ -23,7 +23,7 @@ on:
         required: false
         default: ""
       publish_to_youtube:
-        description: "Schedule direct YouTube publication (auto/custom; demo is preview only)"
+        description: "Publish immediately to YouTube on manual run (auto/custom; demo is preview only)"
         type: boolean
         required: false
         default: true
@@ -57,7 +57,7 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.12'
-      - name: Determine publication slot and check duplicate claim
+      - name: Determine publication mode and check duplicate claim
         id: slot
         if: env.PUBLISH == 'true'
         env:
@@ -195,7 +195,7 @@ jobs:
             python scripts/prepare_footage.py --topic "$selected_topic" --output-dir "$RUNNER_TEMP/vm-footage"
             python scripts/render_short.py --topic "$selected_topic" --script "$narration" --config "$RUNNER_TEMP/vm-config.json" --background-policy "$policy" "${catalog_args[@]}" --footage-catalog "$RUNNER_TEMP/vm-footage/catalog.json" --output output/youtube-short.mp4
           fi
-      - name: Claim the publication slot after rendering passes QA
+      - name: Claim publication after rendering passes QA
         if: env.PUBLISH == 'true' && steps.slot.outputs.proceed == 'true'
         env:
           GH_READ_TOKEN: ${{ github.token }}
@@ -209,7 +209,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           overwrite: false
-      - name: Upload Short privately and schedule its public release
+      - name: Upload Short to YouTube (manual public / scheduled private)
         if: env.PUBLISH == 'true' && steps.slot.outputs.proceed == 'true'
         env:
           VM_FREE_TIER_CONFIRMED: ${{ vars.VM_FREE_TIER_CONFIRMED }}
