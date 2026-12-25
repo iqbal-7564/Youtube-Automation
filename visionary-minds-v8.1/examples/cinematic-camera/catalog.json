@@ -1,0 +1,7 @@
+[
+ {"path":"camera-desk.png","type":"image","tags":["camera captures light","physical glass lens","camera lens"],"rights":"Original locally modeled and rendered Blender generic camera on oak desk; synthetic product illustration."},
+ {"path":"neural-lens.png","type":"image","tags":["light enters the lens","lens","image sensor"],"rights":"Original local SD1.5 DPM-generated lens image from V7; synthetic photographic illustration."},
+ {"path":"aperture-macro.png","type":"image","tags":["wide aperture","narrow aperture","aperture admits light"],"rights":"Original locally modeled Blender aperture assembly; qualitative illustration."},
+ {"path":"sensor-board.png","type":"image","tags":["electronic sensor","electrical signal","sensor converts light"],"rights":"Original locally modeled Blender sensor circuit board; qualitative synthetic visualization, not a specific real sensor."},
+ {"path":"procedural-camera.png","type":"image","tags":["light focus and exposure","shape every photograph","photograph"],"rights":"Original local Blender generic camera from V7; synthetic product illustration."}
+]

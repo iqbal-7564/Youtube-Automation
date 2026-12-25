@@ -1,0 +1,67 @@
+{
+  "method": "Local Blender Cycles procedural geometry; no external source imagery",
+  "render_samples": 18,
+  "visual_api_calls": 0,
+  "purpose": "Cached expression plates for V4.1 procedural head",
+  "files": [
+    {
+      "name": "blink.png",
+      "bytes": 173157,
+      "sha256": "c0347286ac63db9e3844d12262c2e43739b7e831650ae228a2147d8f66a45aa4",
+      "size": [
+        346,
+        202
+      ]
+    },
+    {
+      "name": "open.png",
+      "bytes": 123237,
+      "sha256": "7700f2072547a9beef323708de862ccaa702f6a0013ddbde4a5aa23b81170696",
+      "size": [
+        248,
+        201
+      ]
+    },
+    {
+      "name": "positions.json",
+      "bytes": 102,
+      "sha256": "bbcfce2170c799c421af72227189a6358470fa73b7f864bcd01bb85f4fc5894d"
+    },
+    {
+      "name": "rest.png",
+      "bytes": 1025029,
+      "sha256": "cc2ab1bf823dc51f4cec4a17d8641e24557600e05cd906782a4c253a7b5b1fad",
+      "size": [
+        540,
+        960
+      ]
+    },
+    {
+      "name": "round.png",
+      "bytes": 122906,
+      "sha256": "1cb7874eeb7db139169d55d4ddadc244a89abed5759f85c9a72c4fb855fec7ab",
+      "size": [
+        248,
+        201
+      ]
+    },
+    {
+      "name": "small.png",
+      "bytes": 122755,
+      "sha256": "f051d7c7afabcc5ca5c91513fa8ca7304d99bcb77aa1e887ade2865ce6799ccd",
+      "size": [
+        248,
+        201
+      ]
+    },
+    {
+      "name": "wide.png",
+      "bytes": 122862,
+      "sha256": "2f561cb302c9a1a5f7f06a1f3883db39a2789d594b4c0135df91d7c52e300955",
+      "size": [
+        248,
+        201
+      ]
+    }
+  ]
+}

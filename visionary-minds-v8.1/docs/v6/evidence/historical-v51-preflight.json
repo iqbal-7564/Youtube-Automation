@@ -1,0 +1,45 @@
+{
+  "profile": "full",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "ram_gib": 9.7,
+  "free_disk_gib": 18.3,
+  "existing_models_gib": 0.0,
+  "gpus": [],
+  "commands": {
+    "conda": null,
+    "git": "/usr/local/bin/git",
+    "ffmpeg": "/usr/bin/ffmpeg",
+    "ffprobe": "/usr/bin/ffprobe",
+    "espeak-ng": null,
+    "gcc": "/usr/bin/gcc",
+    "g++": "/usr/bin/g++",
+    "cmake": null,
+    "nvcc": null,
+    "wget": "/usr/bin/wget",
+    "unzip": "/usr/bin/unzip"
+  },
+  "connectivity": {},
+  "requirements": {
+    "disk_gib": 150,
+    "ram_gib": 32,
+    "vram_mib": 23000
+  },
+  "blockers": [
+    "Need 150 GiB project capacity and at least 5 GiB free (conservative setup budget).",
+    "Need at least 32 GiB system RAM for this setup profile.",
+    "Need NVIDIA GPU with at least 23000 MiB reported VRAM.",
+    "Missing prerequisite: conda",
+    "Missing prerequisite: espeak-ng",
+    "Missing prerequisite: cmake",
+    "Missing prerequisite: nvcc"
+  ],
+  "ready_to_install": false,
+  "observed_network_probe": {
+    "huggingface.co": "timed out",
+    "github.com": "timed out",
+    "pypi.org/simple/": "HTTP 200"
+  },
+  "real_model_installation_attempted": false,
+  "reason": "Fail-closed preflight: GPU, disk, RAM, system prerequisites and model host connectivity insufficient"
+}

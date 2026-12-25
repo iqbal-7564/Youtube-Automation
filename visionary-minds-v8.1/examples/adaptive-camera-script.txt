@@ -1,0 +1,5 @@
+A camera captures light through a physical glass lens.
+First light enters the lens, then reaches the image sensor.
+A wide aperture admits more light, whereas a narrow aperture admits less.
+Inside the camera, the electronic sensor converts light into an electrical signal.
+Remember: light, focus and exposure shape every photograph.

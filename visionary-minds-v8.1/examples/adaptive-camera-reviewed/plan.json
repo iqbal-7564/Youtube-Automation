@@ -1,0 +1,106 @@
+{
+  "version": 5,
+  "title": "How a camera captures light",
+  "style": "documentary",
+  "format": "square",
+  "presenter": {
+    "name": "Studio host",
+    "portrait": "",
+    "portrait_prompt": "Photorealistic fictional adult male science documentary presenter, 35–45 years, warm approachable expression, mid-chest portrait, natural skin texture, soft window key light, muted studio background, realistic eyes, professional camera, no lettering.",
+    "driving_video": "",
+    "approved_sha256": "",
+    "rights": ""
+  },
+  "shots": [
+    {
+      "id": "s001",
+      "title": "A camera captures light through a physical glass lens",
+      "narration": "A camera captures light through a physical glass lens.",
+      "route": "asset_video",
+      "prompt": "",
+      "asset": "camera-cutaway.mp4",
+      "reference": "",
+      "rights": "Original locally generated Blender camera product visualization and SD1.5 DPM neural lens still, edited by local FFmpeg; synthetic imagery, not filmed footage.",
+      "camera": "real product photography, eye-level three-quarter view with contextual surroundings",
+      "seed": 202601,
+      "labels": [],
+      "values": [],
+      "visual_intent": "subject-specific reviewed camera illustration",
+      "rationale": "Locally produced replacement after rejecting off-topic diffusion output. Original locally generated Blender camera product visualization and SD1.5 DPM neural lens still, edited by local FFmpeg; synthetic imagery, not filmed footage."
+    },
+    {
+      "id": "s002",
+      "title": "How it works",
+      "narration": "First light enters the lens, then reaches the image sensor.",
+      "route": "diagram",
+      "prompt": "",
+      "asset": "",
+      "reference": "",
+      "rights": "",
+      "camera": "progressive process graphic",
+      "seed": 202602,
+      "labels": [
+        "light enters the lens",
+        "reaches the image sensor"
+      ],
+      "values": [],
+      "visual_intent": "process / sequence",
+      "rationale": "Sequential phrases identify a process; stages are extracted from the narration."
+    },
+    {
+      "id": "s003",
+      "title": "Compare",
+      "narration": "A wide aperture admits more light, whereas a narrow aperture admits less.",
+      "route": "comparison",
+      "prompt": "",
+      "asset": "",
+      "reference": "",
+      "rights": "",
+      "camera": "side-by-side cards with staged reveal",
+      "seed": 202603,
+      "labels": [
+        "A wide aperture admits more light",
+        "a narrow aperture admits less"
+      ],
+      "values": [],
+      "visual_intent": "side-by-side comparison",
+      "rationale": "The narration explicitly contrasts two alternatives."
+    },
+    {
+      "id": "s004",
+      "title": "Conversion",
+      "narration": "Inside the camera, the electronic sensor converts light into an electrical signal.",
+      "route": "diagram",
+      "prompt": "",
+      "asset": "",
+      "reference": "",
+      "rights": "",
+      "camera": "animated transformation diagram",
+      "seed": 202604,
+      "labels": [
+        "light",
+        "an electrical signal"
+      ],
+      "values": [],
+      "visual_intent": "input-to-output mechanism",
+      "rationale": "The sentence explicitly names an input and its transformed output; use an explanatory flow diagram."
+    },
+    {
+      "id": "s005",
+      "title": "Takeaway",
+      "narration": "Remember: light, focus and exposure shape every photograph.",
+      "route": "text",
+      "prompt": "",
+      "asset": "",
+      "reference": "",
+      "rights": "",
+      "camera": "kinetic text reveal",
+      "seed": 202605,
+      "labels": [],
+      "values": [],
+      "visual_intent": "takeaway emphasis",
+      "rationale": "Summary or takeaway language calls for concise typography."
+    }
+  ],
+  "notes": "User-supplied script; verify real-world facts, generated shot content and rights."
+}

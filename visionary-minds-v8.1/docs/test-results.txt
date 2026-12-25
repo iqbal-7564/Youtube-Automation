@@ -1,0 +1,22 @@
+test_adapter_contract (test_studio.StudioTests.test_adapter_contract) ... ok
+test_bad_chart (test_studio.StudioTests.test_bad_chart) ... ok
+test_bad_path (test_studio.StudioTests.test_bad_path) ... ok
+test_captions (test_studio.StudioTests.test_captions) ... ok
+test_dialogue (test_studio.StudioTests.test_dialogue) ... ok
+test_example_plans (test_studio.StudioTests.test_example_plans) ... ok
+test_formats (test_studio.StudioTests.test_formats) ... ok
+test_local_render (test_studio.StudioTests.test_local_render) ... ok
+test_manual_empty (test_studio.StudioTests.test_manual_empty) ... ok
+test_missing_adapter (test_studio.StudioTests.test_missing_adapter) ... ok
+test_no_overwrite (test_studio.StudioTests.test_no_overwrite) ... ok
+test_styles (test_studio.StudioTests.test_styles) ... ok
+test_talking_head_fail_closed (test_studio.StudioTests.test_talking_head_fail_closed) ... ok
+test_unknown_field (test_studio.StudioTests.test_unknown_field) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 2.563s
+
+OK
+
+Dashboard smoke: local page, example loading, storyboard job and status passed.
+Both demo export reports passed their six technical checks. Sampled frames reviewed; voice pronunciation not auditioned.

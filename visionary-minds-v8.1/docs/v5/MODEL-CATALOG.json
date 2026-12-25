@@ -1,0 +1,26 @@
+{
+  "flux": {
+    "repo": "black-forest-labs/FLUX.1-schnell",
+    "dest": "models/flux-schnell",
+    "card": "https://huggingface.co/black-forest-labs/FLUX.1-schnell",
+    "license": "Apache-2.0 model card; check exact pinned artifacts"
+  },
+  "asr": {
+    "repo": "Systran/faster-whisper-small",
+    "dest": "models/whisper-small-ct2",
+    "card": "https://huggingface.co/Systran/faster-whisper-small",
+    "license": "MIT model card; verify pinned artifacts"
+  },
+  "kokoro": {
+    "repo": "hexgrad/Kokoro-82M",
+    "dest": null,
+    "card": "https://huggingface.co/hexgrad/Kokoro-82M",
+    "license": "Apache-2.0 model card; default local HF cache"
+  },
+  "wan": {
+    "repo": "Wan-AI/Wan2.2-TI2V-5B",
+    "dest": "models/Wan2.2-TI2V-5B",
+    "card": "https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B",
+    "license": "Verify model and repository terms before production"
+  }
+}

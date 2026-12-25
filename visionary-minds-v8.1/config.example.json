@@ -1,0 +1,14 @@
+{
+  "gguf": "",
+  "context": 4096,
+  "gpu_layers": 0,
+  "device": "cpu",
+  "image_model": "",
+  "image_size": 768,
+  "steps": 25,
+  "voice": "am_michael",
+  "language": "a",
+  "speed": 1,
+  "portrait": "",
+  "adapters": {}
+}

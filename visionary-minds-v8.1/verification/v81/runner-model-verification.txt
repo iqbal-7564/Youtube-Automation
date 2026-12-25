@@ -1,0 +1,24 @@
+VERIFIED asr config.json
+VERIFIED asr tokenizer.json
+VERIFIED asr vocabulary.txt
+VERIFIED asr model.bin
+VERIFIED kokoro config.json
+VERIFIED kokoro kokoro-v1_0.pth
+VERIFIED kokoro voices/am_michael.pt
+VERIFIED sd15 model_index.json
+VERIFIED sd15 feature_extractor/preprocessor_config.json
+VERIFIED sd15 safety_checker/config.json
+VERIFIED sd15 safety_checker/model.fp16.safetensors
+VERIFIED sd15 scheduler/scheduler_config.json
+VERIFIED sd15 text_encoder/config.json
+VERIFIED sd15 text_encoder/model.fp16.safetensors
+VERIFIED sd15 tokenizer/merges.txt
+VERIFIED sd15 tokenizer/special_tokens_map.json
+VERIFIED sd15 tokenizer/tokenizer_config.json
+VERIFIED sd15 tokenizer/vocab.json
+VERIFIED sd15 unet/config.json
+VERIFIED sd15 unet/diffusion_pytorch_model.fp16.safetensors
+VERIFIED sd15 vae/config.json
+VERIFIED sd15 vae/diffusion_pytorch_model.fp16.safetensors
+VERIFIED lcm pytorch_lora_weights.safetensors
+CONFIG /workspace/scratch/b6258eca0c72/v81/runner-check/config.json

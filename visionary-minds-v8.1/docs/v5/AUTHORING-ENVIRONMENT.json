@@ -1,0 +1,65 @@
+{
+  "host": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "gpus": [],
+    "ffmpeg": "/usr/bin/ffmpeg",
+    "ffprobe": "/usr/bin/ffprobe"
+  },
+  "flux": {
+    "ready": false,
+    "requirements": [
+      "torch",
+      "diffusers",
+      "local FLUX model_index.json",
+      "configured device"
+    ]
+  },
+  "kokoro": {
+    "ready": false,
+    "requirements": [
+      "kokoro and torch",
+      "locally cached model and voice; cache must be validated by actual offline synthesis"
+    ]
+  },
+  "asr": {
+    "ready": false,
+    "requirements": [
+      "faster-whisper",
+      "local CTranslate2 model.bin"
+    ]
+  },
+  "sadtalker": {
+    "ready": false,
+    "requirements": [
+      "local checkout",
+      "dedicated Python environment",
+      "checkpoints directory"
+    ]
+  },
+  "musetalk": {
+    "ready": false,
+    "requirements": [
+      "local checkout",
+      "dedicated Python",
+      "v1.5 UNet weights/config",
+      "local Whisper directory and all dependency checkpoints"
+    ]
+  },
+  "wan": {
+    "ready": false,
+    "requirements": [
+      "local Wan2.2 checkout",
+      "dedicated Python",
+      "TI2V-5B checkpoint folder",
+      "CUDA GPU"
+    ]
+  },
+  "gguf": {
+    "ready": false,
+    "requirements": [
+      "llama-cpp-python",
+      "local GGUF text model"
+    ]
+  }
+}

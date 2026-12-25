@@ -1,0 +1,1 @@
+{"device":"cpu","asr":{"path":"models/whisper-small-ct2","device":"cpu","compute_type":"int8","language":"en"},"rights":{"commercial":false,"approved":[]}}

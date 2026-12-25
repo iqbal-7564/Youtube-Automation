@@ -1,0 +1,8 @@
+test_pinned_checkpoint_verifier (test_v81_shorts.ShortsTests.test_pinned_checkpoint_verifier) ... ok
+test_sentence_split_and_limits (test_v81_shorts.ShortsTests.test_sentence_split_and_limits) ... ok
+test_short_contract (test_v81_shorts.ShortsTests.test_short_contract) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.003s
+
+OK

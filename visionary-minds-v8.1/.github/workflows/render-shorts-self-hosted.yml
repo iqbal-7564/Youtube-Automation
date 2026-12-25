@@ -1,0 +1,65 @@
+name: Render YouTube Short (private self-hosted)
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "User-selected video topic"
+        required: true
+        type: string
+      script:
+        description: "Your narration; use short sentences, <=300 words"
+        required: true
+        type: string
+      generated_backgrounds:
+        description: "Generate missing backgrounds with local model"
+        required: false
+        default: true
+        type: boolean
+permissions:
+  contents: read
+concurrency:
+  group: visionary-minds-self-hosted
+  cancel-in-progress: false
+jobs:
+  render:
+    # Only register this runner for a private, trusted repository with a dedicated label.
+    if: github.event.repository.private
+    runs-on: [self-hosted, Linux, visionary-minds]
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Render with locally installed weights
+        env:
+          VM_PYTHON: ${{ vars.VM_PYTHON }}
+          VM_CONFIG: ${{ vars.VM_CONFIG }}
+          VM_TOPIC: ${{ inputs.topic }}
+          VM_SCRIPT: ${{ inputs.script }}
+          GENERATED_BACKGROUNDS: ${{ inputs.generated_backgrounds }}
+          HF_HUB_OFFLINE: "1"
+          TRANSFORMERS_OFFLINE: "1"
+          HF_DATASETS_OFFLINE: "1"
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: "1"
+        run: |
+          set -euo pipefail
+          test -x "$VM_PYTHON" || { echo "Set VM_PYTHON to the absolute installed local venv Python path outside checkout."; exit 1; }
+          test -f "$VM_CONFIG" || { echo "Set VM_CONFIG to the absolute installed local config JSON outside checkout."; exit 1; }
+          dest="output/runs/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$dest"
+          printf '%s\n' "$VM_SCRIPT" > "$RUNNER_TEMP/script.txt"
+          policy=catalog
+          if [ "$GENERATED_BACKGROUNDS" = true ]; then policy=local_neural; fi
+          catalog_args=()
+          if [ -f projects/shorts-catalog.json ]; then catalog_args=(--catalog projects/shorts-catalog.json); fi
+          "$VM_PYTHON" scripts/render_short.py --topic "$VM_TOPIC" --script "$RUNNER_TEMP/script.txt" --config "$VM_CONFIG" --background-policy "$policy" "${catalog_args[@]}" --output "$dest/youtube-short.mp4"
+      - name: Save rendered Short, captions and QA
+        uses: actions/upload-artifact@v7
+        with:
+          name: visionary-minds-youtube-short
+          path: |
+            output/runs/${{ github.run_id }}-${{ github.run_attempt }}/youtube-short.mp4
+            output/runs/${{ github.run_id }}-${{ github.run_attempt }}/youtube-short.srt
+            output/runs/${{ github.run_id }}-${{ github.run_attempt }}/youtube-short.report.json
+          if-no-files-found: error
+          retention-days: 7

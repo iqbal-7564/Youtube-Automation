@@ -1,0 +1,23 @@
+test_blocked_install_does_not_run (test_setup.SetupTests.test_blocked_install_does_not_run) ... No installs/downloads started; resolve prerequisites above.
+ok
+test_cache_config (test_setup.SetupTests.test_cache_config) ... ok
+test_completed_stage_is_resumable (test_setup.SetupTests.test_completed_stage_is_resumable) ... {
+  "blockers": [
+    "No GPU"
+  ],
+  "ready_to_install": false
+}
+
+=== dummy ===
+Already completed: dummy
+ok
+test_failed_stage_not_completed (test_setup.SetupTests.test_failed_stage_not_completed) ... 
+=== failed ===
+ok
+test_no_gpu_blocks_full (test_setup.SetupTests.test_no_gpu_blocks_full) ... ok
+test_profiles (test_setup.SetupTests.test_profiles) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.009s
+
+OK

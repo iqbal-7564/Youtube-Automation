@@ -1,0 +1,13 @@
+{
+ "title":"Quantum physics inside your phone",
+ "style":"documentary",
+ "format":"shorts",
+ "notes":"Previous studio's original CGI assets and previously generated synthetic male recording. Illustrative models, not literal microscopy. See V3.1 benchmark sources; no new audio generated.",
+ "scenes":[
+  {"title":"Inside your phone","narration":"Inside the chip in your phone, something extraordinary happens.","visual":"image","asset":"phone-cgi.png","audio":"quantum-01.wav","seconds":4.4},
+  {"title":"Beyond the classical barrier","narration":"An electron can cross a barrier even when it doesn't have enough energy to climb over it.","visual":"image","asset":"chip-cgi.png","audio":"quantum-02.wav","seconds":6.6},
+  {"title":"The quantum wave","narration":"Its quantum wave fades inside that barrier, but there's still a chance of finding the electron on the other side.","visual":"diagram","labels":["Incident wave","Barrier","Transmitted wave"],"audio":"quantum-03.wav","seconds":7.35},
+  {"title":"Thickness changes the chance","narration":"The thinner the barrier, the easier the crossing.","visual":"diagram","labels":["Thin barrier","Higher tunneling probability"],"audio":"quantum-04.wav","seconds":4.05},
+  {"title":"Flash memory","narration":"Flash memory uses this effect to store electric charge, and remember your data.","visual":"image","asset":"phone-cgi.png","audio":"quantum-05.wav","seconds":7.6}
+ ]
+}

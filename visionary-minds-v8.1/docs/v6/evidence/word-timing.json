@@ -1,0 +1,104 @@
+[
+  {
+    "word": "Welcome",
+    "start": 0.0,
+    "end": 0.74,
+    "probability": 0.8433536887168884
+  },
+  {
+    "word": "to",
+    "start": 0.74,
+    "end": 1.02,
+    "probability": 0.9954256415367126
+  },
+  {
+    "word": "Visionary",
+    "start": 1.02,
+    "end": 1.54,
+    "probability": 0.7869889438152313
+  },
+  {
+    "word": "Minds.",
+    "start": 1.54,
+    "end": 2.16,
+    "probability": 0.9379232823848724
+  },
+  {
+    "word": "This",
+    "start": 2.8,
+    "end": 3.2,
+    "probability": 0.9931708574295044
+  },
+  {
+    "word": "voice",
+    "start": 3.2,
+    "end": 3.52,
+    "probability": 0.9872538447380066
+  },
+  {
+    "word": "is",
+    "start": 3.52,
+    "end": 3.92,
+    "probability": 0.9978286623954773
+  },
+  {
+    "word": "generated",
+    "start": 3.92,
+    "end": 4.36,
+    "probability": 0.9971194267272949
+  },
+  {
+    "word": "by",
+    "start": 4.36,
+    "end": 4.82,
+    "probability": 0.9988829493522644
+  },
+  {
+    "word": "a",
+    "start": 4.82,
+    "end": 4.96,
+    "probability": 0.9949765205383301
+  },
+  {
+    "word": "neural",
+    "start": 4.96,
+    "end": 5.24,
+    "probability": 0.9644290804862976
+  },
+  {
+    "word": "model",
+    "start": 5.24,
+    "end": 5.74,
+    "probability": 0.9969077706336975
+  },
+  {
+    "word": "running",
+    "start": 5.74,
+    "end": 6.42,
+    "probability": 0.6966642141342163
+  },
+  {
+    "word": "locally",
+    "start": 6.42,
+    "end": 6.88,
+    "probability": 0.9973772764205933
+  },
+  {
+    "word": "on",
+    "start": 6.88,
+    "end": 7.18,
+    "probability": 0.9974498152732849
+  },
+  {
+    "word": "this",
+    "start": 7.18,
+    "end": 7.32,
+    "probability": 0.9929893016815186
+  },
+  {
+    "word": "computer.",
+    "start": 7.32,
+    "end": 7.78,
+    "probability": 0.9980363249778748
+  }
+]

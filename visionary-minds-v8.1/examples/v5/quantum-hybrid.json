@@ -1,0 +1,18 @@
+{
+  "version":5,
+  "title":"Quantum physics inside your phone",
+  "style":"documentary",
+  "format":"shorts",
+  "presenter":{"name":"Fictional science host","portrait_prompt":"Photorealistic fictional adult male science presenter in his late thirties, warm natural skin, subtle facial hair, charcoal knit shirt, neutral recording studio, eye-level camera, medium close-up, soft window lighting, believable skin pores, realistic eyes, no logos."},
+  "notes":"Educational concept; use illustrative generated visuals, not microscopy or footage of a real named device. Human scientific review is required. See earlier benchmark sources.",
+  "shots":[
+    {"id":"s001","title":"An everyday mystery","narration":"Inside the chip in your phone, something extraordinary happens.","route":"presenter","camera":"Eye-level documentary medium close-up"},
+    {"id":"s002","title":"Inside a microchip","narration":"An electron can cross a barrier even when it doesn't have enough energy","route":"motion","prompt":"Macro documentary camera glides over a silicon microchip, copper and black ceramic, tiny realistic etched traces; illustrative electronic hardware, no words","camera":"Slow controlled macro push-in","seed":2201},
+    {"id":"s003","title":"Classical limitation","narration":"to climb over it.","route":"diagram","labels":["Electron","Energy barrier","Transmission chance"],"camera":"Clean educational diagram"},
+    {"id":"s004","title":"Quantum wave","narration":"Its quantum wave fades inside that barrier, but there's still a chance","route":"diagram","labels":["Incident wave","Decay in barrier","Possible transmission"],"camera":"Concept illustration"},
+    {"id":"s005","title":"Beyond the barrier","narration":"of finding the electron on the other side.","route":"presenter","camera":"Eye-level, same host identity"},
+    {"id":"s006","title":"Thickness matters","narration":"The thinner the barrier, the easier the crossing.","route":"diagram","labels":["Thinner barrier","Higher tunneling chance"],"camera":"Concept illustration"},
+    {"id":"s007","title":"Flash memory","narration":"Flash memory uses this effect to store electric charge,","route":"photo","prompt":"Photorealistic close-up of an unbranded solid state memory module, gold contacts, realistic circuit board, dramatic soft studio lighting, precise documentary product photography","camera":"Close low angle, sharp focal plane","seed":2203},
+    {"id":"s008","title":"Back to everyday life","narration":"and remember your data.","route":"presenter","camera":"Eye-level, same host identity"}
+  ]
+}

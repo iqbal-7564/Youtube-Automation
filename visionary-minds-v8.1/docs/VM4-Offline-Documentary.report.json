@@ -1,0 +1,73 @@
+{
+  "studio": "V4.0",
+  "title": "Quantum physics inside your phone",
+  "format": "shorts",
+  "style": "documentary",
+  "resolution": [
+    540,
+    960
+  ],
+  "preview": true,
+  "voice_mode": "provided",
+  "timeline": [
+    {
+      "title": "Inside your phone",
+      "visual": "image",
+      "visual_provenance": "operator-provided local asset",
+      "voice": "operator-provided local audio",
+      "start": 0,
+      "duration": 4.4
+    },
+    {
+      "title": "Beyond the classical barrier",
+      "visual": "image",
+      "visual_provenance": "operator-provided local asset",
+      "voice": "operator-provided local audio",
+      "start": 4.4,
+      "duration": 6.6
+    },
+    {
+      "title": "The quantum wave",
+      "visual": "diagram",
+      "visual_provenance": "procedural graphic",
+      "voice": "operator-provided local audio",
+      "start": 11.0,
+      "duration": 7.366667
+    },
+    {
+      "title": "Thickness changes the chance",
+      "visual": "diagram",
+      "visual_provenance": "procedural graphic",
+      "voice": "operator-provided local audio",
+      "start": 18.366667,
+      "duration": 4.066667
+    },
+    {
+      "title": "Flash memory",
+      "visual": "image",
+      "visual_provenance": "operator-provided local asset",
+      "voice": "operator-provided local audio",
+      "start": 22.433333,
+      "duration": 7.6
+    }
+  ],
+  "qa": {
+    "checks": {
+      "resolution": true,
+      "fps": true,
+      "h264": true,
+      "audio_expected": true,
+      "duration": true,
+      "decode": true
+    },
+    "passed": true,
+    "duration": 30.033333
+  },
+  "sha256": "af9398caa256caae1436418fd502cb59e57a7b98f23e57ad7efae8fa7af48301",
+  "rendering": "local; configured third-party adapters require independent offline verification",
+  "captions": "Approximate phrase timing, not forced alignment",
+  "editorial_review": "Required: factual claims, rights, visual realism and lip sync are not established by technical QA.",
+  "notes": "Previous studio's original CGI assets and previously generated synthetic male recording. Illustrative models, not literal microscopy. See V3.1 benchmark sources; no new audio generated.",
+  "published": false,
+  "music": "none added"
+}

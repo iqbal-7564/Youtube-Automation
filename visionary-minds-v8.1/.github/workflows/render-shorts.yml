@@ -1,0 +1,110 @@
+name: Render YouTube Short (GitHub-hosted CPU)
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Render bundled demo or generate from your own script"
+        type: choice
+        required: true
+        default: demo
+        options: [demo, custom]
+      topic:
+        description: "Your topic (custom only)"
+        type: string
+        required: false
+        default: "How a camera captures light"
+      script:
+        description: "Your narration (custom only; <=300 words, short sentences)"
+        type: string
+        required: false
+        default: ""
+      generated_backgrounds:
+        description: "Generate missing graphic backgrounds (slower, custom only)"
+        type: boolean
+        required: false
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: visionary-minds-hosted-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Check custom narration before provisioning models
+        if: inputs.mode == 'custom'
+        env:
+          VM_TOPIC: ${{ inputs.topic }}
+          VM_SCRIPT: ${{ inputs.script }}
+        run: |
+          python - <<'PY'
+          import os,re
+          topic=os.environ["VM_TOPIC"].strip()
+          script=os.environ["VM_SCRIPT"].strip()
+          if not topic or not script:
+              raise SystemExit("Custom mode requires your topic and narration.")
+          if len(re.findall(r"\w+",script))>300:
+              raise SystemExit("Keep the supplied narration within 300 words.")
+          PY
+      - name: System dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core espeak-ng curl
+          df -h .
+          free -h
+      - name: Install demo dependencies
+        if: inputs.mode == 'demo'
+        run: python -m pip install --no-cache-dir -r requirements.txt faster-whisper==1.1.1
+      - name: Install CPU visual dependencies
+        if: inputs.mode == 'custom'
+        run: |
+          python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.5.1
+          python -m pip install --no-cache-dir -r requirements-v6-cpu.txt
+      - name: Download and verify pinned public local model weights
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          if [ "$MODE" = demo ]; then profile=asr; else profile=cpu-visual; fi
+          python scripts/prepare_runner_models.py --profile "$profile" --weights-root "$RUNNER_TEMP/vm-weights" --config "$RUNNER_TEMP/vm-config.json"
+      - name: Render offline-mode 9:16 Short
+        env:
+          MODE: ${{ inputs.mode }}
+          VM_TOPIC: ${{ inputs.topic }}
+          VM_SCRIPT: ${{ inputs.script }}
+          GENERATED_BACKGROUNDS: ${{ inputs.generated_backgrounds }}
+          HF_HUB_OFFLINE: "1"
+          TRANSFORMERS_OFFLINE: "1"
+          HF_DATASETS_OFFLINE: "1"
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: "1"
+        run: |
+          mkdir -p output
+          if [ "$MODE" = demo ]; then
+            python scripts/render_short.py --plan examples/cinematic-camera/shorts-plan.json --audio examples/cinematic-camera/neural-narration.wav --config "$RUNNER_TEMP/vm-config.json" --output output/youtube-short.mp4
+          else
+            printf '%s\n' "$VM_SCRIPT" > "$RUNNER_TEMP/script.txt"
+            policy=catalog
+            if [ "$GENERATED_BACKGROUNDS" = true ]; then policy=local_neural; fi
+            catalog_args=()
+            if [ -f projects/shorts-catalog.json ]; then catalog_args=(--catalog projects/shorts-catalog.json); fi
+            python scripts/render_short.py --topic "$VM_TOPIC" --script "$RUNNER_TEMP/script.txt" --config "$RUNNER_TEMP/vm-config.json" --background-policy "$policy" "${catalog_args[@]}" --output output/youtube-short.mp4
+          fi
+      - name: Save rendered Short, captions and QA
+        uses: actions/upload-artifact@v7
+        with:
+          name: visionary-minds-youtube-short
+          path: |
+            output/youtube-short.mp4
+            output/youtube-short.srt
+            output/youtube-short.report.json
+          if-no-files-found: error
+          retention-days: 7

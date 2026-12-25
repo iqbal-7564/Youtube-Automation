@@ -1,0 +1,96 @@
+{
+  "studio": "V6.0",
+  "title": "Visionary Minds - Local Neural Video",
+  "format": "square",
+  "preview": true,
+  "resolution": [
+    540,
+    540
+  ],
+  "fps": 30,
+  "voice": "operator-provided continuous local recording",
+  "audio_sha256": "bcb585acd2f2d80f2fa70cbfaf08cf033789ad3018399c6d0ea435a31b2cb62c",
+  "alignment": {
+    "method": "local-ASR-transcript-match",
+    "coverage": 1.0,
+    "matched_words": 17,
+    "expected_words": 17,
+    "total_frames": 257,
+    "not_forced_alignment": true
+  },
+  "timeline": [
+    {
+      "id": "intro",
+      "route": "photo",
+      "start": 0.0,
+      "end": 8.566666666666666,
+      "duration": 8.566666666666666,
+      "source": "local sd15-generated photographic-style image",
+      "source_metrics": {
+        "width": 512,
+        "height": 512,
+        "pixel_std": 75.965,
+        "edge_detail_proxy": 13.687,
+        "sha256": "859e072925b896856d13bfa86f47024af472703098dfc81ecf35ec05b55226fb"
+      },
+      "attempts": [
+        {
+          "seed": 72384,
+          "result": "technical QA pass"
+        }
+      ],
+      "identity_sha256": null
+    }
+  ],
+  "presenter": null,
+  "presenter_master_metrics": null,
+  "qa": {
+    "checks": {
+      "resolution": true,
+      "fps": true,
+      "h264": true,
+      "audio_expected": true,
+      "duration": true,
+      "decode": true
+    },
+    "passed": true,
+    "duration": 8.567
+  },
+  "sha256": "1bbe49ae1f683ed34bc3ba7201c4f8210da752f0be170c553228946bedcb696e",
+  "review_status": "PENDING_HUMAN_REVIEW",
+  "review_checklist": [
+    {
+      "id": "photo",
+      "check": "Photorealism: no plastic-looking skin, malformed hands, faces or physical objects."
+    },
+    {
+      "id": "identity",
+      "check": "Presenter remains the same identity across all shots."
+    },
+    {
+      "id": "sync",
+      "check": "Actual speech matches lip movement and captions."
+    },
+    {
+      "id": "motion",
+      "check": "No flicker, abrupt freezes, fake camera motion or unnatural body movement."
+    },
+    {
+      "id": "facts",
+      "check": "Facts, generated visuals, pronunciation and scientific accuracy are reviewed."
+    },
+    {
+      "id": "rights",
+      "check": "Consent, asset rights and exact checkpoint licenses are confirmed for intended use."
+    }
+  ],
+  "network": "Local file paths and offline mode; third-party executables require independently verified OS network isolation",
+  "photorealism": "A visual objective, not certified by technical metrics",
+  "model_inference": [
+    "asr",
+    "sd15"
+  ],
+  "injected_test_backend": false,
+  "published": false,
+  "music": "none"
+}

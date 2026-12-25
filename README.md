@@ -1,3 +1,13 @@
+# Visionary Minds V8.1 — local video and YouTube Shorts studio
+
+The latest local, no-generation-API-key studio is in [`visionary-minds-v8.1/`](visionary-minds-v8.1/). See the [V8.1 setup and usage guide](visionary-minds-v8.1/README.md) and [GitHub Shorts guide](visionary-minds-v8.1/GITHUB-SHORTS.md).
+
+To render a Short, open **Actions → Render YouTube Short (GitHub-hosted CPU) → Run workflow**. Choose `demo` or provide your topic and narration in `custom` mode. Download the resulting MP4, SRT and QA artifact. These new workflows do not publish to YouTube. The private self-hosted workflow requires a private repository and dedicated runner. Model weights are provisioned separately.
+
+The previous online automation remains below; its existing scheduled publishing workflow is independent of V8.1.
+
+---
+
 # MindBlownFacts — YouTube Automation Pipeline
 
 Fully automated pipeline that selects a world-facts topic, writes a retention-psychology script, generates an emotion-tuned voiceover, assembles a branded video with logo overlay and animated close scene, and uploads it to YouTube. Runs on GitHub Actions three times a day — two Shorts and one long-form standard video.

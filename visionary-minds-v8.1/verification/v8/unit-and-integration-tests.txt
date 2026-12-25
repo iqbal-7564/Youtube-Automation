@@ -1,0 +1,41 @@
+test_asr_aligned (test_v5.V5Tests.test_asr_aligned) ... ok
+test_asr_mismatch (test_v5.V5Tests.test_asr_mismatch) ... ok
+test_estimate_production_blocked (test_v5.V5Tests.test_estimate_production_blocked) ... ok
+test_estimated_label (test_v5.V5Tests.test_estimated_label) ... ok
+test_example (test_v5.V5Tests.test_example) ... ok
+test_injection_reject (test_v5.V5Tests.test_injection_reject) ... ok
+test_mixed_director (test_v5.V5Tests.test_mixed_director) ... ok
+test_model_needs (test_v5.V5Tests.test_model_needs) ... ok
+test_model_path_block (test_v5.V5Tests.test_model_path_block) ... ok
+test_motion_qa (test_v5.V5Tests.test_motion_qa) ... ok
+test_no_cgi_fallback (test_v5.V5Tests.test_no_cgi_fallback) ... ok
+test_no_remote_asset (test_v5.V5Tests.test_no_remote_asset) ... ok
+test_no_unlicensed_commercial (test_v5.V5Tests.test_no_unlicensed_commercial) ... ok
+test_preflight_unavailable (test_v5.V5Tests.test_preflight_unavailable) ... ok
+test_real_asset_pipeline (test_v5.V5Tests.test_real_asset_pipeline) ... ok
+test_rights_missing (test_v5.V5Tests.test_rights_missing) ... ok
+test_identity_master_once (test_v5_routing.Routing.test_identity_master_once) ... ok
+test_regenerate_same_route (test_v5_routing.Routing.test_regenerate_same_route) ... ok
+test_camera_topic_schematics (test_v7_adaptive.TestAdaptive.test_camera_topic_schematics) ... ok
+test_catalog (test_v7_adaptive.TestAdaptive.test_catalog) ... ok
+test_conversion_schematic (test_v7_adaptive.TestAdaptive.test_conversion_schematic) ... ok
+test_dpm_config (test_v7_adaptive.TestAdaptive.test_dpm_config) ... ok
+test_exact_motion_encode (test_v7_adaptive.TestAdaptive.test_exact_motion_encode) ... ok
+test_graphics_all_aspects_and_routes (test_v7_adaptive.TestAdaptive.test_graphics_all_aspects_and_routes) ... ok
+test_no_fabricated_numbers (test_v7_adaptive.TestAdaptive.test_no_fabricated_numbers) ... ok
+test_routing_order_independent (test_v7_adaptive.TestAdaptive.test_routing_order_independent) ... ok
+test_strict_validation (test_v7_adaptive.TestAdaptive.test_strict_validation) ... ok
+test_background_permissions_and_remote_block (test_v8_cinematic.CinematicTests.test_background_permissions_and_remote_block) ... ok
+test_caption_boundaries (test_v8_cinematic.CinematicTests.test_caption_boundaries) ... ok
+test_catalog_assigns_distinct_relevant_backgrounds (test_v8_cinematic.CinematicTests.test_catalog_assigns_distinct_relevant_backgrounds) ... ok
+test_encode_exact_frames (test_v8_cinematic.CinematicTests.test_encode_exact_frames) ... ok
+test_generic_no_photo_layouts (test_v8_cinematic.CinematicTests.test_generic_no_photo_layouts) ... ok
+test_graphic_layouts_dimensions (test_v8_cinematic.CinematicTests.test_graphic_layouts_dimensions) ... ok
+test_local_background_opt_in_needs (test_v8_cinematic.CinematicTests.test_local_background_opt_in_needs) ... ok
+test_local_background_pipeline_fixture (test_v8_cinematic.CinematicTests.test_local_background_pipeline_fixture) ... ok
+test_motion_locked_and_monotonic (test_v8_cinematic.CinematicTests.test_motion_locked_and_monotonic) ... ok
+
+----------------------------------------------------------------------
+Ran 36 tests in 35.869s
+
+OK

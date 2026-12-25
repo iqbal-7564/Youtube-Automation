@@ -1,0 +1,7 @@
+{
+ "title":"Quantum physics inside your phone",
+ "style":"talking-head",
+ "format":"shorts",
+ "notes":"Original code-generated CGI presenter with approximate audio-reactive mouth poses. Reuses V3.1's previously synthesized male narration; no new hosted services, no third-party assets. Not a real person. No music. The original scientific source links are documented in the earlier benchmark.",
+ "scenes":[{"title":"Quantum physics inside your phone","narration":"Inside the chip in your phone, something extraordinary happens. An electron can cross a barrier even when it doesn't have enough energy to climb over it. Its quantum wave fades inside that barrier, but there's still a chance of finding the electron on the other side. The thinner the barrier, the easier the crossing. Flash memory uses this effect to store electric charge, and remember your data.","visual":"procedural_head","audio":"../legacy-v31/documentary-narration.wav","seconds":30}]
+}

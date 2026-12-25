@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+models/
+output/
+.vm-ci/
+config.v6.cpu.generated.json
+config.v7.quality.generated.json
+config.local.json
+.env
+.env.*
+*.partial
+*.pem
+*.key

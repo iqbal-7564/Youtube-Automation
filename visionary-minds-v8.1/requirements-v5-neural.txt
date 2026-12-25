@@ -1,0 +1,14 @@
+# Install a compatible PyTorch wheel first, according to your CPU/CUDA hardware.
+diffusers>=0.32,<1
+transformers>=4.45,<5
+accelerate>=1,<2
+huggingface-hub>=0.28,<2
+safetensors>=0.4
+sentencepiece>=0.2
+protobuf>=4
+kokoro>=0.9.2,<1
+soundfile>=0.12
+faster-whisper>=1.1,<2
+
+misaki[en]>=0.9.4,<1
+espeakng-loader>=0.2.4,<1

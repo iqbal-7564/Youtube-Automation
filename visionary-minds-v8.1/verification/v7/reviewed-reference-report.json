@@ -1,0 +1,205 @@
+{
+  "studio": "V7.0",
+  "title": "How a camera captures light",
+  "format": "square",
+  "preview": true,
+  "resolution": [
+    540,
+    540
+  ],
+  "fps": 30,
+  "voice": "operator-provided continuous local recording",
+  "audio_sha256": "5c3bc6ab1e881304b76692653bc71134f601d840cf4598f30603143889c52359",
+  "alignment": {
+    "method": "local-ASR-transcript-match",
+    "coverage": 1.0,
+    "matched_words": 51,
+    "expected_words": 51,
+    "total_frames": 756,
+    "not_forced_alignment": true
+  },
+  "timeline": [
+    {
+      "id": "s001",
+      "route": "asset_video",
+      "visual_intent": "subject-specific reviewed camera illustration",
+      "rationale": "Locally produced replacement after rejecting off-topic diffusion output. Original locally generated Blender camera product visualization and SD1.5 DPM neural lens still, edited by local FFmpeg; synthetic imagery, not filmed footage.",
+      "start": 0.0,
+      "end": 3.7333333333333334,
+      "duration": 3.7333333333333334,
+      "source": "operator-provided local asset; rights declaration in plan",
+      "source_metrics": {
+        "duration": 4.2,
+        "dimensions": [
+          540,
+          540
+        ],
+        "sample_count": 19,
+        "mean_frame_change": 5.5379,
+        "near_static_fraction": 0.0,
+        "motion_check": false,
+        "sha256": "47da65408e5d9f3e18827d6a038dcdf583deadea7ebcf447b7d6cb068668acb2"
+      },
+      "attempts": [],
+      "identity_sha256": null
+    },
+    {
+      "id": "s002",
+      "route": "diagram",
+      "visual_intent": "process / sequence",
+      "rationale": "Sequential phrases identify a process; stages are extracted from the narration.",
+      "start": 3.7333333333333334,
+      "end": 8.4,
+      "duration": 4.666666666666667,
+      "source": "local original animated graphic from storyboard data; not photorealistic footage",
+      "source_metrics": {
+        "width": 540,
+        "height": 540,
+        "pixel_std": 31.183,
+        "edge_detail_proxy": 9.928,
+        "sha256": "7eba0b072464660f4cf4c3386005dd0602b4a5f15d7a227d29ca9744c41db3fa"
+      },
+      "attempts": [],
+      "identity_sha256": null
+    },
+    {
+      "id": "s003",
+      "route": "comparison",
+      "visual_intent": "side-by-side comparison",
+      "rationale": "The narration explicitly contrasts two alternatives.",
+      "start": 8.4,
+      "end": 14.0,
+      "duration": 5.6,
+      "source": "local original animated graphic from storyboard data; not photorealistic footage",
+      "source_metrics": {
+        "width": 540,
+        "height": 540,
+        "pixel_std": 49.413,
+        "edge_detail_proxy": 18.169,
+        "sha256": "10098fbc15a525ef994a2d9c35f3bf8a20af732354988280275899c7ed8dc328"
+      },
+      "attempts": [],
+      "identity_sha256": null
+    },
+    {
+      "id": "s004",
+      "route": "diagram",
+      "visual_intent": "input-to-output mechanism",
+      "rationale": "The sentence explicitly names an input and its transformed output; use an explanatory flow diagram.",
+      "start": 14.0,
+      "end": 20.166666666666668,
+      "duration": 6.166666666666667,
+      "source": "local original animated graphic from storyboard data; not photorealistic footage",
+      "source_metrics": {
+        "width": 540,
+        "height": 540,
+        "pixel_std": 36.381,
+        "edge_detail_proxy": 12.465,
+        "sha256": "9f2c47864c553d66426aee64931e84923239580b6541e492c9da0bbcb42c089a"
+      },
+      "attempts": [],
+      "identity_sha256": null
+    },
+    {
+      "id": "s005",
+      "route": "text",
+      "visual_intent": "takeaway emphasis",
+      "rationale": "Summary or takeaway language calls for concise typography.",
+      "start": 20.166666666666668,
+      "end": 25.2,
+      "duration": 5.033333333333333,
+      "source": "local original animated graphic from storyboard data; not photorealistic footage",
+      "source_metrics": {
+        "width": 540,
+        "height": 540,
+        "pixel_std": 44.866,
+        "edge_detail_proxy": 17.017,
+        "sha256": "3228a86e4a5161740f07c8b7e2372d662847eab1aa6085f656b28a59285210ba"
+      },
+      "attempts": [],
+      "identity_sha256": null
+    }
+  ],
+  "presenter": null,
+  "presenter_master_metrics": null,
+  "qa": {
+    "checks": {
+      "resolution": true,
+      "fps": true,
+      "h264": true,
+      "audio_expected": true,
+      "duration": true,
+      "decode": true
+    },
+    "passed": true,
+    "duration": 25.2
+  },
+  "sha256": "f2687fee0dfa3b879b0dc10c49a3f8ec04cacf442f429626a7eddc072ac1c378",
+  "review_status": "PENDING_HUMAN_REVIEW",
+  "review_checklist": [
+    {
+      "id": "photo",
+      "check": "Photorealism: no plastic-looking skin, malformed hands, faces or physical objects."
+    },
+    {
+      "id": "identity",
+      "check": "Presenter remains the same identity across all shots."
+    },
+    {
+      "id": "sync",
+      "check": "Actual speech matches lip movement and captions."
+    },
+    {
+      "id": "motion",
+      "check": "No flicker, abrupt freezes, fake camera motion or unnatural body movement."
+    },
+    {
+      "id": "facts",
+      "check": "Facts, generated visuals, pronunciation and scientific accuracy are reviewed."
+    },
+    {
+      "id": "rights",
+      "check": "Consent, asset rights and exact checkpoint licenses are confirmed for intended use."
+    }
+  ],
+  "network": "Local file paths and offline mode; third-party executables require independently verified OS network isolation",
+  "photorealism": "A visual objective, not certified by technical metrics",
+  "model_inference": [
+    "asr"
+  ],
+  "injected_test_backend": false,
+  "published": false,
+  "music": "none",
+  "editorial_revision": {
+    "original_voice": "Local Kokoro am_michael synthetic male narration; reused from initial run, verified by identical source SHA-256",
+    "first_pass_alignment": {
+      "method": "local-ASR-transcript-match",
+      "coverage": 1.0,
+      "matched_words": 51,
+      "expected_words": 51,
+      "total_frames": 756,
+      "not_forced_alignment": true
+    },
+    "first_pass_technical_qa": {
+      "checks": {
+        "resolution": true,
+        "fps": true,
+        "h264": true,
+        "audio_expected": true,
+        "duration": true,
+        "decode": true
+      },
+      "passed": true,
+      "duration": 25.2
+    },
+    "revisions": [
+      "Rejected two subject-inaccurate initial diffusion photos",
+      "Replaced the opening shot with a locally produced camera visual",
+      "Automatically rerouted the conversion sentence to a topic-specific animated signal diagram"
+    ],
+    "replacement_source": "Original locally generated Blender camera product visualization and SD1.5 DPM neural lens still, edited by local FFmpeg; synthetic imagery, not filmed footage.",
+    "replacement_asset_sha256": "47da65408e5d9f3e18827d6a038dcdf583deadea7ebcf447b7d6cb068668acb2",
+    "review": "Assistant reviewed subject relevance; professional human aesthetic approval is not claimed",
+    "model_setup": "No hosted generation APIs or keys used. Local model files and local FFmpeg were used."
+  }
+}

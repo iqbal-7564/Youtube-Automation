@@ -1,0 +1,11 @@
+{
+ "title":"A closer look at your phone",
+ "style":"product",
+ "format":"youtube",
+ "notes":"Original illustrative CGI from V3.1; this is a silent product concept preview, not a claim about a real brand.",
+ "scenes":[
+ {"title":"A closer look","narration":"Designed for the everyday.","visual":"image","asset":"phone-cgi.png","seconds":4},
+ {"title":"What is inside?","narration":"Explore a phone's microchip.","visual":"image","asset":"chip-cgi.png","seconds":4},
+ {"title":"See the whole story","narration":"From the screen to the silicon.","visual":"text","seconds":4}
+ ]
+}

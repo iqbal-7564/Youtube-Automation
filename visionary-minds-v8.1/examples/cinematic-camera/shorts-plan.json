@@ -1,0 +1,123 @@
+{
+  "version": 5,
+  "title": "How a camera captures light",
+  "style": "documentary",
+  "format": "shorts",
+  "visual_profile": "cinematic",
+  "presenter": {
+    "name": "Studio host",
+    "portrait": "",
+    "portrait_prompt": "Photorealistic fictional adult male science documentary presenter, 35–45 years, warm approachable expression, mid-chest portrait, natural skin texture, soft window key light, muted studio background, realistic eyes, professional camera, no lettering.",
+    "driving_video": "",
+    "approved_sha256": "",
+    "rights": ""
+  },
+  "shots": [
+    {
+      "id": "s001",
+      "title": "A camera captures light through a physical glass lens",
+      "narration": "A camera captures light through a physical glass lens.",
+      "route": "asset_image",
+      "prompt": "",
+      "asset": "camera-desk.png",
+      "reference": "",
+      "rights": "Original locally modeled and rendered Blender generic camera on oak desk; synthetic product illustration.",
+      "camera": "real product photography, eye-level three-quarter view with contextual surroundings",
+      "seed": 202601,
+      "labels": [],
+      "values": [],
+      "visual_intent": "authorized local image B-roll",
+      "rationale": "Opt-in local catalog match: 6 scene keywords; exact tag phrase length 3. User-declared asset provenance retained.",
+      "background": "",
+      "background_rights": "",
+      "motion_style": "auto"
+    },
+    {
+      "id": "s002",
+      "title": "How it works",
+      "narration": "First light enters the lens, then reaches the image sensor.",
+      "route": "diagram",
+      "prompt": "",
+      "asset": "",
+      "reference": "",
+      "rights": "",
+      "camera": "progressive process graphic",
+      "seed": 202602,
+      "labels": [
+        "light enters the lens",
+        "reaches the image sensor"
+      ],
+      "values": [],
+      "visual_intent": "process / sequence",
+      "rationale": "Sequential phrases identify a process; stages are extracted from the narration. Context plate: 5 scene tags; original graphic retained.",
+      "background": "neural-lens.png",
+      "background_rights": "Original local SD1.5 DPM-generated lens image from V7; synthetic photographic illustration.",
+      "motion_style": "auto"
+    },
+    {
+      "id": "s003",
+      "title": "Compare",
+      "narration": "A wide aperture admits more light, whereas a narrow aperture admits less.",
+      "route": "comparison",
+      "prompt": "",
+      "asset": "",
+      "reference": "",
+      "rights": "",
+      "camera": "side-by-side cards with staged reveal",
+      "seed": 202603,
+      "labels": [
+        "A wide aperture admits more light",
+        "a narrow aperture admits less"
+      ],
+      "values": [],
+      "visual_intent": "side-by-side comparison",
+      "rationale": "The narration explicitly contrasts two alternatives. Context plate: 5 scene tags; original graphic retained.",
+      "background": "aperture-macro.png",
+      "background_rights": "Original locally modeled Blender aperture assembly; qualitative illustration.",
+      "motion_style": "auto"
+    },
+    {
+      "id": "s004",
+      "title": "Conversion",
+      "narration": "Inside the camera, the electronic sensor converts light into an electrical signal.",
+      "route": "diagram",
+      "prompt": "",
+      "asset": "",
+      "reference": "",
+      "rights": "",
+      "camera": "animated transformation diagram",
+      "seed": 202604,
+      "labels": [
+        "light",
+        "an electrical signal"
+      ],
+      "values": [],
+      "visual_intent": "input-to-output mechanism",
+      "rationale": "The sentence explicitly names an input and its transformed output; use an explanatory flow diagram. Context plate: 6 scene tags; original graphic retained.",
+      "background": "sensor-board.png",
+      "background_rights": "Original locally modeled Blender sensor circuit board; qualitative synthetic visualization, not a specific real sensor.",
+      "motion_style": "auto"
+    },
+    {
+      "id": "s005",
+      "title": "Takeaway",
+      "narration": "Remember: light, focus and exposure shape every photograph.",
+      "route": "text",
+      "prompt": "",
+      "asset": "",
+      "reference": "",
+      "rights": "",
+      "camera": "kinetic text reveal",
+      "seed": 202605,
+      "labels": [],
+      "values": [],
+      "visual_intent": "takeaway emphasis",
+      "rationale": "Summary or takeaway language calls for concise typography. Context plate: 6 scene tags; original graphic retained.",
+      "background": "procedural-camera.png",
+      "background_rights": "Original local Blender generic camera from V7; synthetic product illustration.",
+      "motion_style": "auto"
+    }
+  ],
+  "notes": "User-supplied script; verify real-world facts, generated shot content and rights.",
+  "background_policy": "catalog"
+}

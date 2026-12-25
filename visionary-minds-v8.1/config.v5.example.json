@@ -1,0 +1,13 @@
+{
+  "device":"cuda",
+  "flux":{"path":"models/flux-schnell","offload":true,"steps":4,"long_edge":1024},
+  "kokoro":{"voice":"am_michael","lang":"a","speed":1.0},
+  "asr":{"path":"models/whisper-small-ct2","device":"cpu","compute_type":"int8","language":"en"},
+  "sadtalker":{"repo":"models/SadTalker","python":"models/sadtalker-env/Scripts/python.exe","checkpoints":"models/SadTalker/checkpoints","size":512,"still":true},
+  "musetalk":{"repo":"models/MuseTalk","python":"models/musetalk-env/Scripts/python.exe","unet":"models/MuseTalk/models/musetalkV15/unet.pth","unet_config":"models/MuseTalk/models/musetalkV15/musetalk.json","whisper":"models/MuseTalk/models/whisper","vae_type":"sd-vae","extra_args":[]},
+  "wan":{"repo":"models/Wan2.2","python":"models/wan-env/Scripts/python.exe","weights":"models/Wan2.2-TI2V-5B","size_portrait":"704*1280","size_landscape":"1280*704","max_seconds":5,"fps":24},
+  "presenter_backend":"sadtalker",
+  "gguf":"models/local-instruct.gguf",
+  "quality":{"min_motion":0.12,"max_freeze_fraction":0.8,"min_asr_coverage":0.88,"max_shot_seconds":12},
+  "rights":{"commercial":false,"approved":[]}
+}

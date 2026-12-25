@@ -1,0 +1,14 @@
+test_camera_topic_schematics (test_v7_adaptive.TestAdaptive.test_camera_topic_schematics) ... ok
+test_catalog (test_v7_adaptive.TestAdaptive.test_catalog) ... ok
+test_conversion_schematic (test_v7_adaptive.TestAdaptive.test_conversion_schematic) ... ok
+test_dpm_config (test_v7_adaptive.TestAdaptive.test_dpm_config) ... ok
+test_exact_motion_encode (test_v7_adaptive.TestAdaptive.test_exact_motion_encode) ... ok
+test_graphics_all_aspects_and_routes (test_v7_adaptive.TestAdaptive.test_graphics_all_aspects_and_routes) ... ok
+test_no_fabricated_numbers (test_v7_adaptive.TestAdaptive.test_no_fabricated_numbers) ... ok
+test_routing_order_independent (test_v7_adaptive.TestAdaptive.test_routing_order_independent) ... ok
+test_strict_validation (test_v7_adaptive.TestAdaptive.test_strict_validation) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.819s
+
+OK

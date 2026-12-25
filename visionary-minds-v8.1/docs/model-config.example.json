@@ -1,0 +1,17 @@
+{
+  "gguf": "/absolute/path/to/instruct-model.gguf",
+  "context": 4096,
+  "gpu_layers": 0,
+  "device": "cuda",
+  "image_model": "/absolute/path/to/local-diffusers-model",
+  "image_size": 768,
+  "steps": 25,
+  "voice": "am_michael",
+  "language": "a",
+  "speed": 1,
+  "portrait": "/absolute/path/to/authorized-presenter.png",
+  "adapters": {
+    "video": ["python", "-m", "studio.adapters", "cogvideox", "--model", "/absolute/path/to/CogVideoX", "--device", "cuda", "--offload", "--prompt", "{prompt}", "--seed", "{seed}", "--output", "{output}"],
+    "talking_head": ["python", "-m", "studio.adapters", "sadtalker", "--repo", "/absolute/path/to/SadTalker", "--python", "/absolute/path/to/sadtalker-venv/python", "--portrait", "{portrait}", "--audio", "{audio}", "--output", "{output}"]
+  }
+}

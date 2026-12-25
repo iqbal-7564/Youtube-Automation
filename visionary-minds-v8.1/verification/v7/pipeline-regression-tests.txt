@@ -1,0 +1,23 @@
+test_asr_aligned (test_v5.V5Tests.test_asr_aligned) ... ok
+test_asr_mismatch (test_v5.V5Tests.test_asr_mismatch) ... ok
+test_estimate_production_blocked (test_v5.V5Tests.test_estimate_production_blocked) ... ok
+test_estimated_label (test_v5.V5Tests.test_estimated_label) ... ok
+test_example (test_v5.V5Tests.test_example) ... ok
+test_injection_reject (test_v5.V5Tests.test_injection_reject) ... ok
+test_mixed_director (test_v5.V5Tests.test_mixed_director) ... ok
+test_model_needs (test_v5.V5Tests.test_model_needs) ... ok
+test_model_path_block (test_v5.V5Tests.test_model_path_block) ... ok
+test_motion_qa (test_v5.V5Tests.test_motion_qa) ... ok
+test_no_cgi_fallback (test_v5.V5Tests.test_no_cgi_fallback) ... ok
+test_no_remote_asset (test_v5.V5Tests.test_no_remote_asset) ... ok
+test_no_unlicensed_commercial (test_v5.V5Tests.test_no_unlicensed_commercial) ... ok
+test_preflight_unavailable (test_v5.V5Tests.test_preflight_unavailable) ... ok
+test_real_asset_pipeline (test_v5.V5Tests.test_real_asset_pipeline) ... ok
+test_rights_missing (test_v5.V5Tests.test_rights_missing) ... ok
+test_identity_master_once (test_v5_routing.Routing.test_identity_master_once) ... ok
+test_regenerate_same_route (test_v5_routing.Routing.test_regenerate_same_route) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 19.279s
+
+OK

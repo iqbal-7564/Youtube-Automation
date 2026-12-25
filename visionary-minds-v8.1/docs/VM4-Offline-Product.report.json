@@ -1,0 +1,57 @@
+{
+  "studio": "V4.0",
+  "title": "A closer look at your phone",
+  "format": "youtube",
+  "style": "product",
+  "resolution": [
+    960,
+    540
+  ],
+  "preview": true,
+  "voice_mode": "silent",
+  "timeline": [
+    {
+      "title": "A closer look",
+      "visual": "image",
+      "visual_provenance": "operator-provided local asset",
+      "voice": "silence",
+      "start": 0,
+      "duration": 4.0
+    },
+    {
+      "title": "What is inside?",
+      "visual": "image",
+      "visual_provenance": "operator-provided local asset",
+      "voice": "silence",
+      "start": 4.0,
+      "duration": 4.0
+    },
+    {
+      "title": "See the whole story",
+      "visual": "text",
+      "visual_provenance": "procedural graphic",
+      "voice": "silence",
+      "start": 8.0,
+      "duration": 4.0
+    }
+  ],
+  "qa": {
+    "checks": {
+      "resolution": true,
+      "fps": true,
+      "h264": true,
+      "audio_expected": true,
+      "duration": true,
+      "decode": true
+    },
+    "passed": true,
+    "duration": 12.0
+  },
+  "sha256": "e1c3f037298dbe7325465b01ff037fd104339562ab4ce4a815124caf4fe42ba3",
+  "rendering": "local; configured third-party adapters require independent offline verification",
+  "captions": "Approximate phrase timing, not forced alignment",
+  "editorial_review": "Required: factual claims, rights, visual realism and lip sync are not established by technical QA.",
+  "notes": "Original illustrative CGI from V3.1; this is a silent product concept preview, not a claim about a real brand.",
+  "published": false,
+  "music": "none added"
+}

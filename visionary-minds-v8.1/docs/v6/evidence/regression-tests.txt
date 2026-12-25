@@ -1,0 +1,65 @@
+test_procedural_plan (test_presenter.PresenterTests.test_procedural_plan) ... ok
+test_silence_closes_mouth (test_presenter.PresenterTests.test_silence_closes_mouth) ... ok
+test_text_visemes (test_presenter.PresenterTests.test_text_visemes) ... ok
+test_blocked_install_does_not_run (test_setup.SetupTests.test_blocked_install_does_not_run) ... No installs/downloads started; resolve prerequisites above.
+ok
+test_cache_config (test_setup.SetupTests.test_cache_config) ... ok
+test_completed_stage_is_resumable (test_setup.SetupTests.test_completed_stage_is_resumable) ... {
+  "blockers": [
+    "No GPU"
+  ],
+  "ready_to_install": false
+}
+
+=== dummy ===
+Already completed: dummy
+ok
+test_failed_stage_not_completed (test_setup.SetupTests.test_failed_stage_not_completed) ... 
+=== failed ===
+ok
+test_no_gpu_blocks_full (test_setup.SetupTests.test_no_gpu_blocks_full) ... ok
+test_profiles (test_setup.SetupTests.test_profiles) ... ok
+test_adapter_contract (test_studio.StudioTests.test_adapter_contract) ... ok
+test_bad_chart (test_studio.StudioTests.test_bad_chart) ... ok
+test_bad_path (test_studio.StudioTests.test_bad_path) ... ok
+test_captions (test_studio.StudioTests.test_captions) ... ok
+test_dialogue (test_studio.StudioTests.test_dialogue) ... ok
+test_example_plans (test_studio.StudioTests.test_example_plans) ... ok
+test_formats (test_studio.StudioTests.test_formats) ... ok
+test_local_render (test_studio.StudioTests.test_local_render) ... ok
+test_manual_empty (test_studio.StudioTests.test_manual_empty) ... ok
+test_missing_adapter (test_studio.StudioTests.test_missing_adapter) ... ok
+test_no_overwrite (test_studio.StudioTests.test_no_overwrite) ... ok
+test_styles (test_studio.StudioTests.test_styles) ... ok
+test_talking_head_fail_closed (test_studio.StudioTests.test_talking_head_fail_closed) ... ok
+test_unknown_field (test_studio.StudioTests.test_unknown_field) ... ok
+test_asr_aligned (test_v5.V5Tests.test_asr_aligned) ... ok
+test_asr_mismatch (test_v5.V5Tests.test_asr_mismatch) ... ok
+test_estimate_production_blocked (test_v5.V5Tests.test_estimate_production_blocked) ... ok
+test_estimated_label (test_v5.V5Tests.test_estimated_label) ... ok
+test_example (test_v5.V5Tests.test_example) ... ok
+test_injection_reject (test_v5.V5Tests.test_injection_reject) ... ok
+test_mixed_director (test_v5.V5Tests.test_mixed_director) ... ok
+test_model_needs (test_v5.V5Tests.test_model_needs) ... ok
+test_model_path_block (test_v5.V5Tests.test_model_path_block) ... ok
+test_motion_qa (test_v5.V5Tests.test_motion_qa) ... ok
+test_no_cgi_fallback (test_v5.V5Tests.test_no_cgi_fallback) ... ok
+test_no_remote_asset (test_v5.V5Tests.test_no_remote_asset) ... ok
+test_no_unlicensed_commercial (test_v5.V5Tests.test_no_unlicensed_commercial) ... ok
+test_preflight_unavailable (test_v5.V5Tests.test_preflight_unavailable) ... ok
+test_real_asset_pipeline (test_v5.V5Tests.test_real_asset_pipeline) ... ok
+test_rights_missing (test_v5.V5Tests.test_rights_missing) ... ok
+test_identity_master_once (test_v5_routing.Routing.test_identity_master_once) ... ok
+test_regenerate_same_route (test_v5_routing.Routing.test_regenerate_same_route) ... ok
+test_changed_checkpoint_invalidates_evidence (test_v6.V6Tests.test_changed_checkpoint_invalidates_evidence) ... ok
+test_exclusive_lock (test_v6.V6Tests.test_exclusive_lock) ... ok
+test_explicit_cpu_backend_routes (test_v6.V6Tests.test_explicit_cpu_backend_routes) ... ok
+test_model_manifest_pins (test_v6.V6Tests.test_model_manifest_pins) ... ok
+test_persistent_jobs (test_v6.V6Tests.test_persistent_jobs) ... ok
+test_receipt_not_accepted_with_missing_weights (test_v6.V6Tests.test_receipt_not_accepted_with_missing_weights) ... ok
+test_restart_recovers_interrupted_jobs (test_v6.V6Tests.test_restart_recovers_interrupted_jobs) ... ok
+
+----------------------------------------------------------------------
+Ran 48 tests in 19.785s
+
+OK
