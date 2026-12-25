@@ -1,8 +1,8 @@
 # V8.1 — YouTube Shorts and GitHub Actions
 
-Create a 9:16, 1080×1920, 30 fps H.264/AAC MP4 with actual local Whisper transcript timing. The workflow validates a final duration of at most 180 seconds. It can automatically select a bundled topic and original narration. It does not upload to YouTube or claim that a video automatically satisfies every YouTube policy. Upload the artifact yourself through YouTube Studio.
+Create a 9:16, 1080×1920, 30 fps H.264/AAC MP4 with actual local Whisper transcript timing. The workflow validates a final duration of at most 180 seconds. It can automatically select a bundled topic and original narration. The hosted workflow uploads directly to YouTube and requests a private scheduled release at noon or 6 PM Pakistan time. It does not claim that automatic technical checks prove factual, visual, licensing or YouTube policy compliance.
 
-## 1. GitHub-hosted workflow (no custom credentials)
+## 1. GitHub-hosted workflow (no generation API key)
 
 1. In this repository, V8.1 lives in `visionary-minds-v8.1/`. The root `.github/workflows/render-shorts*.yml` files are already configured for this location. Run local commands from `visionary-minds-v8.1/`. The older standalone workflow copies inside that folder are for standalone deployment only.
 2. Open GitHub repository → **Actions** → **Render YouTube Short (GitHub-hosted CPU)** → **Run workflow**.
@@ -10,13 +10,29 @@ Create a 9:16, 1080×1920, 30 fps H.264/AAC MP4 with actual local Whisper transc
 4. Select **demo** for the bundled camera Short (locally produced original visual assets and male Kokoro recording). It downloads only the public pinned Whisper weights and renders the vertical project with exact ASR timing.
 5. Select **custom** for a topic and user-supplied narration. Keep the script within 300 words and use short sentences or one scene per line (26 words maximum per shot). The workflow provisions public Kokoro, Whisper, SD1.5 and LCM weights, generates local neural speech and still imagery, creates the video, and checks media quality. No LLM topic discovery and no hosted inference API.
 6. Optionally commit your authorized tagged media catalog at `projects/shorts-catalog.json`, with referenced assets in the repository. Set **generated_backgrounds** to allow local neural topic-matched backgrounds for unmatched graphic scenes. The catalog-only setting uses the procedural cinematic layouts for unmatched scenes.
-7. When the job succeeds, download the **visionary-minds-youtube-short** artifact. It contains the MP4, SRT, and QA report; auto mode also includes `selection.json` and `narration.txt` with the exact chosen topic, category and narration. Watch and review the video before uploading.
+7. Leave **publish_to_youtube** enabled (default) for Auto or Custom. The workflow uploads the finished video directly to the connected YouTube channel, schedules it for an eligible publication slot, and retains a small receipt and QA artifact rather than the MP4. Demo and explicit publish-disabled manual runs remain previews only.
 
 GitHub's standard hosted runner is CPU-only; hosted runner capacity, storage, usage allowances, access to pinned public model files and timeouts vary. The demo is light and uses a verified 0.45 GiB Whisper checkpoint. Auto and custom modes can download about 3.44 GiB of model files plus Python dependencies; installing models and CPU generation can take considerable time. The repository is not the model store, and no weights or credentials should be committed. Review asset rights and checkpoint licenses before any commercial or monetized upload. Hosted workflows restore a best-effort cache of public model weights keyed by the pinned manifest; cache misses download weights and every run verifies the file sizes and SHA-256 hashes. Cache eviction or repository limits may require redownloads. The renderer sets offline flags and uses only local checkpoints. A GitHub-hosted Actions environment may communicate with GitHub and download services during provisioning; it is not an air-gapped machine. No GitHub Actions execution has been performed in the development workspace; hosted behavior must be verified in your actual repository.
 
-### Automatic daily schedule
+### Automatic daily publication
 
-The hosted workflow runs daily at **04:30 UTC / 09:30 Pakistan time** on the default branch, in auto mode with local neural backgrounds enabled. No manual topic input or API keys are required for generation. GitHub may delay or skip individual scheduled runs, and runner availability or the repository's Actions settings can affect execution. To pause the schedule, disable the workflow in GitHub Actions or remove its `schedule` trigger. The previous online publishing workflow is independent and unchanged. This workflow only saves an artifact, never uploads to YouTube.
+| Start render in Pakistan | Requested public YouTube release | UTC release |
+| --- | --- | --- |
+| 07:45 AM | 12:00 PM | 07:00 |
+| 01:45 PM | 06:00 PM | 13:00 |
+
+The GitHub cron schedules are `45 2 * * *` and `45 8 * * *` (UTC). The early start gives the CPU runner four hours and fifteen minutes for provisioning, rendering and uploading. YouTube receives a private upload with `status.publishAt` set to the target time. GitHub can delay/skip scheduled jobs, and YouTube processing or account restrictions can affect actual release. Late slots are rejected instead of requesting an immediate public post.
+
+Manual publishing-enabled runs pick the next noon/6 PM slot with at least 3 hours 15 minutes of lead time at original run creation. Retrying a run does not move it to another slot. The same workflow is serialized, and a slot-specific GitHub artifact is claimed before uploading. If that slot already has a claim, the duplicate run skips. If an upload is ambiguous or fails after the claim was saved, inspect YouTube Studio and the receipt before manually removing the claim; never delete it blindly. The claim expires after seven days, beyond the allowed publication window.
+
+**Existing repository configuration:** set these only as GitHub Actions secrets, never in code:
+- `YOUTUBE_CLIENT_ID`
+- `YOUTUBE_CLIENT_SECRET`
+- `YOUTUBE_REFRESH_TOKEN`
+
+The refresh token must permit YouTube video uploads on the intended channel. The existing `VM_FREE_TIER_CONFIRMED` Actions variable must equal `1` (confirm your quota first). The optional `YOUTUBE_MADE_FOR_KIDS` Actions variable may be `true` or `false`; the existing project's general-audience default is `false`. Verify this designation with your channel's actual audience and update the variable if needed. Generated realistic imagery is disclosed in the metadata and description; no human editorial approval is claimed. Automated publishing uses the original editorial topic library and verified technical checks, but human review and responsibility for facts, visual quality and licenses remain important.
+
+The previous **Cinematic production** workflow is now manual-only for publishing; its smoke-test branch trigger stays intact. No new scheduled legacy uploads will be started by that workflow. Manual legacy uploads can still publish if explicitly run. To pause V8.1 automatic publishing, disable its workflow or remove the two schedule triggers. Existing scheduled YouTube videos must be managed in YouTube Studio.
 
 ## 2. Private self-hosted workflow (recommended for repeated full generation)
 
@@ -53,10 +69,13 @@ For your own topic and short script, omit `--plan` and `--audio`, use `--topic "
 
 ## Validation scope
 
-The original V8 render pipeline supports portrait/full resolution. The V8.1 demo was rendered on the local CPU with actual Whisper alignment and verified resolution and audio. The workflow scripts validate YAML and shell syntax, and pinned model provisioning was tested against the real installed checkpoint files in offline mode. The GitHub-hosted VM jobs, hosted downloads and throughput have not been run here; the custom path still depends on hardware, dependency installation, checkpoint access, topic/visual quality and actual script length.
+The original V8 render pipeline supports portrait/full resolution. The V8.1 demo was rendered on the local CPU with actual Whisper alignment and verified resolution and audio. The workflow scripts validate YAML and shell syntax, and pinned model provisioning was tested against the real installed checkpoint files in offline mode. The scheduling, mocked resumable upload, duplicate prevention, and actual local MP4 publishing gate have been tested. Live YouTube OAuth, scheduled upload and hosted GitHub jobs have not been executed here; the custom path still depends on hardware, dependency installation, checkpoint access, topic/visual quality and actual script length.
 
 Official docs:
 - https://support.google.com/youtube/answer/15424877
 - https://docs.github.com/en/actions/concepts/workflows-and-actions/workflow-artifacts
 - https://docs.github.com/en/actions/reference/runners/github-hosted-runners
 - https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners
+
+- https://developers.google.com/youtube/data/reference/rest/v3/videos
+- https://developers.google.com/youtube/data/guides/using_resumable_upload_protocol

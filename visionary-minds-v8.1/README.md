@@ -1,6 +1,6 @@
 # Visionary Minds V8.1 — Shorts + GitHub workflow
 
-V8.1 adds full vertical Shorts export verification, pinned local model provisioning, and GitHub-hosted/private self-hosted Actions workflows. **Automatic Shorts:** the hosted workflow selects an original topic and narration from a 30-topic local library by default; click Run workflow without filling either field, or let its daily 04:30 UTC schedule (09:30 Pakistan time) run. It saves render artifacts without publishing to YouTube. Read [GITHUB-SHORTS.md](GITHUB-SHORTS.md) to use GitHub.
+V8.1 adds full vertical Shorts export verification, pinned local model provisioning, and GitHub-hosted/private self-hosted Actions workflows. **Automatic Shorts:** the hosted workflow selects an original topic and narration from a 30-topic local library by default; click Run workflow without filling either field, or let its twice-daily publishing schedule run. It renders early, uploads directly to YouTube using the existing OAuth secrets, and schedules public release for 12:00 and 18:00 Pakistan time. Publication receipts and technical QA are retained; no normal video artifact download is needed. Read [GITHUB-SHORTS.md](GITHUB-SHORTS.md) to use GitHub.
 
 V8 adds topic-matched visual context, varied material-based compositions, native 30-fps graphic animation, stable still-image framing, and shot-bounded captions. Read [CINEMATIC-V8.md](CINEMATIC-V8.md).
 

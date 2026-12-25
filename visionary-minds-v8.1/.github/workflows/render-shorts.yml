@@ -1,8 +1,9 @@
 name: Render YouTube Short (GitHub-hosted CPU)
 on:
   schedule:
-    # Daily 09:30 Pakistan time (04:30 UTC). Renders an artifact, never publishes.
-    - cron: '30 4 * * *'
+    # Start 4h15 early: publish at 12:00 and 18:00 PKT (07:00/13:00 UTC).
+    - cron: '45 2 * * *'
+    - cron: '45 8 * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -21,6 +22,11 @@ on:
         type: string
         required: false
         default: ""
+      publish_to_youtube:
+        description: "Schedule direct YouTube publication (auto/custom; demo is preview only)"
+        type: boolean
+        required: false
+        default: true
       generated_backgrounds:
         description: "Generate relevant graphic backgrounds locally (slower)"
         type: boolean
@@ -28,6 +34,7 @@ on:
         default: true
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: visionary-minds-hosted-${{ github.ref }}
   cancel-in-progress: false
@@ -37,6 +44,7 @@ jobs:
     timeout-minutes: 180
     env:
       MODE: ${{ inputs.mode || 'auto' }}
+      PUBLISH: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.publish_to_youtube) && (inputs.mode || 'auto') != 'demo' }}
     steps:
       - name: Checkout project
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -46,8 +54,29 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.12'
+      - name: Determine publication slot and check duplicate claim
+        id: slot
+        if: env.PUBLISH == 'true'
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+          SCHEDULE_CRON: ${{ github.event.schedule }}
+        run: |
+          set -euo pipefail
+          mkdir -p output
+          python scripts/schedule_upload.py prepare --event "$GITHUB_EVENT_NAME" --cron "$SCHEDULE_CRON" --output output/slot.json
+      - name: Verify existing YouTube OAuth configuration
+        if: env.PUBLISH == 'true' && steps.slot.outputs.proceed == 'true'
+        env:
+          VM_FREE_TIER_CONFIRMED: ${{ vars.VM_FREE_TIER_CONFIRMED }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          set -euo pipefail
+          test "$VM_FREE_TIER_CONFIRMED" = 1 || { echo 'Set the existing VM_FREE_TIER_CONFIRMED repository variable to 1 after confirming quota.'; exit 1; }
+          test -n "$YOUTUBE_CLIENT_ID" && test -n "$YOUTUBE_CLIENT_SECRET" && test -n "$YOUTUBE_REFRESH_TOKEN" || { echo 'Existing YouTube OAuth secrets are missing.'; exit 1; }
       - name: Automatically choose topic and original narration
-        if: env.MODE == 'auto'
+        if: steps.slot.outputs.proceed != 'false' && env.MODE == 'auto'
         run: |
           set -euo pipefail
           python scripts/select_short.py --run-number "$GITHUB_RUN_NUMBER" --output-dir "$RUNNER_TEMP/vm-selection"
@@ -62,13 +91,13 @@ jobs:
             echo 'Original narration prepared from the local editorial library.'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Check custom narration before provisioning models
-        if: env.MODE == 'custom'
+        if: steps.slot.outputs.proceed != 'false' && env.MODE == 'custom'
         env:
           VM_TOPIC: ${{ inputs.topic }}
           VM_SCRIPT: ${{ inputs.script }}
         run: |
           python - <<'PY'
-          import os, re
+          import os, re, json, pathlib
           topic=os.environ["VM_TOPIC"].strip()
           script=os.environ["VM_SCRIPT"].strip()
           if not topic or not script:
@@ -82,25 +111,33 @@ jobs:
               lines=re.split(r"(?<=[.!?])\s+",lines[0])
           if any(len(re.findall(r"\w+",line))>26 for line in lines):
               raise SystemExit("Use short sentences or one scene per line; at most 26 words per shot.")
+          pathlib.Path("output").mkdir(exist_ok=True)
+          pathlib.Path("output/selection.json").write_text(json.dumps({"mode":"custom","title":topic,"category":"education","shots":lines},indent=2),encoding="utf-8")
+          pathlib.Path("output/narration.txt").write_text("\n".join(lines)+"\n",encoding="utf-8")
           PY
       - name: System dependencies
+        if: steps.slot.outputs.proceed != 'false'
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg fonts-dejavu-core espeak-ng curl
           df -h .
           free -h
       - name: Install demo dependencies
-        if: env.MODE == 'demo'
+        if: steps.slot.outputs.proceed != 'false' && env.MODE == 'demo'
         run: python -m pip install --no-cache-dir -r requirements.txt faster-whisper==1.1.1
       - name: Install CPU visual dependencies
-        if: env.MODE != 'demo'
+        if: steps.slot.outputs.proceed != 'false' && env.MODE != 'demo'
         run: |
           python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.5.1
-          python -m pip install --no-cache-dir -r requirements-v6-cpu.txt
+          python -m pip install --no-cache-dir -r requirements-v6-cpu.txt 'requests>=2.32,<3'
       - name: Verify automatic topic library and director routes
-        if: env.MODE != 'demo'
+        if: steps.slot.outputs.proceed != 'false' && env.MODE != 'demo'
         run: python -m unittest discover -s tests -p test_auto_shorts.py -v
+      - name: Test publication schedule and mock upload safety
+        if: steps.slot.outputs.proceed != 'false' && env.PUBLISH == 'true'
+        run: python -m unittest discover -s tests -p test_youtube_publish.py -v
       - name: Restore optional public model cache
+        if: steps.slot.outputs.proceed != 'false'
         id: model_cache
         continue-on-error: true
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
@@ -108,18 +145,20 @@ jobs:
           path: ${{ runner.temp }}/vm-weights
           key: vm-public-models-${{ runner.os }}-${{ env.MODE == 'demo' && 'asr' || 'cpu-visual' }}-${{ hashFiles('models-cpu-manifest.json') }}
       - name: Download and verify pinned public local model weights
+        if: steps.slot.outputs.proceed != 'false'
         run: |
           set -euo pipefail
           if [ "$MODE" = demo ]; then profile=asr; else profile=cpu-visual; fi
           python scripts/prepare_runner_models.py --profile "$profile" --weights-root "$RUNNER_TEMP/vm-weights" --config "$RUNNER_TEMP/vm-config.json"
       - name: Cache verified public models for later runs
-        if: steps.model_cache.outputs.cache-hit != 'true'
+        if: steps.slot.outputs.proceed != 'false' && steps.model_cache.outputs.cache-hit != 'true'
         continue-on-error: true
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: ${{ runner.temp }}/vm-weights
           key: vm-public-models-${{ runner.os }}-${{ env.MODE == 'demo' && 'asr' || 'cpu-visual' }}-${{ hashFiles('models-cpu-manifest.json') }}
       - name: Render offline-mode 9:16 Short
+        if: steps.slot.outputs.proceed != 'false'
         env:
           VM_TOPIC: ${{ inputs.topic }}
           VM_SCRIPT: ${{ inputs.script }}
@@ -150,15 +189,52 @@ jobs:
             if [ -f projects/shorts-catalog.json ]; then catalog_args=(--catalog projects/shorts-catalog.json); fi
             python scripts/render_short.py --topic "$selected_topic" --script "$narration" --config "$RUNNER_TEMP/vm-config.json" --background-policy "$policy" "${catalog_args[@]}" --output output/youtube-short.mp4
           fi
-      - name: Save rendered Short, captions, narration and QA
+      - name: Claim the publication slot after rendering passes QA
+        if: env.PUBLISH == 'true' && steps.slot.outputs.proceed == 'true'
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+        run: python scripts/schedule_upload.py claim --slot output/slot.json --report output/youtube-short.report.json --output output/slot-claim.json
+      - name: Persist duplicate-upload guard before contacting YouTube
+        if: env.PUBLISH == 'true' && steps.slot.outputs.proceed == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: visionary-minds-youtube-short
+          name: ${{ steps.slot.outputs.slot_key }}
+          path: output/slot-claim.json
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: false
+      - name: Upload Short privately and schedule its public release
+        if: env.PUBLISH == 'true' && steps.slot.outputs.proceed == 'true'
+        env:
+          VM_FREE_TIER_CONFIRMED: ${{ vars.VM_FREE_TIER_CONFIRMED }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_MADE_FOR_KIDS: ${{ vars.YOUTUBE_MADE_FOR_KIDS }}
+        run: |
+          set -euo pipefail
+          python scripts/publish_short.py --video output/youtube-short.mp4 --report output/youtube-short.report.json --claim output/slot-claim.json --selection output/selection.json --receipt output/youtube-receipt.json
+      - name: Save publication receipt and technical QA (no video download)
+        if: always() && env.PUBLISH == 'true' && steps.slot.outputs.proceed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: youtube-publication-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            output/slot.json
+            output/youtube-receipt.json
+            output/youtube-short.report.json
+            output/selection.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Save optional manual preview only
+        if: env.PUBLISH != 'true' && steps.slot.outputs.proceed != 'false'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: visionary-minds-youtube-short-preview
           path: |
             output/youtube-short.mp4
             output/youtube-short.srt
             output/youtube-short.report.json
             output/selection.json
-            output/narration.txt
           if-no-files-found: error
           retention-days: 7

@@ -3,9 +3,7 @@ on:
   push:
     branches:
       - 'vm-v15-cloud-test-*'
-  schedule:
-    - cron: '0 18 * * *'
-    - cron: '0 1 * * *'
+  # Scheduled publishing moved to render-shorts.yml (V8.1); preserve manual and smoke triggers.
 
   workflow_dispatch:
     inputs:
