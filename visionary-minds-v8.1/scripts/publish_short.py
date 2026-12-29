@@ -56,6 +56,8 @@ def metadata(report: dict, selection: dict, publish_at: str | None, made_for_kid
         credit_text="\n\nLicensed real footage credits:\n"+"\n".join(credits)
         if len(description)+len(credit_text)>4000:raise ValueError("Footage attribution exceeds description limit.")
         description+=credit_text
+    music=report.get("music")
+    if isinstance(music,dict):description=(description+"\n\nMusic: "+clean(music.get("credit",""),500))[:4900]
     status = {"privacyStatus": "private" if publish_at is not None else "public",
               "containsSyntheticMedia": True, "selfDeclaredMadeForKids": made_for_kids}
     if publish_at is not None:

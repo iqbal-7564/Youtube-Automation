@@ -24,28 +24,31 @@ def background_prompt(plan,s):
     subject=specific.get(k,f"Documentary photograph illustrating the topic {topic}. Visible subject: {narr[:230]}")
     return subject+" Natural physical environment, authentic materials, no lettering, no numbers, no infographic."
 def camera_motion(s):
+    """Every automatic still moves. An explicitly authored style (even locked) is kept."""
     if s.get("motion_style","auto")!="auto":return s["motion_style"]
     cue=(s.get("camera","")+" "+s.get("visual_intent","")).lower()
-    if any(k in cue for k in ("macro","close-up","portrait","detail","interview","human")):return "locked"
-    if any(k in cue for k in ("wide","establishing","landscape","environmental")):return "pan_right"
-    if any(k in cue for k in ("product","object","three-quarter")):return "pull"
-    return "locked"
+    close=any(k in cue for k in ("macro","close-up","portrait","detail","interview","human"))
+    choices=("push","pull") if close else ("push","pan_right","pull","pan_left")
+    return choices[s.get("seed",0)%len(choices)]
 
-def still_frame(im,w,h,progress,motion):
+SHOT_SECONDS=2.4
+
+def still_frame(im,w,h,progress,motion,punch=1.0):
     """One affine resampling directly from source using fractional coordinates.
     No integer crop/zoompan oscillation, frame repetition or compounded transforms.
     """
     sw,sh=im.size;scale=max(w/sw,h/sh);cw=w/scale;ch=h/scale;t=ease(progress)
-    z={"locked":1,"push":1.025+.04*t,"pull":1.065-.04*t,"pan_left":1.055,"pan_right":1.055}[motion]
+    z={"locked":1,"push":1.02+.12*t,"pull":1.14-.12*t,"pan_left":1.12,"pan_right":1.12}[motion]*punch
     cw/=z;ch/=z
     cx=sw/2;cy=sh/2
+    if punch>1:cy-=(sh-ch)*.18
     if motion.startswith("pan_"):
-        available=min((sw-cw)/2,sw*.026)
+        available=min((sw-cw)/2,sw*.05)
         cx+=available*(t*2-1)*(1 if motion=="pan_right" else -1)
     return im.transform((w,h),Image.Transform.AFFINE,(cw/w,0,cx-cw/2,0,ch/h,cy-ch/2),Image.Resampling.BICUBIC)
 
 def encode_frames(path,w,h,n,generate):
-    args=["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{w}x{h}","-r",str(FPS),"-i","pipe:0","-an","-frames:v",str(n),"-vf","setsar=1","-c:v","libx264","-preset","veryfast","-crf","19","-threads","3","-pix_fmt","yuv420p",str(path)]
+    args=["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{w}x{h}","-r",str(FPS),"-i","pipe:0","-an","-frames:v",str(n),"-vf","setsar=1","-c:v","libx264","-preset","veryfast","-crf","18","-threads","3","-pix_fmt","yuv420p",str(path)]
     with subprocess.Popen(args,stdin=subprocess.PIPE,stderr=subprocess.PIPE,env=offline_env()) as proc:
         try:
             for i in range(n):proc.stdin.write(generate(i/max(1,n-1)).convert("RGB").tobytes())
@@ -55,11 +58,16 @@ def encode_frames(path,w,h,n,generate):
             proc.kill();proc.wait();raise
 
 def encode_still(source,dest,w,h,n,motion):
+    """Long stills are split into jump cuts that alternate wide and punched-in framing."""
     with Image.open(source) as raw:im=ImageOps.exif_transpose(raw).convert("RGB")
     if motion=="locked":
         first=still_frame(im,w,h,0,motion)
-        encode_frames(dest,w,h,n,lambda t:first)
-    else:encode_frames(dest,w,h,n,lambda t:still_frame(im,w,h,t,motion))
+        encode_frames(dest,w,h,n,lambda t:first);return
+    parts=max(1,round(n/(SHOT_SECONDS*FPS)))
+    def frame(t):
+        x=min(t*parts,parts-1e-9);k=int(x)
+        return still_frame(im,w,h,x-k,motion,1.18 if k%2 else 1.0)
+    encode_frames(dest,w,h,n,frame)
 
 @lru_cache(maxsize=12)
 def material(w,h,palette,seed):

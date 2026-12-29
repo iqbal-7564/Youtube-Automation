@@ -13,5 +13,5 @@ def direct_camera(plan,root):
             s.update(background=str(base/name),background_rights="Original Blender 3D illustration, not filmed footage.")
         elif s["route"]=="photo":
             name="camera-desk.png" if i==0 else "procedural-camera.png" if "photograph" in n else "sensor-board.png"
-            s.update(route="asset_image",prompt="",asset=str(base/name),rights="Original Blender 3D camera illustration; not real footage.",visual_intent="original modeled camera illustration",motion_style="pull" if i==0 else "locked",rationale="Camera lesson uses consistent reviewed 3D hardware instead of unrelated synthetic photos.")
+            s.update(route="asset_image",prompt="",asset=str(base/name),rights="Original Blender 3D camera illustration; not real footage.",visual_intent="original modeled camera illustration",motion_style="auto",rationale="Camera lesson uses consistent reviewed 3D hardware instead of unrelated synthetic photos.")
     return validate(plan)

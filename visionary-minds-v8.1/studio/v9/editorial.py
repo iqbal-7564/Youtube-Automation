@@ -7,7 +7,7 @@ import numpy as np
 from studio.core import probe
 from studio.v5.spec import validate
 
-LICENSES={"CC0-1.0","CC-BY-4.0","Public-Domain","Operator-Owned"}
+LICENSES={"CC0-1.0","CC-BY-4.0","Public-Domain","Operator-Owned","Pexels"}
 STOP=set("a an the this that of to in is are and or with it as by from on for at how into then more less first can you see".split())
 def terms(s):
     return set(re.findall(r"[a-z0-9]+",s.lower()))-STOP

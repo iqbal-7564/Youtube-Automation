@@ -7,6 +7,7 @@ from PIL import Image
 from studio.core import FORMATS,FPS,media,probe,sha,write_json,local_file
 from studio.editor import encode_scene,subtitle_files,check
 from studio.graphics import render as draw_graphic,font,wrap
+from studio.v9.sound import mix
 from .spec import validate
 from .config import require_ready,require_rights
 from .engines import Engines
@@ -127,9 +128,9 @@ def render(plan,root,output,cfg,provided_audio=None,estimated_timing=False,previ
                 for attempt in range(2):
                     seed=s["seed"]+attempt
                     if src.exists():src.unlink()
-                    if route=="photo":model.image(prompt,src,w,h,seed)
-                    else:model.motion(prompt,reference,src,w,h,secs,seed)
                     try:
+                        if route=="photo":model.image(prompt,src,w,h,seed)
+                        else:model.motion(prompt,reference,src,w,h,secs,seed)
                         metrics=photo_check(src) if route=="photo" else video_check(src,secs,need_motion=True,cfg=cfg["quality"])
                         retries.append({"seed":seed,"result":"technical QA pass"});break
                     except (RuntimeError,ValueError) as e:
@@ -150,7 +151,10 @@ def render(plan,root,output,cfg,provided_audio=None,estimated_timing=False,previ
                         from .cinematic import background_prompt
                         progress(s["id"]+" — generating local synthetic context image")
                         bg=assets/(s["id"]+"-context.png")
-                        model.image(background_prompt(plan,s),bg,w,h,(s["seed"]+701)%2**31)
+                        for attempt in range(3):
+                            try:model.image(background_prompt(plan,s),bg,w,h,(s["seed"]+701+attempt)%2**31);break
+                            except RuntimeError:
+                                if attempt==2:raise
                         photo_check(bg);bg_provenance="Local "+cfg.get("image_backend","flux")+" synthetic photographic-style context, editorial review required"
                     animate(plan,s,src,clip,w,h,n,bg);motion_used="native 30fps graphic animation"
                     origin="local cinematic animated graphic with contextual image" if bg else "local cinematic animated explanatory graphic; procedural material background"
@@ -177,19 +181,21 @@ def render(plan,root,output,cfg,provided_audio=None,estimated_timing=False,previ
         subtitle_files(captions,d/"captions.srt",d/"captions.ass",w,h)
         if edition==9:
             from studio.v9.brand import branded_ass
-            branded_ass(d/"captions.ass",captions,rows,w,h,include_brand=not remotion_brand)
-        brand_inputs=[];video_filter=["-map","0:v","-map","1:a","-vf","ass=captions.ass"]
+            branded_ass(d/"captions.ass",captions,rows,w,h,include_brand=not remotion_brand,tokens=tokens,shots=plan["shots"])
+        grade="eq=contrast=1.06:saturation=1.10,unsharp=5:5:0.4"
+        brand_inputs=[];video_filter=["-map","0:v","-map","1:a","-vf",grade+",ass=captions.ass"]
         if remotion_brand:
             if edition!=9 or (w,h)!=(1080,1920):raise ValueError("Remotion brand needs full V9 Shorts format")
             from studio.v9.remotion_bridge import render_overlay
             overlay=render_overlay(Path(__file__).resolve().parents[1]/"v9/remotion",alignment["total_frames"],d/"brand.mov")
             brand_inputs=["-i",overlay]
-            video_filter=["-filter_complex","[0:v][2:v]overlay=shortest=1,ass=captions.ass[v]","-map","[v]","-map","1:a"]
-        progress("Muxing one continuous narration and actual-timed subtitles")
-        final=d/"final.mp4";media(["-y","-i",picture,"-i",audio,*brand_inputs,*video_filter,"-af","loudnorm=I=-16:LRA=11:TP=-1.5,apad","-t",f"{total:.9f}","-c:v","libx264","-preset","veryfast","-crf","19","-threads","3","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",final],cwd=d)
+            video_filter=["-filter_complex","[0:v]"+grade+"[g];[g][2:v]overlay=shortest=1,ass=captions.ass[v]","-map","[v]","-map","1:a"]
+        progress("Mixing sound and muxing actual-timed subtitles")
+        mixed=d/"mix.wav";music=mix(audio,mixed,[t["start"] for t in timing[1:]],total,plan["title"])
+        final=d/"final.mp4";media(["-y","-i",picture,"-i",mixed,*brand_inputs,*video_filter,"-af","apad","-t",f"{total:.9f}","-c:v","libx264","-preset","medium","-crf","18","-threads","3","-pix_fmt","yuv420p","-c:a","aac","-b:a","192k","-movflags","+faststart",final],cwd=d)
         q=check(final,w,h,total,True)
         if not q["passed"]:raise RuntimeError(f"Final technical QA failed: {q}")
-        report={"studio":"V8.0","title":plan["title"],"format":plan["format"],"visual_profile":plan["visual_profile"],"background_policy":plan["background_policy"],"preview":preview,"resolution":[w,h],"fps":FPS,"voice":voice_provenance,"audio_sha256":sha(source),"alignment":alignment,"timeline":rows,"presenter":presenter_info,"presenter_master_metrics":master_metrics,"qa":q,"sha256":sha(final),"review_status":"PENDING_HUMAN_REVIEW","review_checklist":review_checklist(),"network":"Local file paths and offline mode; third-party executables require independently verified OS network isolation","photorealism":"A visual objective, not certified by technical metrics","model_inference":needs(plan,cfg,provided_audio is not None,estimated_timing),"injected_test_backend":engines is not None,"published":False,"music":"none"}
+        report={"studio":"V8.0","title":plan["title"],"format":plan["format"],"visual_profile":plan["visual_profile"],"background_policy":plan["background_policy"],"preview":preview,"resolution":[w,h],"fps":FPS,"voice":voice_provenance,"audio_sha256":sha(source),"alignment":alignment,"timeline":rows,"presenter":presenter_info,"presenter_master_metrics":master_metrics,"qa":q,"sha256":sha(final),"review_status":"PENDING_HUMAN_REVIEW","review_checklist":review_checklist(),"network":"Local file paths and offline mode; third-party executables require independently verified OS network isolation","photorealism":"A visual objective, not certified by technical metrics","model_inference":needs(plan,cfg,provided_audio is not None,estimated_timing),"injected_test_backend":engines is not None,"published":False,"music":music or "none"}
         if edition==9:
             from studio.v9.editorial import analyze
             report.update(studio="V9.0",v9={"footage":footage_audit or [],"final_pixel_metrics":analyze(final),"branding":"Remotion alpha + ASS / FFmpeg" if remotion_brand else "native ASS / FFmpeg","semantic_model":"local CLIP if configured; otherwise tag relevance"})

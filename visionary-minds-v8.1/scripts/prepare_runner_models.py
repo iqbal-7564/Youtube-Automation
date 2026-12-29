@@ -41,7 +41,7 @@ def provision(profile,weights_root,config,offline=False):
     cfg={"device":"cpu","image_backend":"sd15","asr":{"path":str(root/"asr"),"device":"cpu","compute_type":"int8","language":"en","threads":min(4,os.cpu_count() or 1)}}
     if profile=="cpu-visual":
         cfg["kokoro"]={"path":str(root/"kokoro"),"lang":"a","voice":"am_michael","speed":1.0,"phonemizer":"espeak"}
-        cfg["sd15"]={"path":str(root/"sd15"),"lora":str(root/"lcm/pytorch_lora_weights.safetensors"),"scheduler":"dpm","steps":10,"guidance":7.0,"long_edge":384,"threads":min(4,os.cpu_count() or 1)}
+        cfg["sd15"]={"path":str(root/"sd15"),"lora":str(root/"lcm/pytorch_lora_weights.safetensors"),"scheduler":"dpm","steps":16,"guidance":7.0,"long_edge":768,"min_edge":512,"threads":min(4,os.cpu_count() or 1)}
     path=Path(config).resolve();path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(cfg,indent=2)+"\n");print("CONFIG",path)
     return cfg
 def main():
