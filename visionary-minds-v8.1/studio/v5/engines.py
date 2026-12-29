@@ -4,11 +4,12 @@ Never contacts hosted inference services; child programs must be independently n
 from __future__ import annotations
 import gc,math,json,os,tempfile,shutil,subprocess,wave,re
 from pathlib import Path
-from PIL import Image
+from PIL import Image,ImageOps,ImageFilter
 import numpy as np
 from studio.core import run,media,probe,sha,offline_env,local_file
 from studio.models import set_offline
 from .config import require_ready,require_rights,kokoro_model_dir
+NEGATIVE="blurry, low quality, jpeg artifacts, deformed, extra fingers, bad anatomy, text, letters, watermark, logo, cartoon, oversaturated"
 class Engines:
     def __init__(self,cfg,progress=print):self.cfg=cfg;self.progress=progress;self.flux_pipe=None
     def image(self,prompt,dest,width,height,seed):
@@ -48,15 +49,18 @@ class Engines:
             self.flux_pipe.enable_attention_slicing("auto")
         edge=int(c.get("long_edge",512))
         if not 320<=edge<=768:raise ValueError("SD 1.5 long edge must be 320 to 768")
-        scale=edge/max(width,height);iw=max(256,round(width*scale/8)*8);ih=max(256,round(height*scale/8)*8)
+        floor=int(c.get("min_edge",256))
+        scale=edge/max(width,height);iw=max(floor,round(width*scale/8)*8);ih=max(floor,round(height*scale/8)*8)
         token_count=len(self.flux_pipe.tokenizer(prompt,truncation=False)["input_ids"])
         if token_count>self.flux_pipe.tokenizer.model_max_length:
             self.progress("SD1.5 prompt exceeds the CLIP token limit; trailing prompt text will be truncated. Shorten it for more exact control.")
         with torch.inference_mode():
-            result=self.flux_pipe(prompt=prompt,width=iw,height=ih,num_inference_steps=int(c.get("steps",6)),
+            result=self.flux_pipe(prompt=prompt,negative_prompt=c.get("negative_prompt",NEGATIVE),width=iw,height=ih,num_inference_steps=int(c.get("steps",6)),
                 guidance_scale=float(c.get("guidance",1)),generator=torch.Generator(device="cpu").manual_seed(seed))
         if result.nsfw_content_detected and result.nsfw_content_detected[0]:raise RuntimeError("Local image safety checker rejected this generation")
-        result.images[0].convert("RGB").save(dest);return Path(dest)
+        # Deliver at output size: Lanczos plus mild sharpening (adds no real detail).
+        picture=ImageOps.fit(result.images[0].convert("RGB"),(width,height),Image.Resampling.LANCZOS)
+        picture.filter(ImageFilter.UnsharpMask(radius=1.6,percent=70,threshold=3)).save(dest);return Path(dest)
     def release_image(self):
         if self.flux_pipe is not None:
             del self.flux_pipe;self.flux_pipe=None;gc.collect()

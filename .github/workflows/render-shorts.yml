@@ -167,6 +167,7 @@ jobs:
         env:
           VM_TOPIC: ${{ inputs.topic }}
           VM_SCRIPT: ${{ inputs.script }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           GENERATED_BACKGROUNDS: ${{ github.event_name == 'schedule' || inputs.generated_backgrounds }}
           HF_HUB_OFFLINE: "1"
           TRANSFORMERS_OFFLINE: "1"
@@ -193,6 +194,7 @@ jobs:
             catalog_args=()
             if [ -f projects/shorts-catalog.json ]; then catalog_args=(--catalog projects/shorts-catalog.json); fi
             python scripts/prepare_footage.py --topic "$selected_topic" --output-dir "$RUNNER_TEMP/vm-footage"
+            python scripts/fetch_stock.py --script "$narration" --output-dir "$RUNNER_TEMP/vm-footage"
             python scripts/render_short.py --topic "$selected_topic" --script "$narration" --config "$RUNNER_TEMP/vm-config.json" --background-policy "$policy" "${catalog_args[@]}" --footage-catalog "$RUNNER_TEMP/vm-footage/catalog.json" --output output/youtube-short.mp4
           fi
       - name: Claim publication after rendering passes QA

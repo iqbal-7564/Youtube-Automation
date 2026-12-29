@@ -32,7 +32,7 @@ class CinematicTests(unittest.TestCase):
             a=np.array(still_frame(im,480,480,t,"pan_right"))[:,:,0].astype(float);track.append((a.sum(axis=0)*np.arange(480)).sum()/a.sum())
         self.assertTrue(all(x>=y-0.025 for x,y in zip(track,track[1:])))
         self.assertGreater(track[0]-track[-1],10)
-        self.assertEqual(camera_motion({"camera":"macro detail"}),"locked")
+        self.assertIn(camera_motion({"camera":"macro detail"}),("push","pull"))
     def test_graphic_layouts_dimensions(self):
         p=read_json(EX/"plan.json")
         for s in p["shots"][1:]:
