@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'visionary-minds-v8.1/scripts/select_short.py'
+      - 'visionary-minds-v8.1/scripts/fetch_stock.py'
       - 'visionary-minds-v8.1/scripts/schedule_upload.py'
       - 'visionary-minds-v8.1/scripts/publish_short.py'
       - 'visionary-minds-v8.1/projects/auto-topics.json'
@@ -28,12 +29,20 @@ jobs:
           python-version: '3.12'
       - name: Verify code and editorial safety without credentials or uploads
         run: |
-          python -m py_compile scripts/select_short.py scripts/schedule_upload.py scripts/publish_short.py
+          python -m py_compile scripts/select_short.py scripts/schedule_upload.py scripts/publish_short.py scripts/fetch_stock.py
           python - <<'PY'
           import json, os
           from unittest.mock import patch
           from scripts.select_short import DEFAULT_BANK, EXPECTED_CHANNEL, channel_titles, select, validate_bank
           from scripts.schedule_upload import parse, resolve_scheduled_slot, slot_key
+          from scripts.fetch_stock import source_tags, query_for
+          line = "A rainbow reveals colors hidden inside ordinary sunlight."
+          assert source_tags(line, {"url":"https://www.pexels.com/video/rainbow-sunlight-over-hills-123/"}) == ["rainbow", "sunlight"]
+          assert not source_tags(line, {"url":"https://www.pexels.com/video/egypt-pyramids-at-sunset-123/"})
+          assert not source_tags(line, {"url":"https://www.pexels.com/video/rainbow-123/"})
+          assert not source_tags(line, {"url":"https://example.com/video/rainbow-sunlight-123/"})
+          assert not source_tags(line, {"url":"https://www.pexels.com/video/123/"})
+          assert len(query_for(line).split()) >= 2
           bank = validate_bank(json.loads(DEFAULT_BANK.read_text()))
           assert len({select(bank, n)['topic_id'] for n in range(1, len(bank)+1)}) == len(bank)
           existing = [bank[0]['title'].upper() + '! #Shorts', bank[1]['title']]
