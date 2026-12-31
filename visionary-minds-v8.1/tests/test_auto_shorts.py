@@ -1,9 +1,11 @@
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from scripts.select_short import DEFAULT_BANK, prepare, select, validate_bank
+from scripts.select_short import DEFAULT_BANK, EXPECTED_CHANNEL, channel_titles, prepare, select, validate_bank
 from scripts.render_short import script_lines
 from studio.v5.spec import from_script
 
@@ -22,6 +24,25 @@ class AutomaticShortsTests(unittest.TestCase):
         self.assertEqual(select(bank, 12), select(bank, 12))
         with self.assertRaises(ValueError):
             select(bank, 0)
+
+    def test_history_skips_normalized_duplicate_titles(self):
+        bank = self.bank[:3]
+        existing = [bank[0]["title"].upper() + "! #Shorts", bank[1]["title"]]
+        self.assertEqual(select(bank, 1, existing)["topic_id"], bank[2]["id"])
+        self.assertEqual(select(bank, 4, existing)["topic_id"], bank[2]["id"])
+        with self.assertRaisesRegex(ValueError, "No unused titles"):
+            select(bank, 1, [entry["title"] for entry in bank])
+
+    def test_channel_history_pagination_and_channel_identity(self):
+        env = {"VM_FREE_TIER_CONFIRMED":"1", "YOUTUBE_CLIENT_ID":"test", "YOUTUBE_CLIENT_SECRET":"test", "YOUTUBE_REFRESH_TOKEN":"test"}
+        channel = {"id":EXPECTED_CHANNEL, "contentDetails":{"relatedPlaylists":{"uploads":"uploads-test"}}}
+        pages = [{"access_token":"test-token"}, {"items":[channel]}, {"items":[{"snippet":{"title":"Existing one"}}],"nextPageToken":"second"}, {"items":[{"snippet":{"title":"Existing two"}}]}]
+        with patch.dict(os.environ, env), patch("scripts.select_short._json_request", side_effect=pages) as request:
+            self.assertEqual(channel_titles(), ["Existing one", "Existing two"])
+            self.assertEqual(request.call_count, 4)
+        with patch.dict(os.environ, env), patch("scripts.select_short._json_request", side_effect=[{"access_token":"test"}, {"items":[{**channel,"id":"wrong"}]}]):
+            with self.assertRaisesRegex(RuntimeError, "does not match"):
+                channel_titles()
 
     def test_all_topics_work_with_the_actual_shorts_director(self):
         routes = set()
