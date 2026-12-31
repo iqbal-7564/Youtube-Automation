@@ -46,7 +46,7 @@ def metadata(report: dict, selection: dict, publish_at: str | None, made_for_kid
     description = (title + "\n\n" + clean(script, 2200)
                    + "\n\nIllustrative visuals and narration produced with local AI tools. "
                      "Generated imagery is not documentary footage.\n\n"
-                     "#Shorts #VisionaryMinds #Education")
+                     "#Shorts #MindBlownFacts #Education")
     credits=[]
     for item in report.get("v9",{}).get("footage",[]):
         if item.get("selected"):
@@ -63,7 +63,7 @@ def metadata(report: dict, selection: dict, publish_at: str | None, made_for_kid
     if publish_at is not None:
         status["publishAt"] = publish_at
     return {"snippet": {"title": title + " #Shorts", "description": description[:4000],
-                        "tags": ["Visionary Minds", "Shorts", "education", category],
+                        "tags": ["MindBlownFacts", "Shorts", "education", category],
                         "categoryId": "27", "defaultLanguage": "en"},
             "status": status}
 
