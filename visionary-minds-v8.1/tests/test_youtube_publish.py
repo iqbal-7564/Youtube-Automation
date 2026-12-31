@@ -79,6 +79,10 @@ class PublishingTests(unittest.TestCase):
         self.assertTrue(m["status"]["containsSyntheticMedia"])
         self.assertFalse(m["status"]["selfDeclaredMadeForKids"])
         self.assertIn("#Shorts",m["snippet"]["title"])
+        self.assertIn("#MindBlownFacts",m["snippet"]["description"])
+        self.assertIn("MindBlownFacts",m["snippet"]["tags"])
+        self.assertNotIn("VisionaryMinds",m["snippet"]["description"])
+        self.assertNotIn("Visionary Minds",m["snippet"]["tags"])
         self.assertNotIn("<",m["snippet"]["title"])
         self.assertIn("not documentary footage",m["snippet"]["description"])
 
