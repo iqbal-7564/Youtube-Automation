@@ -1,0 +1,68 @@
+name: MindBlownFacts editorial safety checks
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'visionary-minds-v8.1/scripts/select_short.py'
+      - 'visionary-minds-v8.1/scripts/schedule_upload.py'
+      - 'visionary-minds-v8.1/scripts/publish_short.py'
+      - 'visionary-minds-v8.1/projects/auto-topics.json'
+      - '.github/workflows/render-shorts.yml'
+      - '.github/workflows/editorial-safety.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: visionary-minds-v8.1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Verify code and editorial safety without credentials or uploads
+        run: |
+          python -m py_compile scripts/select_short.py scripts/schedule_upload.py scripts/publish_short.py
+          python - <<'PY'
+          import json, os
+          from unittest.mock import patch
+          from scripts.select_short import DEFAULT_BANK, EXPECTED_CHANNEL, channel_titles, select, validate_bank
+          from scripts.schedule_upload import parse, resolve_scheduled_slot, slot_key
+          bank = validate_bank(json.loads(DEFAULT_BANK.read_text()))
+          assert len({select(bank, n)['topic_id'] for n in range(1, len(bank)+1)}) == len(bank)
+          existing = [bank[0]['title'].upper() + '! #Shorts', bank[1]['title']]
+          assert select(bank, 1, existing)['topic_id'] == bank[2]['id']
+          try:
+              select(bank, 1, [row['title'] for row in bank])
+          except ValueError:
+              pass
+          else:
+              raise AssertionError('Exhausted topic bank must fail closed')
+          env = dict(VM_FREE_TIER_CONFIRMED='1', YOUTUBE_CLIENT_ID='test', YOUTUBE_CLIENT_SECRET='test', YOUTUBE_REFRESH_TOKEN='test')
+          channel = {'id':EXPECTED_CHANNEL, 'contentDetails':{'relatedPlaylists':{'uploads':'test'}}}
+          pages = [{'access_token':'test'}, {'items':[channel]}, {'items':[{'snippet':{'title':'One'}}], 'nextPageToken':'two'}, {'items':[{'snippet':{'title':'Two'}}]}]
+          with patch.dict(os.environ, env), patch('scripts.select_short._json_request', side_effect=pages):
+              assert channel_titles() == ['One','Two']
+          with patch.dict(os.environ, env), patch('scripts.select_short._json_request', side_effect=[{'access_token':'test'}, {'items':[{'id':'wrong'}]}]):
+              try:
+                  channel_titles()
+              except RuntimeError:
+                  pass
+              else:
+                  raise AssertionError('Wrong channel must fail closed')
+          late = parse('2026-12-30T16:29:00Z')
+          assert slot_key(resolve_scheduled_slot('schedule','45 8 * * *',late,late)) == 'vm-youtube-slot-20261231T0700Z'
+          try:
+              resolve_scheduled_slot('schedule','45 8 * * *',late,parse('2026-12-31T07:01:00Z'))
+          except ValueError:
+              pass
+          else:
+              raise AssertionError('Stale rerun must fail closed')
+          print('Editorial safety checks passed; no rendering or YouTube API calls.')
+          PY
