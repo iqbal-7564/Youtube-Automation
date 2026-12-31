@@ -5,6 +5,8 @@ on:
     paths:
       - 'visionary-minds-v8.1/scripts/select_short.py'
       - 'visionary-minds-v8.1/scripts/fetch_stock.py'
+      - 'visionary-minds-v8.1/studio/v5/speech_quality.py'
+      - 'visionary-minds-v8.1/studio/v5/alignment.py'
       - 'visionary-minds-v8.1/scripts/schedule_upload.py'
       - 'visionary-minds-v8.1/scripts/publish_short.py'
       - 'visionary-minds-v8.1/projects/auto-topics.json'
@@ -29,13 +31,30 @@ jobs:
           python-version: '3.12'
       - name: Verify code and editorial safety without credentials or uploads
         run: |
-          python -m py_compile scripts/select_short.py scripts/schedule_upload.py scripts/publish_short.py scripts/fetch_stock.py
+          python -m py_compile scripts/select_short.py scripts/schedule_upload.py scripts/publish_short.py scripts/fetch_stock.py studio/v5/speech_quality.py studio/v5/alignment.py
           python - <<'PY'
           import json, os
           from unittest.mock import patch
           from scripts.select_short import DEFAULT_BANK, EXPECTED_CHANNEL, channel_titles, select, validate_bank
           from scripts.schedule_upload import parse, resolve_scheduled_slot, slot_key
           from scripts.fetch_stock import source_tags, query_for
+          from studio.v5.speech_quality import verify_match
+          ranges = [(0, 10), (10, 50)]
+          stats = verify_match(range(50), ranges, 50, 50)
+          assert stats['coverage'] == 1 and stats['min_shot_coverage'] == 1
+          try:
+              verify_match(range(4, 50), ranges, 46, 50)
+          except RuntimeError:
+              pass
+          else:
+              raise AssertionError('Omitted narration in one shot must fail')
+          try:
+              verify_match(range(50), ranges, 70, 50)
+          except RuntimeError:
+              pass
+          else:
+              raise AssertionError('Extra unintended narration must fail')
+          assert verify_match(set(range(50)) - {0, 10}, ranges, 49, 50)['min_shot_coverage'] == .9
           line = "A rainbow reveals colors hidden inside ordinary sunlight."
           assert source_tags(line, {"url":"https://www.pexels.com/video/rainbow-sunlight-over-hills-123/"}) == ["rainbow", "sunlight"]
           assert not source_tags(line, {"url":"https://www.pexels.com/video/egypt-pyramids-at-sunset-123/"})
