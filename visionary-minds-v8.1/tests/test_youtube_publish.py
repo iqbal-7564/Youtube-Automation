@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from scripts.schedule_upload import choose_slot, parse, iso, slot_key, ensure_future, already_claimed, prepare, claim, manual_key, validate_publication
+from scripts.schedule_upload import resolve_scheduled_slot, choose_slot, parse, iso, slot_key, ensure_future, already_claimed, prepare, claim, manual_key, validate_publication
 from scripts import publish_short as publisher
 
 UTC = timezone.utc
@@ -29,6 +29,20 @@ class PublishingTests(unittest.TestCase):
             choose_slot("schedule","45 2 * * *",parse("2026-12-26T08:00:00Z"),parse("2026-12-26T08:00:00Z"))
         with self.assertRaises(ValueError):
             choose_slot("push","",created,created)
+
+    def test_delayed_creation_reserves_next_slot_but_stale_rerun_fails(self):
+        created = parse("2026-12-30T16:29:00Z")
+        slot = resolve_scheduled_slot("schedule", "45 8 * * *", created, created)
+        self.assertEqual(iso(slot), "2026-12-31T07:00:00Z")
+        self.assertEqual(slot_key(slot), "vm-youtube-slot-20261231T0700Z")
+        on_time = parse("2026-12-30T02:45:00Z")
+        self.assertEqual(iso(resolve_scheduled_slot("schedule", "45 2 * * *", on_time, on_time)), "2026-12-30T07:00:00Z")
+        with self.assertRaises(ValueError):
+            resolve_scheduled_slot("schedule", "45 8 * * *", created, parse("2026-12-31T07:01:00Z"))
+        with self.assertRaises(ValueError):
+            resolve_scheduled_slot("schedule", "45 2 * * *", on_time, parse("2026-12-30T07:01:00Z"))
+        with self.assertRaises(ValueError):
+            resolve_scheduled_slot("schedule", "unknown", created, created)
 
     def test_manual_run_uses_independent_claim_and_never_consumes_schedule(self):
         with tempfile.TemporaryDirectory() as td, patch.dict(os.environ, {
