@@ -44,6 +44,25 @@ def choose_slot(event: str, cron: str, created: datetime, now: datetime) -> date
     return slot
 
 
+def resolve_scheduled_slot(event: str, cron: str, created: datetime, now: datetime) -> datetime:
+    """Recover delayed creation without letting a stale rerun migrate slots."""
+    created, now = created.astimezone(UTC), now.astimezone(UTC)
+    if event != "schedule" or cron not in SCHEDULE:
+        raise ValueError("Unrecognized publishing schedule; refusing to guess.")
+    try:
+        slot = choose_slot(event, cron, created, created)
+    except ValueError:
+        # GitHub may create scheduled runs hours late. Reserve the next authorized
+        # slot with the normal rendering lead time, based only on original creation.
+        earliest = created + timedelta(hours=4, minutes=15)
+        day = earliest.replace(hour=0, minute=0, second=0, microsecond=0)
+        candidates = [day + timedelta(days=d, hours=h) for d in (0, 1) for h in (7, 13)]
+        slot = next(candidate for candidate in candidates if candidate >= earliest)
+        print("Delayed schedule: reserving next eligible publication slot.")
+    ensure_future(slot, now)
+    return slot
+
+
 def ensure_future(slot: datetime, now: datetime | None = None) -> None:
     now = now or datetime.now(UTC)
     if slot.minute != 0 or slot.second != 0 or slot.microsecond != 0 or slot.hour not in (7, 13):
@@ -117,7 +136,7 @@ def prepare(output: Path, event: str, cron: str) -> dict:
     if event == "workflow_dispatch":
         mode, publish_at, key = "manual", None, manual_key(run_id)
     elif event == "schedule":
-        slot = choose_slot(event, cron, created, datetime.now(UTC))
+        slot = resolve_scheduled_slot(event, cron, created, datetime.now(UTC))
         mode, publish_at, key = "scheduled", iso(slot), slot_key(slot)
     else:
         raise ValueError("Only scheduled and manual dispatch runs may publish.")
