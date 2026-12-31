@@ -5,6 +5,7 @@ from __future__ import annotations
 import re,difflib,math,wave
 import numpy as np
 from studio.core import media,FPS
+from .speech_quality import verify_match
 def words(text):return re.findall(r"[\w]+(?:['’][\w]+)?",text,flags=re.UNICODE)
 def norm(word):return re.sub(r"[^\w]","",word.casefold())
 def audio_seconds(path):
@@ -34,12 +35,8 @@ def align(shots,actual,duration,coverage_floor=.88,estimated=False):
         sm=difflib.SequenceMatcher(a=[norm(t) for t in expected],b=[t[0] for t in seen],autojunk=False)
         for block in sm.get_matching_blocks():
             for j in range(block.size):mapping[block.a+j]=(seen[block.b+j][1],seen[block.b+j][2])
-        coverage=len(mapping)/n
-        if coverage<coverage_floor:raise RuntimeError(f"Spoken-word match too low: {coverage:.1%}; review script/audio, transcription and pronunciation")
-        # Require matched words in every shot. Missing words remain estimated and are reported.
-        for a,b in ranges:
-            if not any(k in mapping for k in range(a,b)):raise RuntimeError("No aligned words for one storyboard shot")
-    else:coverage=None
+        speech_stats=verify_match(mapping,ranges,len(seen),n,coverage_floor)
+    else:speech_stats={"coverage":None,"transcript_precision":None,"min_shot_coverage":None,"asr_words":None}
     if estimated:
         bounds=np.linspace(0,duration,n+1)
         times=[(float(bounds[i]),float(bounds[i+1]),False) for i in range(n)]
@@ -66,7 +63,7 @@ def align(shots,actual,duration,coverage_floor=.88,estimated=False):
     tokens=[]
     for i,(a,b) in enumerate(ranges):
         for j in range(a,b):tokens.append({"word":expected[j],"start":times[j][0],"end":times[j][1],"matched":times[j][2],"shot_id":shots[i]["id"]})
-    return result,tokens,{"method":"estimated-preview" if estimated else "local-ASR-transcript-match","coverage":coverage,"matched_words":len(mapping),"expected_words":n,"total_frames":total_frames,"not_forced_alignment":True}
+    return result,tokens,{"method":"estimated-preview" if estimated else "local-ASR-transcript-match",**speech_stats,"matched_words":len(mapping),"expected_words":n,"total_frames":total_frames,"not_forced_alignment":True}
 def cues(tokens,shots_timing,maximum=6):
     """Balanced short captions, never combine narration from different shots."""
     if not 2<=maximum<=12:raise ValueError("Caption maximum words must be 2–12")
