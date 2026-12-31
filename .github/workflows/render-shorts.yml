@@ -78,11 +78,18 @@ jobs:
           set -euo pipefail
           test "$VM_FREE_TIER_CONFIRMED" = 1 || { echo 'Set the existing VM_FREE_TIER_CONFIRMED repository variable to 1 after confirming quota.'; exit 1; }
           test -n "$YOUTUBE_CLIENT_ID" && test -n "$YOUTUBE_CLIENT_SECRET" && test -n "$YOUTUBE_REFRESH_TOKEN" || { echo 'Existing YouTube OAuth secrets are missing.'; exit 1; }
-      - name: Automatically choose topic and original narration
+      - name: Automatically choose an unused topic and original narration
         if: steps.slot.outputs.proceed != 'false' && env.MODE == 'auto'
+        env:
+          VM_FREE_TIER_CONFIRMED: ${{ vars.VM_FREE_TIER_CONFIRMED }}
+          YOUTUBE_CLIENT_ID: ${{ env.PUBLISH == 'true' && secrets.YOUTUBE_CLIENT_ID || '' }}
+          YOUTUBE_CLIENT_SECRET: ${{ env.PUBLISH == 'true' && secrets.YOUTUBE_CLIENT_SECRET || '' }}
+          YOUTUBE_REFRESH_TOKEN: ${{ env.PUBLISH == 'true' && secrets.YOUTUBE_REFRESH_TOKEN || '' }}
         run: |
           set -euo pipefail
-          python scripts/select_short.py --run-number "$GITHUB_RUN_NUMBER" --output-dir "$RUNNER_TEMP/vm-selection"
+          history_args=()
+          if [ "$PUBLISH" = true ]; then history_args=(--check-channel); fi
+          python scripts/select_short.py --run-number "$GITHUB_RUN_NUMBER" --output-dir "$RUNNER_TEMP/vm-selection" "${history_args[@]}"
           mkdir -p output
           cp "$RUNNER_TEMP/vm-selection/selection.json" output/selection.json
           cp "$RUNNER_TEMP/vm-selection/narration.txt" output/narration.txt
